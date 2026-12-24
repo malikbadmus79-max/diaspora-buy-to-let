@@ -1,0 +1,21 @@
+# Raw and derived data: never committed
+data/raw/
+data/interim/
+*.csv
+*.parquet
+*.duckdb
+*.duckdb.wal
+*.zip
+*.xlsx
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
