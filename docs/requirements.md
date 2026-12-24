@@ -2,7 +2,7 @@
 
 **England & Wales vs Lagos Property: Prices, Rents and Gross Yields for Diaspora Investors**
 
-Phase 1, 24 December 2026. Status: **draft for review**. Metric definitions are in [metric_dictionary.md](metric_dictionary.md); source checks are in [phase0_result.md](phase0_result.md).
+Phase 1, 24 December 2026. Status: **updated with review answers, awaiting final approval**. Metric definitions are in [metric_dictionary.md](metric_dictionary.md); source checks are in [phase0_result.md](phase0_result.md).
 
 ## 1. Business user
 
@@ -14,15 +14,17 @@ Phase 1, 24 December 2026. Status: **draft for review**. Metric definitions are 
 
 ## 2. The five questions
 
-> These were drafted for this document because no earlier list was found in the project. Please check them against yours (open question 1).
-
-| # | Question | Main sources | Coverage |
+| # | Question | Main sources | Level and period |
 |---|---|---|---|
-| 1 | How have sold prices and sales volumes changed across England and Wales since 2015, and where? | Price Paid category A | Local authority, 2015-2025 |
-| 2 | How affordable are homes for local earners, and how much more do new builds sell for? | Price Paid category A; ONS earnings | Local authority, 2015-2025 (affordability from 2016) |
-| 3 | What does a home sell and rent for in each region of England and Wales, and what gross yield does that give? | UK HPI; ONS PIPR | Region, snapshot months |
-| 4 | What are the asking prices, asking rents and gross yields across Lagos areas and home sizes? | NPC monthly index | Lagos area, snapshot months |
-| 5 | Put side by side in pounds, naira and US dollars, how do the two markets compare, and how far can that comparison be trusted? | All of the above; CBN rates | Region beside Lagos area, snapshot months |
+| Q1 | How have England and Wales prices and sales volumes changed 2015-2025, by region and property type? | Price Paid category A; CPIH for one optional "real" view | Region x type, 2015-2025 (**2025 provisional**) |
+| Q2 | Which local authorities and regions are most and least affordable (price / earnings)? | Price Paid category A; ONS earnings | Local authority and region, 2016-2025 |
+| Q3 | How big is the new-build premium by region? | Price Paid category A | Region, **headline 2015-2024**; 2025 shown as provisional because of its low new-build share |
+| Q4 | What are Lagos asking prices and rents by area and bedrooms, in ₦, £ and US$? | NPC monthly index; CBN rates | NPC area x bedrooms, Sep-Nov 2026 snapshot |
+| Q5 | How do **indicative gross yields** compare between England and Wales regions and Lagos areas for the **same months**? | UK HPI and ONS PIPR; NPC monthly index | Region beside Lagos area, Sep-Nov 2026 |
+
+**Rules for Q5**
+- The England and Wales side uses UK HPI prices and PIPR rents for September-November 2026. **It never uses 2025 sold prices.**
+- It is always labelled "indicative gross yield", "asking vs sold" and "caution".
 
 ## 3. Scope
 
@@ -30,43 +32,71 @@ Phase 1, 24 December 2026. Status: **draft for review**. Metric definitions are 
 
 | Part | Period |
 |---|---|
-| England and Wales history | January 2015 to December 2025, full years only |
-| Snapshot, both markets | September, October and November 2026. December 2026 to be added when available (open question 2) |
+| England and Wales history | January 2015 to December 2025, full years only. **2025 is provisional.** Affordability starts in 2016 |
+| Snapshot, both markets | September, October and November 2026 (version 1). December 2026 is added in version 2 |
 | Lagos history | None. NPC changed its method in September 2026 |
 
 ### Geography levels
 
 | Level | Use |
 |---|---|
-| England and Wales total | Snapshot price only. PIPR publishes no combined rent, so there is no combined yield (open question 3) |
-| Region (9 English regions and Wales) | **Snapshot prices, rents and gross yields** |
-| Local authority (318) | 2015-2025 history from Price Paid. UK HPI at this level is **context only** |
-| Lagos state and NPC area | Snapshot. 20 areas have 100 or more listings for both rent and sale |
+| England and Wales total | Prices and volumes only. **No combined yield**, because PIPR publishes no combined rent |
+| England, and Wales | Shown separately, including yields |
+| Region (9 English regions; Wales alongside) | Main level for Q1, Q3 and Q5; also in Q2 |
+| Local authority (318) | Q2 affordability, and detail behind Q1. UK HPI at this level is **context only**. No yields in version 1 (see backlog) |
+| Lagos state and NPC area | Snapshot (Q4, Q5), using cells that meet the listing minimum in section 9 |
 
 NPC areas are market areas. They are **not equivalents of local authorities or regions** and never appear in the same ranked list.
 
 ## 4. Source rules
 
 1. **Snapshot prices for England and Wales come from the UK House Price Index**, by region and property type. They are **not** built from Price Paid medians, because Price Paid is too incomplete for recent months.
-2. **Price Paid category A is the core for 2015-2025** at local authority level: trends, volumes, new-build premium and affordability. Property type O is left out.
+2. **Price Paid category A is the core for 2015-2025:** trends, volumes and new-build premium by region, and affordability by local authority and region. Property type O is left out.
 3. **Same months on both sides.** Lagos (NPC), UK HPI and PIPR always use identical months. If one source lacks a month, that month is left out for all. No trailing windows.
-4. **Freeze, then check.** Values are frozen after the UK HPI November release (due 20 January 2027). They are pulled again around March 2027, and changes are reported against the frozen values. Frozen values are not overwritten.
+4. **Versions are frozen.** See section 5. A frozen value is never overwritten.
 5. **UK HPI and Price Paid prices are never mixed in one series.** One is a mix-adjusted geometric mean and the other is a median of actual sales.
-6. **Exchange rates:** monthly medians of the CBN central rate. Each month is converted at its own rate.
+6. **Exchange rates:** CBN official rate, monthly median of the daily central rate, for the same months as the snapshot. Each month is converted at its own rate.
+7. **England and Wales rents are ONS PIPR:** the average across all current tenancies, not new-let rents.
+8. **Lagos figures are NPC's published averages (medians), not raw listings.** This project does no listing-level de-duplication. NPC's own method counts a repeat once when advertiser, locality, bedrooms and price are the same. The same home advertised by two agents could still count twice.
+9. **Prices are nominal** (not adjusted for inflation). One optional chart or note shows 2015-2025 England and Wales prices adjusted with ONS CPIH, clearly labelled "real".
 
-## 5. Snapshot record
+## 5. Versions and data vintages
 
-One row per source per month is kept with the data. Position on 24 December 2026:
+### Snapshot versions
 
-| Month | UK HPI release | UK HPI status | PIPR rent | NPC Lagos index | CBN daily rates (USD, GBP) |
-|---|---|---|---|---|---|
-| Sep 2026 | October 2026 edition, 16 Dec 2026 | Provisional, second estimate | Published 16 Dec 2026 edition | Published; reconstructed | 22, 22 |
-| Oct 2026 | October 2026 edition, 16 Dec 2026 | Provisional, first estimate | Published 16 Dec 2026 edition | Published; labelled reconstructed | 21, 21 |
-| Nov 2026 | **Due 20 Jan 2027** | Not published | Published 16 Dec 2026 edition | Published 11 Dec 2026 | 21, 21 |
-| Dec 2026 | Not published | Not published | Due 20 Jan 2027 | Due 6 Jan 2027 | Month not finished |
+| Version | Months | Frozen when | Status |
+|---|---|---|---|
+| **v1** | September-November 2026 | After the UK HPI November release, due 20 January 2027 | Not frozen yet |
+| **v2** | v1 months plus December 2026 | After UK HPI, PIPR and NPC have all published December | Planned |
 
-- **Price Paid cutoff:** 30 October 2026 (release of 27 November 2026).
-- **Planned re-pull:** around March 2027.
+- **Stamp:** each version records the release or listing date of every source, using the vintage table below.
+- **v2 keeps the v1 values** for September-November and adds December. A four-month average therefore mixes release dates, and the stamp makes that visible.
+- **March 2027 re-pull:** all snapshot months are downloaded again, and changes are reported against the frozen versions.
+- **Known limitation:** UK HPI revises each month for a year. In past data for England, the third estimate was typically 0.2% below the first, but the 13th was 1.6% below. The March check will miss most of that. A final check in early 2028 would catch it, but it is **not a commitment**.
+
+### Data-vintage table
+
+Position on 24 December 2026. This table is updated for each version.
+
+| Dataset | Release or version | Pull date | Provisional? |
+|---|---|---|---|
+| Price Paid, yearly files 2015-2026 | October 2026 release, files dated 27 Nov 2026; sales to 30 Oct 2026 | 24 Dec 2026 | 2015-2024 no; **2025 yes**; 2026 incomplete and not used for prices |
+| UK House Price Index | October 2026 edition, 16 Dec 2026 | 24 Dec 2026 | **Yes**, latest 12 months are revised |
+| ONS PIPR rents | 16 Dec 2026 edition, to November 2026 | 24 Dec 2026 | **Yes**, latest months; "in development" |
+| ONS price-to-earnings workbook | 26 Mar 2026 edition, to 2025 | 24 Dec 2026 | 2025 earnings are provisional |
+| ONS CPIH index (series L522) | 16 Dec 2026 release, to November 2026 | 24 Dec 2026 | No provisional flag in the file |
+| ONS postcode lookup (NSPL) | November 2026 | 24 Dec 2026 | No |
+| NPC monthly index | November 2026 release, 11 Dec 2026; method version 2 | Coverage checked 24 Dec 2026; **figures not collected yet** | No flag; September and October are labelled reconstructed |
+| CBN exchange rates | Daily rates to 24 Dec 2026 | 24 Dec 2026 | No; December is a part-month |
+
+### Month-by-month record
+
+| Month | UK HPI status | PIPR rent | NPC Lagos index | CBN daily rates (USD, GBP) |
+|---|---|---|---|---|
+| Sep 2026 | Provisional, second estimate | Published | Published 11 Oct 2026; reconstructed | 22, 22 |
+| Oct 2026 | Provisional, first estimate | Published | Published 8 Nov 2026; labelled reconstructed | 21, 21 |
+| Nov 2026 | **Due 20 Jan 2027** | Published | Published 11 Dec 2026 | 21, 21 |
+| Dec 2026 | Not published | Due 20 Jan 2027 | Due 6 Jan 2027 | Month not finished |
 
 **Registration shortfall** (Price Paid category A homes, excluding type O):
 
@@ -88,55 +118,93 @@ The gap is a guide to missing registrations, not a measure of a fall in sales. S
 | E&W prices | **"Sold price"**. UK HPI figures add "average, UK HPI" |
 | Lagos prices and rents | **"Asking price"** and **"asking rent"** |
 | E&W rents | "Average private rent, all current tenancies (new and existing)". Never "market rent" or "new-let rent" |
-| Yields | Always **"gross yield"**, with the note: before service charge, maintenance, agency fees, empty months and tax |
-| Lagos yields | "Gross yield on asking prices" |
+| Yields | Always **"indicative gross yield"**, with the note: before service charge, maintenance, agency fees, empty months and tax |
+| Yield comparison (Q5) | "Asking vs sold" and "Caution" on every visual |
+| Inflation | "Nominal" by default. The CPIH-adjusted view is labelled "real, 2025 prices" |
+| Naira conversions | "CBN official rate, monthly median" |
 | Home type and size | Any link between E&W property types and Lagos bedroom sizes is labelled **"approximate"**. Bedroom counts appear on the Lagos side only |
-| Recent months | "Provisional" on the latest 2-3 months. On 24 December 2026 this covers the whole snapshot |
+| Recent months | "Provisional" on the latest 2-3 months. On 24 December 2026 this covers the whole snapshot. All 2025 Price Paid figures are also provisional |
 | Reconstructed months | NPC's "Reconstructed" label is carried over |
 | Comparability | Each side-by-side visual shows the flag from the metric dictionary |
 | Growth | No growth rate for Lagos |
 
 ## 7. Licences and attribution
 
+**This is strictly a non-commercial portfolio project.** Any commercial use would need the address-data and CBN terms checked again.
+
 | Source | Licence | Credit to show |
 |---|---|---|
 | HM Land Registry Price Paid Data | OGL v3.0, with limits on address fields | Contains HM Land Registry data © Crown copyright and database right 2021. This data is licensed under the Open Government Licence v3.0. |
 | UK House Price Index | OGL v3.0 | Contains HM Land Registry data © Crown copyright and database right 2020. This data is licensed under the Open Government Licence v3.0. |
-| ONS (PIPR, earnings ratios, postcode lookup) | OGL v3.0 | Source: Office for National Statistics licensed under the Open Government Licence v.3.0. Contains OS data © Crown copyright and database right 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026. |
+| ONS (PIPR, earnings ratios, CPIH, postcode lookup) | OGL v3.0 | Source: Office for National Statistics licensed under the Open Government Licence v.3.0. Contains OS data © Crown copyright and database right 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026. |
 | Nigeria Property Centre | CC BY 4.0 | Series name, month, "Nigeria Property Centre", link to the page used, link to the [licence](https://creativecommons.org/licenses/by/4.0/), and a note that figures were converted or averaged |
 | Central Bank of Nigeria | No reuse terms found | "Exchange rates: Central Bank of Nigeria; monthly medians calculated by this project". The daily series is not republished |
 
 The years 2020 and 2021 are those in HM Land Registry's own wording.
+
+**Nigeria Property Centre terms** (re-checked 24 December 2026; the page was last updated 15 October 2026 and its reuse section is unchanged since the first check):
+- The licence covers published market figures only. **Listings, photos, descriptions and advertiser content are not covered and are never collected or republished.**
+- NPC's name may be used only for credit, not to suggest endorsement. Its logo is not used.
+- Market data pages may be read by software at a reasonable rate, following robots.txt.
+- NPC may change its terms. Figures already published under CC BY 4.0 stay under it, so the terms are checked again at each version.
 
 ## 8. Out of scope
 
 - Investment, tax, legal or mortgage advice, and any "buy" or "avoid" ranking
 - Scotland and Northern Ireland
 - Addresses, postcodes or single sales in any output
+- Local authority yields in version 1 (see backlog)
 - Net yields, total returns and price forecasts
 - Lagos trends or growth rates, and NPC data from before September 2026
 - NPC listings, NPC quarterly reports and short-lets
 - Commercial property and land
-- Parallel-market exchange rates
+- Parallel-market exchange rates: no licensed source is available
 
 ## 9. Quality rules
 
 | Rule | Threshold |
 |---|---|
-| Local authority median, volume-based figures | Hidden below 30 sales |
-| New-build premium | Needs 30 or more new and 30 or more existing sales |
-| Lagos gross yield | Needs 100 or more listings on both the rent and sale side (NPC's own rule) |
-| Lagos price or rent | NPC does not publish below 20 listings; 20-99 is marked "small sample" |
-| Own medians against ONS | See the price-to-earnings check in the metric dictionary |
+| Any England and Wales figure from Price Paid | **Hidden below 30 sales** |
+| New-build premium | 30 or more new **and** 30 or more existing sales |
+| Lagos asking price or rent | Area x bedroom cell with **20 or more listings in every snapshot month**. 20-99 is marked "small sample" |
+| Lagos yield | **100 or more listings on both the rent and sale side**, in every snapshot month (NPC's own rule for yields) |
+| Listing counts | NPC's count is stored and shown for every Lagos figure used |
+| NPC "3-month figures" | Not used: they pool other months |
+| Own ratios against ONS | See the check in the metric dictionary |
 
-The 30-sale limits are proposals (open question 6).
+NPC publishes a listing count for each cell and month, so the 20-listing minimum can be applied directly. The fallback to the 20 largest areas is not needed.
 
-## 10. Open questions for you
+UK HPI and PIPR publish no sample size with each figure, so the 30-sale rule cannot be applied to them.
 
-1. **Are these the right five questions?** I could not find your original list.
-2. **How should December fit with the freeze?** You asked to add December when available, and also to freeze after the November release. *Suggested:* freeze September-November in January as version 1. Add December later as version 2 without changing version 1.
-3. **Is it acceptable to show no England and Wales yield total?** PIPR has England and Wales separately, but no combined figure. *Suggested:* show the 10 regions, England and Wales side by side, and do not create a weighted total.
-4. **Should the dashboard include gross yields for local authorities, 2015-2025?** Your list for Price Paid does not mention yields. The data supports it (PIPR rents and category A medians both exist). *Suggested:* yes, as a separate page marked "caution", never mixed with the UK HPI snapshot yields.
-5. **Is one re-pull in March 2027 enough?** UK HPI revises each month for a year, and most of the change comes later than March: in past data for England, the third estimate was typically 0.2% below the first, but the 13th was 1.6% below. *Suggested:* keep March, and add a final check in early 2028.
-6. **Are you happy with the 30-sale minimum,** and with treating the 2025 new-build premium as provisional? New builds register slowly.
-7. **Is this for a non-commercial portfolio only?** The address-data terms and CBN's missing reuse terms matter more if it will be used commercially.
+## 10. Exchange-rate sensitivity
+
+Every £ and US$ figure for Lagos depends on the rate used.
+
+- **Effect:** if the naira were 10% weaker (more naira per pound), every Lagos value in pounds would be about 9% lower. If it were 10% stronger, values would be about 11% higher.
+- **Yields are not affected,** because price and rent are converted at the same rate.
+- **Parallel-market rates are not used,** because there is no licensed source. If a buyer's real rate differs from the CBN rate, their real cost differs too.
+- The dashboard shows ₦ beside every converted figure.
+
+## 11. Backlog (not in version 1)
+
+| Item | Note |
+|---|---|
+| **Local authority gross yields** | PIPR rents and category A medians both exist by authority. Would need its own page marked "caution", kept apart from the UK HPI yields |
+| Final revision check, early 2028 | Known limitation, not a commitment |
+| Lagos trend | 12 comparable months arrive with the August 2027 figures |
+
+## 12. Decisions log
+
+| Review question | Decision |
+|---|---|
+| Five questions | Set by the project owner (section 2) |
+| December and the freeze | September-November is v1; December is added as v2 |
+| Combined England and Wales yield | None. Regions, England and Wales are shown separately |
+| Local authority yields | Out of version 1; in the backlog |
+| Revision checks | March 2027 re-pull. Early 2028 is a known limitation only |
+| Minimum counts | 30 sales; 20 listings |
+| Use | Strictly non-commercial portfolio |
+
+## 13. To confirm
+
+**Lagos yield minimum.** The 20-listing minimum is applied to asking prices and rents. Yields keep the stricter 100 on each side, because NPC itself withholds yields below that. Lowering it to 20 would show more areas in Q5, with less reliable yields.

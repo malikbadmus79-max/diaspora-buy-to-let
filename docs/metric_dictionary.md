@@ -2,7 +2,7 @@
 
 **England & Wales vs Lagos Property: Prices, Rents and Gross Yields for Diaspora Investors**
 
-Phase 1, 24 December 2026. Status: **draft for review**. Scope and labelling rules are in [requirements.md](requirements.md).
+Phase 1, 24 December 2026. Status: **updated with review answers, awaiting final approval**. Scope and labelling rules are in [requirements.md](requirements.md).
 
 ## How to read this
 
@@ -23,40 +23,42 @@ Phase 1, 24 December 2026. Status: **draft for review**. Scope and labelling rul
 | **Caution** | Can be shown side by side, with the stated warning |
 | **Not comparable** | No fair counterpart in the other market. Use within one market only |
 
-"E&W" means England and Wales. "Snapshot months" are September-November 2026.
+"E&W" means England and Wales. "Snapshot months" are September-November 2026 (version 1); version 2 adds December 2026. All prices are nominal unless labelled "real". "Q1" to "Q5" are the questions in the requirements.
 
 ## Summary
 
 | ID | Metric | Basis | Grain | Unit | Comparability |
 |---|---|---|---|---|---|
-| P1 | Median sold price | Sold | Local authority, type, year | £ | Not comparable |
-| P2 | Mean sold price | Sold | Local authority, type, year | £ | Not comparable |
-| P3 | Sales volume | Sold | Local authority, type, year | Count | Not comparable |
-| P4 | New-build premium | Sold | Local authority, type, year | % | Not comparable |
-| P5 | Annual change in median sold price | Sold | Local authority, type, year | % | Not comparable |
-| A1 | Price-to-earnings ratio (own) | Sold / earnings | Local authority, year ending September | Ratio | Not comparable |
-| A2 | Ratio check against ONS | Check | Local authority, year ending September | % | Not comparable |
+| P1 | Median sold price (Q1) | Sold | Region, type, year | £ | Not comparable |
+| P2 | Mean sold price (Q1) | Sold | Region, type, year | £ | Not comparable |
+| P3 | Sales volume (Q1) | Sold | Region, type, year | Count | Not comparable |
+| P4 | New-build premium (Q3) | Sold | Region, type, year | % | Not comparable |
+| P5 | Annual change in median sold price (Q1) | Sold | Region, type, year | % | Not comparable |
+| P6 | Real median sold price (Q1, optional) | Sold, inflation-adjusted | Region, type, year | £, 2025 prices | Not comparable |
+| A1 | Price-to-earnings ratio, own (Q2) | Sold / earnings | Local authority and region, year ending September | Ratio | Not comparable |
+| A2 | Ratio check against ONS | Check | Local authority and region, year ending September | % | Not comparable |
 | H1 | UK HPI average price | Sold, index | Region and E&W, type, month | £ | **Caution** |
-| H2 | UK HPI revision since freeze | Check | Region and E&W, type, month | % | Not comparable |
+| H2 | UK HPI revision since freeze (v1, v2) | Check | Region and E&W, type, month | % | Not comparable |
 | R1 | PIPR average rent | Official rent | Region, type, month | £ a month | **Caution** |
-| L1 | Lagos asking price | Asking | Area, flat or house, bedrooms, month | ₦ | **Caution** |
-| L2 | Lagos asking rent | Asking | Area, flat or house, bedrooms, month | ₦ a year | **Caution** |
-| Y1 | Gross yield, E&W | Index price, official rent | Region, type, snapshot | % | **Caution** |
-| Y2 | Gross yield, Lagos | Asking | Area, flat or house, bedrooms, snapshot | % | **Caution** |
+| L1 | Lagos asking price (Q4) | Asking | Area, flat or house, bedrooms, month | ₦ | **Caution** |
+| L2 | Lagos asking rent (Q4) | Asking | Area, flat or house, bedrooms, month | ₦ a year | **Caution** |
+| Y1 | Indicative gross yield, E&W (Q5) | Index price, official rent | Region, type, snapshot | % | **Caution** |
+| Y2 | Indicative gross yield, Lagos (Q5) | Asking | Area, flat or house, bedrooms, snapshot | % | **Caution** |
 | F1 | Naira to pounds | Exchange rate | Month | £ | **Caution** |
 | F2 | Naira to US dollars | Exchange rate | Month | US$ | **Caution** |
-| Q1 | Registration shortfall | Check | E&W, month | Count, % | Not comparable |
+| C1 | Registration shortfall | Check |
+| C2 | NPC listing count | Check | Area, flat or house, bedrooms, month | Count | Not comparable | E&W, month | Count, % | Not comparable |
 
 No metric is flagged "comparable". The two markets are measured differently at every step, so every side-by-side figure needs its warning.
 
 ## England and Wales history, 2015-2025 (Price Paid)
 
-Common rules for P1-P5: HM Land Registry Price Paid Data; **category A only**; property type O left out; authority found by joining the postcode to the ONS lookup (November 2026 boundaries); sales without a match are counted as "unknown". Years are calendar years of completion.
+Common rules for P1-P6: HM Land Registry Price Paid Data; **category A only**; property type O left out; authority found by joining the postcode to the ONS lookup (November 2026 boundaries); sales without a match are counted as "unknown". Years are calendar years of completion. **Region is the headline level** and is found from the local authority; local authority detail is available behind it. **2025 is provisional. Any figure based on fewer than 30 sales is hidden.**
 
 ### P1. Median sold price
 - **Definition:** the middle price of homes sold.
 - **Formula:** median(price)
-- **Grain:** local authority x property type (detached, semi-detached, terraced, flat, all) x year
+- **Grain:** region (also England, Wales, E&W and local authority) x property type (detached, semi-detached, terraced, flat, all) x year
 - **Unit / basis:** £ / sold
 - **Comparability:** not comparable. Lagos has asking prices only, and no history.
 - **Caveats:** not adjusted for the mix of homes, so a change may reflect different homes selling. Hidden below 30 sales. **Not used for the snapshot.** Medians cannot be added up or averaged across areas; recalculate them.
@@ -78,41 +80,51 @@ Common rules for P1-P5: HM Land Registry Price Paid Data; **category A only**; p
 ### P4. New-build premium
 - **Definition:** how much more the median new build sells for than the median existing home.
 - **Formula:** median(price, new build = Y) / median(price, new build = N) - 1
-- **Grain:** local authority x property type x year
+- **Grain:** region (also England and Wales) x property type x year. **Headline 2015-2024;** 2025 shown as provisional.
 - **Unit / basis:** % / sold
 - **Comparability:** not comparable.
 - **Caveats:**
   - It is a raw gap, not the value of being new: size and location differ. Compare within one property type.
-  - Needs 30 or more sales on each side. Across all types, 35 of 318 authorities had fewer than 30 new-build sales in 2025; by type there will be more.
-  - **New builds register late.** They are 13.5% of 2019 sales, 7.3% of 2025 and 0.4% of 2026 so far. Treat 2025 as provisional and do not show 2026.
+  - Needs 30 or more sales on each side.
+  - **New builds register late.** They are 13.5% of 2019 sales, 7.3% of 2025 and 0.4% of 2026 so far. The 2025 share is low, so 2025 is shown as provisional, outside the headline, and 2026 is not shown.
 
 ### P5. Annual change in median sold price
 - **Definition:** change in P1 from the year before.
 - **Formula:** P1(year) / P1(year - 1) - 1
 - **Grain / unit / basis:** as P1, from 2016 / % / sold
 - **Comparability:** not comparable. **No Lagos growth rate is ever shown.**
-- **Caveats:** same mix effect as P1. In nominal terms, not adjusted for inflation.
+- **Caveats:** same mix effect as P1. Nominal, not adjusted for inflation. The 2025 change is provisional.
+
+### P6. Real median sold price (optional chart or note)
+- **Definition:** P1 with general inflation taken out, in 2025 prices.
+- **Formula:** P1(year) x CPIH(2025) / CPIH(year), using annual average CPIH
+- **Source:** P1; ONS CPIH index, all items, 2015 = 100 ([series L522](https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/l522/mm23)), OGL v3.0
+- **Grain / unit / basis:** as P1, 2015-2025 / £ in 2025 prices / sold, inflation-adjusted
+- **Comparability:** not comparable. Never shown beside Lagos figures.
+- **Caveats:** always labelled **"real, 2025 prices"**. CPIH is a UK-wide measure, so it does not reflect regional inflation. It rose from 100.0 in 2015 to 138.0 in 2025, so a home whose price rose 38% did not rise in real terms.
 
 ## Affordability
 
 ### A1. Price-to-earnings ratio (own)
 - **Definition:** how many years of local full-time pay the median home costs.
 - **Formula:** median category A price, year ending September / median gross annual residence-based earnings
-- **Source:** Price Paid for price; ONS Table 5b (Annual Survey of Hours and Earnings) for earnings
-- **Grain:** local authority x year ending September, **2016-2025**
+- **Source:** Price Paid for price; ONS Table 5b (local authority) and Table 1b (region) for earnings, from the Annual Survey of Hours and Earnings
+- **Grain:** local authority and region x year ending September, **2016-2025**. Each regional ratio uses the regional median price and regional earnings, not an average of local ratios.
 - **Unit / basis:** ratio / sold price over earnings
 - **Comparability:** not comparable. There is no matching Lagos earnings source in scope.
 - **Caveats:**
   - Uses years ending September to match ONS, so it will not match calendar-year P1.
   - **2015 is left out:** it needs October-December 2014 sales, which were not downloaded.
   - Earnings are for one full-time person living in the area, before tax. One or two authorities a year have no earnings figure, and some use annualised weekly pay.
+  - 2025 is provisional for both prices and earnings.
+  - "Most and least affordable" describes local earners. It says nothing about returns to an investor.
 
 ### A2. Ratio check against ONS
 - **Definition:** gap between our ratio and the published ONS ratio.
-- **Formula:** A1 / ONS Table 5c ratio - 1
+- **Formula:** A1 / published ONS ratio - 1 (Table 5c for local authorities, Table 1c for regions)
 - **Grain / unit / basis:** as A1 / % / quality check, not a dashboard headline
 - **Comparability:** not comparable (internal check).
-- **Tested result:**
+- **Tested result (local authorities; regions not tested yet):**
 
 | Year ending September | Typical gap in ratio | 95% of authorities within | Largest gap |
 |---|---:|---:|---:|
@@ -162,7 +174,7 @@ Regions and single property types are likely to move more than these national fi
 - **Unit / basis:** £ a month / official rent
 - **Comparability:** **caution** beside L2. Rents being paid against rents being asked.
 - **Caveats:**
-  - **Not a new-let rent.** It may sit below what a new landlord could charge.
+  - **All current tenancies, not new-let rents.** It may sit below what a new landlord could charge.
   - **Monthly, while Lagos rents are yearly.** Multiply by 12 before comparing.
   - No combined E&W figure. No figures for City of London or Isles of Scilly.
   - Labelled "official statistics in development" and can be revised.
@@ -170,6 +182,10 @@ Regions and single property types are likely to move more than these national fi
 ## Lagos snapshot (Nigeria Property Centre monthly index)
 
 Common rules for L1 and L2: method version 2 only (September 2026 onwards); flats and houses with 1-5 bedrooms; figures are grouped medians. Listings priced in US dollars are converted by NPC at **its own rate, not the CBN rate**.
+
+- **These are NPC's published averages (medians), not raw listings,** so this project does no listing-level de-duplication. NPC counts a repeat once when advertiser, locality, bedrooms and price match. The same home listed by two agents may still count twice.
+- **Minimum:** 20 or more listings in every snapshot month, with NPC's count recorded (C2). 20-99 is marked "small sample".
+- **Credit:** Nigeria Property Centre, CC BY 4.0. Listings are never collected or republished.
 
 ### L1. Lagos asking price
 - **Definition:** the typical price asked for homes for sale.
@@ -182,7 +198,7 @@ Common rules for L1 and L2: method version 2 only (September 2026 onwards); flat
   - Asking prices are not sale prices, and the usual gap in Lagos is not known from these sources.
   - The average of three medians is not the median of the whole period.
   - September is reconstructed by NPC, and October is labelled so on the Lagos pages.
-  - 20-99 listings is a small sample. **Leave out "3-month figures"**, because they pool other months and break the same-months rule.
+  - **Leave out "3-month figures"**, because they pool other months and break the same-months rule.
 
 ### L2. Lagos asking rent
 - **Definition:** the typical yearly rent asked for homes to let.
@@ -191,13 +207,15 @@ Common rules for L1 and L2: method version 2 only (September 2026 onwards); flat
 - **Comparability:** **caution** beside R1.
 - **Caveats:** as L1. Includes furnished and serviced lets. Short-lets are excluded. **Already yearly: do not multiply by 12.**
 
-## Gross yields
+## Indicative gross yields (Q5)
 
-### Y1. Gross yield, E&W
+Every visual is labelled **"indicative gross yield"**, **"asking vs sold"** and **"caution"**. Both sides use the same months.
+
+### Y1. Indicative gross yield, E&W
 - **Definition:** a year's average rent as a share of the average sold price.
 - **Formula:** 12 x average(R1 over snapshot months) / average(H1 over the same months)
 - **Source:** PIPR and UK HPI
-- **Grain:** region x property type x snapshot. England and Wales are shown separately; no combined total.
+- **Grain:** region x property type x snapshot version. England and Wales are shown separately; there is no combined total. Local authority yields are in the backlog.
 - **Unit / basis:** % / official rent over index price
 - **Comparability:** **caution** beside Y2.
 - **Caveats:**
@@ -205,9 +223,10 @@ Common rules for L1 and L2: method version 2 only (September 2026 onwards); flat
   - Homes sold and homes rented are not the same homes.
   - Rent includes older tenancies, which may pull the yield down.
   - Will change as UK HPI is revised.
-  - Cannot be calculated for November until UK HPI November is published.
+  - **Never uses 2025 sold prices** or any Price Paid median.
+  - Cannot be calculated for November until UK HPI November is published, so version 1 is not final before then.
 
-### Y2. Gross yield, Lagos
+### Y2. Indicative gross yield, Lagos
 - **Definition:** a year's asking rent as a share of the asking price for the same kind of home.
 - **Formula:** average(L2 over snapshot months) / average(L1 over the same months)
 - **Source:** NPC Rent Index and House Price Index
@@ -216,7 +235,7 @@ Common rules for L1 and L2: method version 2 only (September 2026 onwards); flat
 - **Comparability:** **caution** beside Y1.
 - **Caveats:**
   - Gross, as Y1. Both sides are asking figures, so any discount agreed on price or rent is missed.
-  - Needs 100 or more listings on both sides in every snapshot month.
+  - Needs 100 or more listings on both sides in every snapshot month. This is stricter than the 20 for prices and rents, because NPC itself withholds yields below 100.
   - The exchange rate cancels out, so the yield is the same in any currency.
   - NPC publishes its own monthly yields. Use them as a check; ours will differ slightly because of averaging.
 
@@ -232,7 +251,8 @@ Common rules for L1 and L2: method version 2 only (September 2026 onwards); flat
 - **Comparability:** **caution.** Useful for scale, not for what a buyer would really pay.
 - **Caveats:**
   - Convert each month first, then average.
-  - Official rate: a real transfer costs more or less than this.
+  - **Sensitive to the rate used.** If the naira were 10% weaker, pound values would be about 9% lower; if 10% stronger, about 11% higher.
+  - Official CBN rate for the same months as the snapshot. **Parallel-market rates are not used** (no licensed source), so a buyer's real cost may differ.
   - Clean duplicate dates before taking the median.
   - Credit CBN. Show monthly medians only; do not republish the daily series.
   - A move in the pound value may be the exchange rate, not the property market. Show naira beside it.
@@ -244,7 +264,7 @@ Common rules for L1 and L2: method version 2 only (September 2026 onwards); flat
 
 ## Data completeness
 
-### Q1. Registration shortfall
+### C1. Registration shortfall
 - **Definition:** how many sales are registered so far, against the same month a year earlier.
 - **Formula:** count(month, 2026) - count(same month, 2025); share = count(2026) / count(2025)
 - **Source:** Price Paid category A, excluding type O. Cutoff 30 October 2026.
@@ -252,3 +272,11 @@ Common rules for L1 and L2: method version 2 only (September 2026 onwards); flat
 - **Comparability:** not comparable (internal check).
 - **Current values:** September 2026: 40,059 against 69,569 (58%). October: 19,260 against 80,771 (24%). November: 0 against 70,312.
 - **Caveats:** a guide to missing registrations, not proof of a fall in sales.
+
+### C2. NPC listing count
+- **Definition:** number of listings behind a Lagos figure.
+- **Formula:** taken as published by NPC for each cell and month
+- **Source:** NPC monthly index
+- **Grain / unit / basis:** as L1 / count / quality check
+- **Comparability:** not comparable. Listings are homes advertised, not homes sold.
+- **Caveats:** used to apply the minimums of 20 (price and rent) and 100 (yield), and shown beside every Lagos figure.
