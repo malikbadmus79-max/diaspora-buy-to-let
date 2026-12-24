@@ -26,11 +26,12 @@ BASE = "https://nigeriapropertycentre.com/market-trends/average-prices/"
 CACHE = RAW / "npc" / "index_rows.jsonl"  # one line per page already read
 OUT = INTERIM / "npc_lagos.csv"
 MONTHS = {"2026-09", "2026-10", "2026-11"}
+REBUILT = {"2026-09", "2026-10"}  # NPC rebuilt these months from archived listings and labels them "Reconstructed"
 PAUSE = 1.5
 HAS_HISTORY = re.compile(r"₦|Not enough listings for|Not available for")
 MULT = {"": 1, "K": 10**3, "M": 10**6, "B": 10**9}
 FIELDS = ["month", "area_slug", "area", "home_type", "bedrooms", "measure", "value_ngn", "listing_count",
-          "range_low_ngn", "range_high_ngn", "npc_gross_yield_pct", "npc_label", "is_reconstructed",
+          "range_low_ngn", "range_high_ngn", "npc_gross_yield_pct", "npc_label", "rebuilt_from_archive",
           "is_three_month_figure", "small_sample", "meets_min_20", "meets_min_100", "npc_release_date",
           "source_url", "date_accessed"]
 
@@ -147,12 +148,15 @@ def main() -> int:
                 low, _, high = m["Typical range"].partition("–")
                 notes, pct = m["Notes"], m.get("Gross yield", "").rstrip("%")
                 pooled = "3-month figure" in notes
+                rebuilt = m["month"] in REBUILT
+                if rebuilt != ("Reconstructed" in notes):
+                    raise SystemExit(f"{path} {m['month']}: NPC's label no longer matches the rebuilt months")
                 rows.append(dict(zip(FIELDS, [
                     m["month"], slug, names[slug], home, beds or "all",
                     "asking_price" if parts[0] == "for-sale" else "asking_rent_per_year",
                     naira(m["Figure"]), count, naira(low), naira(high),
                     pct if re.fullmatch(r"[\d.]+", pct) else "", "" if notes == "—" else notes,
-                    "Reconstructed" in notes, pooled, count < 100, count >= 20 and not pooled,
+                    rebuilt, pooled, count < 100, count >= 20 and not pooled,
                     count >= 100 and not pooled, datetime.strptime(m["Released"], "%d %b %Y").date().isoformat(),
                     BASE + path + f"#release-{m['month']}", page["accessed"]])))
         with OUT.open("w", encoding="utf-8", newline="") as f:
@@ -160,7 +164,7 @@ def main() -> int:
             w.writeheader()
             w.writerows(rows)
     log_vintage("NPC monthly index, Lagos", OUT, BASE, "Sep-Nov 2026 (method v2); November released 2026-12-11",
-                len(rows), "no; Sep and Oct labelled reconstructed", OUT.name,
+                len(rows), "no; Sep and Oct rebuilt from archive", OUT.name,
                 max(p["accessed"] for p in pages.values()))
     print(len(rows), "rows from", len(order), "pages")
     return 0

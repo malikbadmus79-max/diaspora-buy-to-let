@@ -46,14 +46,14 @@ Phase 1, 24 December 2026. Status: **approved**. Scope and labelling rules are i
 | Y2 | Indicative gross yield, Lagos (Q5) | Asking | Area, flat or house, bedrooms, snapshot | % | **Caution** |
 | F1 | Naira to pounds | Exchange rate | Month | £ | **Caution** |
 | F2 | Naira to US dollars | Exchange rate | Month | US$ | **Caution** |
-| C1 | Registration shortfall | Check |
-| C2 | NPC listing count | Check | Area, flat or house, bedrooms, month | Count | Not comparable | E&W, month | Count, % | Not comparable |
+| C1 | Registration shortfall | Check | E&W, month | Count, % | Not comparable |
+| C2 | NPC listing count | Check | Area, flat or house, bedrooms, month | Count | Not comparable |
 
 No metric is flagged "comparable". The two markets are measured differently at every step, so every side-by-side figure needs its warning.
 
 ## England and Wales history, 2015-2025 (Price Paid)
 
-Common rules for P1-P6: HM Land Registry Price Paid Data; **category A only**; property type O left out; authority found by joining the postcode to the ONS lookup (November 2026 boundaries); sales without a match are counted as "unknown". Years are calendar years of completion. **Region is the headline level** and is found from the local authority; local authority detail is available behind it. **2025 is provisional. Any figure based on fewer than 30 sales is hidden.**
+Common rules for P1-P6: HM Land Registry Price Paid Data; **category A only**; property type O left out; authority found by joining the postcode to the ONS lookup (November 2026 boundaries); sales without a match are counted under "Unknown" (geography key -1). Years are calendar years of completion. **Region is the headline level** and is found from the local authority; local authority detail is available behind it. **2025 is provisional. Any figure based on fewer than 30 sales is hidden.**
 
 ### P1. Median sold price
 - **Definition:** the middle price of homes sold.
@@ -197,7 +197,7 @@ Common rules for L1 and L2: method version 2 only (September 2026 onwards); flat
 - **Caveats:**
   - Asking prices are not sale prices, and the usual gap in Lagos is not known from these sources.
   - The average of three medians is not the median of the whole period.
-  - September is reconstructed by NPC, and October is labelled so on the Lagos pages.
+  - NPC rebuilt September and October from archived listings. Every row carries `rebuilt_from_archive`, which must appear in tooltips.
   - **Leave out "3-month figures"**, because they pool other months and break the same-months rule.
 
 ### L2. Lagos asking rent
@@ -236,6 +236,8 @@ Every visual is labelled **"indicative gross yield"**, **"asking vs sold"** and 
 - **Caveats:**
   - Gross, as Y1. Both sides are asking figures, so any discount agreed on price or rent is missed.
   - Needs 100 or more listings on both sides in every snapshot month. This is stricter than the 20 for prices and rents, because NPC itself withholds yields below 100.
+  - **12 areas qualify.** The list, the 29 excluded areas and the reasons are in [lagos_yield_coverage.md](lagos_yield_coverage.md). Nothing is imputed.
+  - **Sensitivity:** using November alone, without the two rebuilt months, moves the typical yield by 0.10 percentage points (largest 0.85).
   - The exchange rate cancels out, so the yield is the same in any currency.
   - NPC publishes its own monthly yields. Use them as a check; ours will differ slightly because of averaging.
 

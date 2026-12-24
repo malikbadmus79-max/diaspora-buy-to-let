@@ -2,7 +2,8 @@
 
 Outputs (all local, git-ignored):
   postcode_lookup.parquet     postcode -> la_code, region_code
-  price_paid.parquet          one row per sale, no address fields
+  price_paid.parquet          one row per sale, no address fields. Sales that cannot be placed have la_code and
+                              region_code 'UNKNOWN' (geography key -1 in the warehouse)
   price_paid_address.parquet  address fields by transaction_id. LOCAL ONLY: never publish.
 """
 import json
@@ -66,7 +67,8 @@ def main() -> int:
             property_type, new_build = 'Y' AS is_new_build, tenure, ppd_category,
             ppd_category = 'A' AS is_category_a,
             CASE WHEN record_status = 'A' THEN 'A' ELSE error('unexpected record status') END AS record_status,
-            coalesce(p.postcode, '') <> '' AS has_postcode, n.la_code, n.region_code
+            coalesce(p.postcode, '') <> '' AS has_postcode, coalesce(n.la_code, 'UNKNOWN') AS la_code,
+            coalesce(n.region_code, 'UNKNOWN') AS region_code
             FROM {csv} p LEFT JOIN '{(INTERIM / 'postcode_lookup.parquet').as_posix()}' n USING (postcode)""",
             "price_paid.parquet")
     with timed("price_paid_address (local only)"):

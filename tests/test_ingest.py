@@ -55,21 +55,22 @@ def test_price_paid_has_no_address_fields(con):
 
 
 def test_category_a_sales_have_la_and_region(con):
-    total, no_la, no_la_with_postcode, no_region = con.execute(f"""SELECT count(*), count(*) FILTER (la_code IS NULL),
-        count(*) FILTER (la_code IS NULL AND has_postcode), count(*) FILTER (la_code IS NOT NULL AND region_code IS NULL)
+    total, no_la, no_la_with_postcode, blank = con.execute(f"""SELECT count(*), count(*) FILTER (la_code = 'UNKNOWN'),
+        count(*) FILTER (la_code = 'UNKNOWN' AND has_postcode),
+        count(*) FILTER (la_code IS NULL OR region_code IS NULL OR (la_code = 'UNKNOWN') <> (region_code = 'UNKNOWN'))
         FROM {path('price_paid.parquet')} WHERE is_category_a AND file_year <= 2025""").fetchone()
     print(f"category A 2015-2025 without an authority: {no_la:,} of {total:,} ({100 * no_la / total:.3f}%), "
           f"of which {no_la_with_postcode:,} have a postcode")
     assert no_la / total < 0.002  # nearly all of these have no postcode in the source, so they cannot be placed
     assert no_la_with_postcode / total < 0.0001
-    assert no_region == 0
+    assert blank == 0  # unplaced sales are 'UNKNOWN', never blank
 
 
 def test_price_paid_codes(con):
     las, regions = con.execute(f"SELECT count(DISTINCT la_code), list(DISTINCT region_code) "
                                f"FROM {path('price_paid.parquet')}").fetchone()
-    assert las == 318
-    assert set(regions) - {None} == REGIONS
+    assert las == 318 + 1
+    assert set(regions) == REGIONS | {"UNKNOWN"}
 
 
 def test_monthly_update_is_reflected(con):
@@ -178,6 +179,24 @@ def test_npc_minimums_are_flags(npc):
         count, pooled = int(r["listing_count"]), r["is_three_month_figure"] == "True"
         assert r["meets_min_20"] == str(count >= 20 and not pooled)
         assert r["meets_min_100"] == str(count >= 100 and not pooled)
+
+
+def test_npc_rebuilt_months_are_flagged(npc):
+    assert all(r["rebuilt_from_archive"] == str(r["month"] in ("2026-09", "2026-10")) for r in npc)
+    assert all(("Reconstructed" in r["npc_label"]) == (r["rebuilt_from_archive"] == "True") for r in npc)
+
+
+def test_lagos_yields(npc):
+    import lagos_yields
+    y = lagos_yields.yields(npc)
+    assert len(y) == 66 and len({r["area_slug"] for r in y} - {"lagos"}) == 12
+    assert {r["home_type"] for r in y} == {"flat", "house"} and all(r["min_listings"] >= 100 for r in y)
+    lekki = next(r for r in y if (r["area_slug"], r["home_type"], r["bedrooms"]) == ("lekki", "flat", "2"))
+    v = {(r["measure"], r["month"]): int(r["value_ngn"]) for r in npc
+         if (r["area_slug"], r["home_type"], r["bedrooms"]) == ("lekki", "flat", "2")}
+    rent, price = ([v[m, f"2026-{n}"] for n in ("09", "10", "11")] for m in ("asking_rent_per_year", "asking_price"))
+    assert lekki["yield_nov_pct"] == pytest.approx(100 * rent[2] / price[2])
+    assert lekki["yield_avg_pct"] == pytest.approx(100 * sum(rent) / sum(price))
 
 
 def test_npc_value_inside_typical_range(npc):

@@ -124,7 +124,7 @@ The gap is a guide to missing registrations, not a measure of a fall in sales. S
 | Naira conversions | "CBN official rate, monthly median" |
 | Home type and size | Any link between E&W property types and Lagos bedroom sizes is labelled **"approximate"**. Bedroom counts appear on the Lagos side only |
 | Recent months | "Provisional" on the latest 2-3 months. On 24 December 2026 this covers the whole snapshot. All 2025 Price Paid figures are also provisional |
-| Reconstructed months | NPC's "Reconstructed" label is carried over |
+| Rebuilt months | Every Lagos row carries `rebuilt_from_archive`: true for September and October 2026, which NPC rebuilt from archived listings. **It is carried into SQL Server and shown in Power BI tooltips** |
 | Comparability | Each side-by-side visual shows the flag from the metric dictionary |
 | Growth | No growth rate for Lagos |
 
@@ -141,6 +141,10 @@ The gap is a guide to missing registrations, not a measure of a fall in sales. S
 | Central Bank of Nigeria | No reuse terms found | "Exchange rates: Central Bank of Nigeria; monthly medians calculated by this project". The daily series is not republished |
 
 The years 2020 and 2021 are those in HM Land Registry's own wording.
+
+**Address data notice, shown with the Price Paid credit:** HM Land Registry's address notice: Price Paid Data contains address data processed against Ordnance Survey's AddressBase Premium product, which incorporates Royal Mail's PAF® database (Address Data). Royal Mail and Ordnance Survey permit use of Address Data in the Price Paid Data for personal and/or non-commercial use, and to display for the purpose of providing residential property price information services. Any other use needs Royal Mail's permission.
+
+**Address fields never reach SQL Server or Power BI.** That covers PAON, SAON, street and locality, and also postcode, town, district and county, which HM Land Registry counts as address data too. They stay in one local file, used to find the local authority.
 
 **Nigeria Property Centre terms** (re-checked 24 December 2026; the page was last updated 15 October 2026 and its reuse section is unchanged since the first check):
 - The licence covers published market figures only. **Listings, photos, descriptions and advertiser content are not covered and are never collected or republished.**
@@ -168,6 +172,8 @@ The years 2020 and 2021 are those in HM Land Registry's own wording.
 | New-build premium | 30 or more new **and** 30 or more existing sales |
 | Lagos asking price or rent | Area x bedroom cell with **20 or more listings in every snapshot month**. 20-99 is marked "small sample" |
 | Lagos yield | **100 or more listings on both the rent and sale side**, in every snapshot month (NPC's own rule for yields) |
+| Lagos yields: areas | **12 areas qualify:** Ajah, Gbagada, Ibeju Lekki, Ikeja, Ikoyi, Lekki, Magodo, Maryland, Ogudu, Surulere, Victoria Island and Yaba. The 29 excluded areas are listed with reasons in [lagos_yield_coverage.md](lagos_yield_coverage.md). **No imputation:** an area that misses the rule has no yield |
+| Sales without a local authority | Counted under **"Unknown"** (geography key -1), never blank and never guessed |
 | Listing counts | NPC's count is stored and shown for every Lagos figure used |
 | NPC "3-month figures" | Not used: they pool other months |
 | Own ratios against ONS | See the check in the metric dictionary |
@@ -204,4 +210,7 @@ Every £ and US$ figure for Lagos depends on the rate used.
 | Revision checks | March 2027 re-pull. Early 2028 is a known limitation only |
 | Minimum counts, England and Wales | 30 sales |
 | Minimum counts, Lagos | **20 listings for asking prices and rents. 100 on both the rent and sale side for yields**, because NPC withholds yields below that (confirmed at Phase 1 review) |
+| Lagos yield areas | 12 included, 29 excluded, no imputation (Phase 2 review) |
+| Rebuilt months | September-October kept and flagged; yields tested on November alone (Phase 2 review) |
+| Sales without an authority | "Unknown" member, key -1 (Phase 2 review) |
 | Use | Strictly non-commercial portfolio |

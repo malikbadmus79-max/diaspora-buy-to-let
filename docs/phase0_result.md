@@ -167,6 +167,8 @@ The columnstore test table was reloaded from `pp-2024.csv` and rewound as before
 - `tests/test_merge_result.py` repeats these checks. The database tests are skipped on a machine without the test table.
 - **Limits:** the old values of changed rows were simulated with a dummy price. Still untested are a changed sale whose date moves before 2015, the duplicate-ID stop, and running the same file twice.
 
+> **Later change (Phase 2 review):** the `phase0` test tables held address columns, so they were dropped from SQL Server and their scripts (`load_sqlserver_test.py`, `run_merge_test.py`, `test_merge_result.py`) were removed. They remain in the git history. Phase 3 replaces them.
+
 ## 3. SQL Server Express (database `uk_lagos`, 2024 sample)
 
 | Table | Rows | Load time | Size | 2015-2026 estimate | Share of 10 GB limit |

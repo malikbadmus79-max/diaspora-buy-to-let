@@ -2,7 +2,7 @@
 
 **England & Wales vs Lagos Property: Prices, Rents and Gross Yields for Diaspora Investors**
 
-24 December 2026. **Status: complete. All seven sources are loaded and all 34 tests pass.** No warehouse or dashboard work has started.
+24 December 2026. **Status: approved, with the fixes in section 7.** Sections 1-6 describe the position before those fixes.
 
 ## 1. Tables
 
@@ -89,7 +89,7 @@ unexpected fields: none; longest stored value 113 characters
 - The cache `data/raw/npc/index_rows.jsonl` holds only the published month rows, page paths and area names.
 - A separate search of the whole project found HTML patterns only in `src/ingest_npc.py` and `tests/test_ingest.py`. These are the parser and its made-up test example.
 - **Outside the project:** 15 NPC pages saved to a temporary folder during earlier checks, some showing live listing teasers, were found and deleted. A repeat search found none.
-- **Remaining trace:** the local Claude Code chat log contains a short listing teaser that was printed on screen during Phase 0b. It is outside the project and is not committed.
+- **Remaining trace:** the local Claude Code chat log contains a short listing teaser that was printed on screen during an earlier check. It is outside the project and is not committed.
 
 ## 3. Repeatability
 
@@ -126,7 +126,7 @@ unexpected fields: none; longest stored value 113 characters
 | 1,916 category A sales have no authority | "Every sale has a code" is not fully met | 1,822 have no postcode in the source and 94 have one that is not in the lookup. Left blank, not guessed |
 | NPC redirects some empty pages to wider ones | Could have recorded wrong figures | Script rejects any redirect. A check for repeated figures found two pairs, both areas where every listing is the same home type |
 | NPC serves old-method pages for some empty cells | Would mix methods | Recognised and not used. Any unknown layout stops the script |
-| September and October NPC figures are labelled "Reconstructed" | Lower certainty | Flag kept on each row |
+| NPC rebuilt September and October from archived listings | Lower certainty | `rebuilt_from_archive` flag on each row |
 | NPC figures are rounded (for example ₦320.1M) | Small rounding in yields | Stored as published |
 | CBN repeats some dates, occasionally with a different rate | Could skew a median | The latest entry is used |
 | UK HPI has no November 2026 yet | Version 1 of the snapshot cannot be completed | Due 20 January 2027 |
@@ -149,3 +149,14 @@ python -m pytest
 Scripts use the saved source files and download only what is missing. `ingest_npc.py` without `--offline` opens only pages not already extracted. To pull a new release, update the edition in the script or delete the saved file. The CBN and CPIH links always serve the latest data, so a new download will give a new hash.
 
 The Phase 0 files `ppd_2015_2026.parquet`, `pipr.parquet`, `nspl.parquet` and `earnings_ratio.parquet` are replaced by the tables above. They are still used by the Phase 0 scripts and tests.
+
+## 7. Fixes after review
+
+| Fix | Result |
+|---|---|
+| Flag for rebuilt Lagos months | `rebuilt_from_archive` on all 1,355 rows: true for September (421) and October (457), false for November (477). The script stops if NPC's own label ever disagrees |
+| Yield sensitivity | November only against the three-month average, 66 cells: typical gap 0.10 percentage points, largest 0.85. See [lagos_yield_coverage.md](lagos_yield_coverage.md) |
+| Rule of 100 listings | 12 areas included and 29 excluded, with reasons, in the same file. No imputation |
+| Sales with no local authority | Now `UNKNOWN` in the data and geography key -1 in the warehouse. None are blank |
+| Address data | Removed from SQL Server, where the Phase 0 test tables still held it. Royal Mail and Ordnance Survey notice added to the README and requirements |
+| Listing teaser in the chat log | **Not removed.** See [data_log.md](data_log.md) |
