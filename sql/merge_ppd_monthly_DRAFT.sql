@@ -1,4 +1,5 @@
-/* DRAFT ONLY - not run in Phase 0.
+/* DRAFT. Run once in Phase 0b on a test table (src/run_merge_test.py); see docs/phase0_result.md.
+   Changed after that run, and not run since: record_status is now stored as 'A' (see below).
    Apply one HM Land Registry monthly update file to the Price Paid fact table.
    record_status: A = added, C = changed (full replacement row), D = deleted.
    Match on transaction_id. Assumes stg.ppd_monthly holds one file, all 16 columns, and
@@ -25,13 +26,13 @@ WHEN MATCHED THEN UPDATE SET
     property_type = s.property_type, new_build = s.new_build, tenure = s.tenure,
     paon = s.paon, saon = s.saon, street = s.street, locality = s.locality,
     town = s.town, district = s.district, county = s.county,
-    ppd_category = s.ppd_category, record_status = s.record_status
+    ppd_category = s.ppd_category, record_status = 'A'  -- as in the yearly files, which hold live rows as A
 -- A, or C for a row we do not hold yet (for example its date moved into range)
 WHEN NOT MATCHED BY TARGET AND s.record_status IN ('A','C') AND s.transfer_date >= @from_date THEN
     INSERT (transaction_id, price, transfer_date, postcode, property_type, new_build, tenure,
             paon, saon, street, locality, town, district, county, ppd_category, record_status)
     VALUES (s.transaction_id, s.price, s.transfer_date, s.postcode, s.property_type, s.new_build, s.tenure,
-            s.paon, s.saon, s.street, s.locality, s.town, s.district, s.county, s.ppd_category, s.record_status);
+            s.paon, s.saon, s.street, s.locality, s.town, s.district, s.county, s.ppd_category, 'A');
 -- No WHEN NOT MATCHED BY SOURCE: absence from a monthly file does not mean deletion.
 
 COMMIT;

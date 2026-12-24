@@ -1,13 +1,13 @@
-# UK vs Lagos property: prices, rents and yields for diaspora investors
+# England & Wales vs Lagos Property: Prices, Rents and Gross Yields for Diaspora Investors
 
-Portfolio project by Malik Badmus. Status: Phase 0 (data and feasibility check).
+Portfolio project by Malik Badmus. Status: Phase 0 (data and feasibility check) complete; see docs/phase0_result.md.
 
-A Power BI dashboard comparing UK completed sales and official rents with Lagos asking prices and rents, for UK-based Nigerian investors. It compares markets; it does not give investment advice.
+A Power BI dashboard comparing completed sales and official rents in England and Wales with Lagos asking prices and rents, for UK-based Nigerian investors. Yields are gross, and Lagos is a 2026 snapshot, not a trend. It compares markets; it does not give investment advice.
 
 Planned stack: DuckDB (data prep), SQL Server (star schema, columnstore), Power BI.
 
-Data sources (to be confirmed in Phase 0):
-- HM Land Registry Price Paid Data. Contains HM Land Registry data © Crown copyright and database right. Open Government Licence v3.0.
-- ONS Price Index of Private Rents and ONS house price to earnings ratios.
-- Nigeria Property Centre quarterly market reports (published summary figures only, with permission).
-- Central Bank of Nigeria exchange rates.
+Data sources (confirmed in Phase 0):
+- HM Land Registry Price Paid Data. Contains HM Land Registry data © Crown copyright and database right 2021. This data is licensed under the Open Government Licence v3.0.
+- ONS Price Index of Private Rents and ONS house price to earnings ratios, and the National Statistics Postcode Lookup. Source: Office for National Statistics licensed under the Open Government Licence v.3.0. Contains OS data © Crown copyright and database right 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026.
+- [Nigeria Property Centre](https://nigeriapropertycentre.com/market-trends/average-prices) quarterly market reports and monthly index (published summary figures only, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+- Central Bank of Nigeria exchange rates (monthly medians calculated by this project).
