@@ -2,14 +2,14 @@
 
 Project: **England & Wales vs Lagos Property: Prices, Rents and Gross Yields for Diaspora Investors**
 
-Includes the Phase 0b follow-up (NPC coverage, MERGE test, scope decisions). All sources accessed **24 December 2026**. Sizes are in bytes or decimal MB unless stated; SQL Server sizes are in MiB.
+Includes Phase 0b (NPC coverage, MERGE test, scope decisions) and Phase 0c (snapshot window, MERGE fix). All sources accessed **24 December 2026**. Sizes are in bytes or decimal MB unless stated; SQL Server sizes are in MiB.
 
 ## Recommendation: GO WITH CHANGES
 
 The England and Wales side is ready. The Lagos side is usable, but it is a snapshot and not a history.
 
 1. **England and Wales: January 2015 to 2026.** ONS local rents start in January 2015, so this is the longest range that supports yields. Use 2015-2025 for full-year comparisons and label 2026 as part-year (sales to 30 October 2026, with recent months still filling up).
-2. **Lagos: H2 2026 snapshot only.** Phase 0b found just three comparable months (check 8). Do not show a Lagos trend or growth rate.
+2. **Lagos: snapshot only, September-November 2026,** extended to December when published. Phase 0b found just three comparable months (check 8). Do not show a Lagos trend or growth rate.
 3. **Label the price types.** England and Wales prices are completed sales; rents there cover new and existing tenancies; Lagos prices and rents are asking figures. The two gross yields are not like for like.
 4. **Compare yields by property type, not by bedrooms.** Price Paid has no bedroom count.
 5. **Publish England and Wales results by local authority only**, with no addresses or postcodes (see the licence note in check 1).
@@ -25,8 +25,35 @@ The England and Wales side is ready. The Lagos side is usable, but it is a snaps
 | Sales included | Price Paid **category A only**. Category B and property type O are left out. |
 | Recent months | The **latest 2-3 months are provisional** and marked as such, because sales are registered late and PIPR can be revised. |
 | Geography | Lagos is shown by **NPC area** (such as Lekki or Ikeja). These are market areas, **not equivalents of local authorities**, and are never ranked in one list with them. |
-| Lagos time range | **Snapshot only:** Lagos H2 2026 beside England and Wales H2 2026. No Lagos trend or growth rates. |
+| Lagos time range | **Snapshot only,** using the window below. No Lagos trend or growth rates. This replaces the earlier "H2 2026" window. |
 | Attribution | OGL v3.0 statements for HM Land Registry and ONS, and NPC credit under CC BY 4.0, on the dashboard and in the README. Wording is at the end of this document. |
+
+## Snapshot window (Phase 0c)
+
+| Topic | Decision |
+|---|---|
+| Lagos source | NPC **monthly index, new method only** (September 2026 onwards). The quarterly reports and the older yearly figures are not used. |
+| Window | **The same months on both sides:** September-November 2026 now, extended to September-December 2026 when NPC publishes December (due 6 January 2027). |
+| England and Wales prices | Price Paid **category A** sales completed in those months |
+| England and Wales rents | **Average of the monthly PIPR rents** for the same months |
+| Provisional | The latest 2-3 months are marked provisional, because sales are registered late. **For now that is the whole window.** |
+| Lagos label | **"Asking prices"** (and asking rents) |
+| Bedrooms | Bedroom counts are shown **on the Lagos side only** |
+| Type and bedroom mapping | Any link between England and Wales property types and Lagos bedroom sizes is labelled **"approximate"** |
+
+### Data available for this window on 24 December 2026
+
+| Source | September | October | November | December |
+|---|---|---|---|---|
+| NPC monthly index | Yes (reconstructed) | Yes (labelled reconstructed on the Lagos pages) | Yes | Due 6 January 2027 |
+| ONS PIPR rents | Yes | Yes | Yes | Due 20 January 2027 |
+| Price Paid, category A homes | 40,059 sales | 19,260 sales, incomplete | **None yet** | None yet |
+
+**Risks**
+- **November sales are missing.** The current Price Paid release stops at 30 October 2026. Until the next one is loaded, the window cannot match on both sides, and any figure would rest on September and October only.
+- **Counts are still low.** September and October 2025 now hold 69,569 and 80,771 comparable sales.
+- **Many local authority figures would be too thin.** Out of 318 authorities, these have fewer than 30 sales in the window so far: flats 224, detached 111, terraced 90, semi-detached 74. The gaps will shrink as sales are registered. Until then, regions or England and Wales as a whole are safer for the comparison.
+- **Extending to December makes this worse at first,** because December sales will be the least complete.
 
 ## Machine and versions
 
@@ -43,7 +70,7 @@ The England and Wales side is ready. The Lagos side is usable, but it is a snaps
 | # | Check | Status | Main number | Main risk |
 |---|---|---|---|---|
 | 1 | Price Paid yearly files | Pass | 11,766,943 rows, 273.4 MB Parquet | Address licence; 2026 incomplete |
-| 2 | Monthly update | Pass (MERGE tested once, one fix made) | 95,542 rows: 90,316 A, 3,818 C, 1,408 D | A missed month leaves the table out of date |
+| 2 | Monthly update | Pass (fixed MERGE matches the yearly file exactly) | 95,542 rows: 90,316 A, 3,818 C, 1,408 D | A missed month leaves the table out of date |
 | 3 | SQL Server Express | Pass | 2015-2026 estimate: 1.6 GiB rowstore, 0.3-0.5 GiB columnstore | Low memory produces small rowgroups |
 | 4 | Postcode to local authority | Pass | 99.99% of postcoded sales matched | 0.3% of sales have no postcode |
 | 5 | ONS private rents (PIPR) | Pass | 99.66% of sales reach a rent | "In development" statistics; no bedroom by type split |
@@ -103,9 +130,9 @@ The England and Wales side is ready. The Lagos side is usable, but it is a snaps
 - Draft logic is in `sql/merge_ppd_monthly_DRAFT.sql`, tested below.
 - **If a month is missed,** reload the yearly files. The update can touch any year.
 
-### MERGE test (Phase 0b)
+### First MERGE test (Phase 0b)
 
-Run once with `src/run_merge_test.py` on `phase0.ppd_columnstore` (2024 sales). The file is the current release, downloaded in Phase 0. No newer one had been published on 24 December 2026.
+Run once on `phase0.ppd_columnstore` (2024 sales). The file is the current release, downloaded in Phase 0. No newer one had been published on 24 December 2026.
 
 **The table was rewound first.** The 2024 yearly file already includes this update, so a direct run would have proved little. The test removed the 878 rows the update had added, restored the 113 it had deleted, and gave its 194 changed rows a dummy price of 1. The update does not supply old values, so the changed rows are a simulation. The untouched rowstore table served as the answer key.
 
@@ -119,11 +146,25 @@ Run once with `src/run_merge_test.py` on `phase0.ppd_columnstore` (2024 sales). 
 - It took 4.2 seconds, left no open transaction and created no duplicate IDs.
 - **Result: all 932,974 sales from 2024 came back, with every field correct except one.**
 
-**Issue found and fixed:** the 194 changed rows kept status `C`, but the yearly files store every live row as `A`. A table kept current by MERGE would slowly drift from one rebuilt from the yearly files. The draft now stores `A`. **The corrected version has not been run**, as the brief was for a single run.
+**Issue found:** the 194 changed rows kept status `C`, but the yearly files store every live row as `A`. A table kept current by MERGE would slowly drift from one rebuilt from the yearly files. The draft was changed to store `A`.
 
-**Still untested:** a changed sale whose date moves before 2015 (no such row matched in this test), the duplicate-ID stop, and running the same file twice.
+### Fixed MERGE (Phase 0c): exact match
 
-The columnstore test table now holds 1,024,577 rows, including part of other years. Reload it with `src/load_sqlserver_test.py` before using it again.
+The columnstore test table was reloaded from `pp-2024.csv` and rewound as before. Only the update's 2024 rows were staged this time, so that the whole table could be compared with the 2024 file.
+
+| Step | Rows |
+|---|---:|
+| 2024 yearly file | 932,974 |
+| Before the MERGE (rewound) | 932,209 |
+| Added | +878 |
+| Changed (now stored as `A`) | 194 |
+| Deleted | -113 |
+| **After the MERGE** | **932,974** |
+
+- **The table matches the 2024 yearly file exactly.** A hash of all 16 columns was compared for every row against the CSV: 0 rows only in the file, 0 only in the table, no duplicates. Letter case and spaces count in this comparison.
+- All 932,974 rows have status `A`. The MERGE took 1.2 seconds.
+- `tests/test_merge_result.py` repeats these checks. The database tests are skipped on a machine without the test table.
+- **Limits:** the old values of changed rows were simulated with a dummy price. Still untested are a changed sale whose date moves before 2015, the duplicate-ID stop, and running the same file twice.
 
 ## 3. SQL Server Express (database `uk_lagos`, 2024 sample)
 
@@ -259,10 +300,9 @@ Pages read in Phase 0: the [terms of use](https://nigeriapropertycentre.com/term
 - **Did the area set change?** NPC does not say. The pages checked in detail (Lagos, Lekki and Ikeja) all have the same periods and the same break. Areas with too few listings can drop in or out each month. The quarterly reports went from 47 areas nationally in Q3 to 45 in Q4.
 - **Bedrooms and type:** Lagos figures are also split by flat or house and by 1-5 bedrooms. NPC publishes its own gross yields where both sides have 100 or more listings.
 
-**Points to settle when building the H2 2026 snapshot**
-- The monthly index covers only September onwards in the current method. July and August are available only through the Q3 quarterly report.
-- The quarterly reports and monthly index use **different methods** (for example, quarterly leaves out US dollar listings; monthly converts them). Use one or the other and do not mix them.
-- England and Wales H2 2026 sales will still be filling up in early 2027, so mark that side provisional too.
+**Why the monthly index was chosen (Phase 0c)**
+- The monthly index covers only September onwards in the current method. July and August are available only through the Q3 quarterly report, so the window starts in September.
+- The quarterly reports and monthly index use **different methods** (for example, quarterly leaves out US dollar listings; monthly converts them). They are not mixed: only the monthly index is used.
 
 Pages opened: [index](https://nigeriapropertycentre.com/market-trends/average-prices), [methodology](https://nigeriapropertycentre.com/market-trends/average-prices/methodology), and the rent and sale pages for [Lagos](https://nigeriapropertycentre.com/market-trends/average-prices/for-rent/lagos), [Lekki](https://nigeriapropertycentre.com/market-trends/average-prices/for-rent/lagos/lekki) and [Ikeja](https://nigeriapropertycentre.com/market-trends/average-prices/for-rent/lagos/ikeja).
 
@@ -285,4 +325,4 @@ python src/check_joins.py geo rows monthly
 python -m pytest
 ```
 
-The NSPL, PIPR, earnings-ratio and CBN files were downloaded separately with curl from the sources above into `data/raw`. Tests: 8 passed.
+The NSPL, PIPR, earnings-ratio and CBN files were downloaded separately with curl from the sources above into `data/raw`. Tests: 14 passed.

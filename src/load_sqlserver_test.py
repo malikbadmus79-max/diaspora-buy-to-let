@@ -1,7 +1,7 @@
 """Load one Price Paid year into SQL Server Express as rowstore and columnstore; report size and time.
 
 Creates database uk_lagos if missing and only touches tables phase0.ppd_rowstore / phase0.ppd_columnstore.
-Usage: python src/load_sqlserver_test.py [year]
+Usage: python src/load_sqlserver_test.py [year] [table ...]   (default: 2024, both tables)
 """
 import json
 import sys
@@ -37,6 +37,8 @@ def main() -> int:
         c.execute("IF SCHEMA_ID('phase0') IS NULL EXEC('CREATE SCHEMA phase0')")
         for name, index in [("ppd_rowstore", ", CONSTRAINT pk_ppd_rowstore PRIMARY KEY CLUSTERED (transaction_id)"),
                             ("ppd_columnstore", ", INDEX cci_ppd CLUSTERED COLUMNSTORE")]:
+            if sys.argv[2:] and name not in sys.argv[2:]:
+                continue
             c.execute(f"DROP TABLE IF EXISTS phase0.{name}")
             c.execute(f"CREATE TABLE phase0.{name} ({COLS}{index})")
             t = time.perf_counter()

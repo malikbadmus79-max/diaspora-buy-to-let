@@ -1,5 +1,5 @@
-/* DRAFT. Run once in Phase 0b on a test table (src/run_merge_test.py); see docs/phase0_result.md.
-   Changed after that run, and not run since: record_status is now stored as 'A' (see below).
+/* DRAFT. Tested in Phase 0c on a test table (src/run_merge_test.py); see docs/phase0_result.md.
+   record_status is always stored as 'A', matching the yearly files.
    Apply one HM Land Registry monthly update file to the Price Paid fact table.
    record_status: A = added, C = changed (full replacement row), D = deleted.
    Match on transaction_id. Assumes stg.ppd_monthly holds one file, all 16 columns, and
