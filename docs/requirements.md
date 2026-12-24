@@ -2,7 +2,7 @@
 
 **England & Wales vs Lagos Property: Prices, Rents and Gross Yields for Diaspora Investors**
 
-Phase 1, 24 December 2026. Status: **updated with review answers, awaiting final approval**. Metric definitions are in [metric_dictionary.md](metric_dictionary.md); source checks are in [phase0_result.md](phase0_result.md).
+Phase 1, 24 December 2026. Status: **approved**. Metric definitions are in [metric_dictionary.md](metric_dictionary.md); source checks are in [phase0_result.md](phase0_result.md).
 
 ## 1. Business user
 
@@ -76,7 +76,7 @@ NPC areas are market areas. They are **not equivalents of local authorities or r
 
 ### Data-vintage table
 
-Position on 24 December 2026. This table is updated for each version.
+Position on 24 December 2026. This table is updated for each version. File hashes, row counts and URLs are in [data_vintage.csv](data_vintage.csv).
 
 | Dataset | Release or version | Pull date | Provisional? |
 |---|---|---|---|
@@ -86,7 +86,7 @@ Position on 24 December 2026. This table is updated for each version.
 | ONS price-to-earnings workbook | 26 Mar 2026 edition, to 2025 | 24 Dec 2026 | 2025 earnings are provisional |
 | ONS CPIH index (series L522) | 16 Dec 2026 release, to November 2026 | 24 Dec 2026 | No provisional flag in the file |
 | ONS postcode lookup (NSPL) | November 2026 | 24 Dec 2026 | No |
-| NPC monthly index | November 2026 release, 11 Dec 2026; method version 2 | Coverage checked 24 Dec 2026; **figures not collected yet** | No flag; September and October are labelled reconstructed |
+| NPC monthly index | November 2026 release, 11 Dec 2026; method version 2 | 24 Dec 2026 | No flag; September and October are labelled reconstructed |
 | CBN exchange rates | Daily rates to 24 Dec 2026 | 24 Dec 2026 | No; December is a part-month |
 
 ### Month-by-month record
@@ -202,9 +202,6 @@ Every £ and US$ figure for Lagos depends on the rate used.
 | Combined England and Wales yield | None. Regions, England and Wales are shown separately |
 | Local authority yields | Out of version 1; in the backlog |
 | Revision checks | March 2027 re-pull. Early 2028 is a known limitation only |
-| Minimum counts | 30 sales; 20 listings |
+| Minimum counts, England and Wales | 30 sales |
+| Minimum counts, Lagos | **20 listings for asking prices and rents. 100 on both the rent and sale side for yields**, because NPC withholds yields below that (confirmed at Phase 1 review) |
 | Use | Strictly non-commercial portfolio |
-
-## 13. To confirm
-
-**Lagos yield minimum.** The 20-listing minimum is applied to asking prices and rents. Yields keep the stricter 100 on each side, because NPC itself withholds yields below that. Lowering it to 20 would show more areas in Q5, with less reliable yields.

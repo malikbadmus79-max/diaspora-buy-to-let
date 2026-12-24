@@ -2,7 +2,7 @@
 
 **England & Wales vs Lagos Property: Prices, Rents and Gross Yields for Diaspora Investors**
 
-Phase 1, 24 December 2026. Status: **updated with review answers, awaiting final approval**. Scope and labelling rules are in [requirements.md](requirements.md).
+Phase 1, 24 December 2026. Status: **approved**. Scope and labelling rules are in [requirements.md](requirements.md).
 
 ## How to read this
 
