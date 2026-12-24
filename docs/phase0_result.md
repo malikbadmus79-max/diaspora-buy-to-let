@@ -2,7 +2,7 @@
 
 Project: **England & Wales vs Lagos Property: Prices, Rents and Gross Yields for Diaspora Investors**
 
-Includes Phase 0b (NPC coverage, MERGE test, scope decisions) and Phase 0c (snapshot window, MERGE fix). All sources accessed **24 December 2026**. Sizes are in bytes or decimal MB unless stated; SQL Server sizes are in MiB.
+Includes Phase 0b (NPC coverage, MERGE test, scope decisions) and Phase 0c (snapshot window, MERGE fix). Check 9 (UK House Price Index) was added in Phase 1. All sources accessed **24 December 2026**. Sizes are in bytes or decimal MB unless stated; SQL Server sizes are in MiB.
 
 ## Recommendation: GO WITH CHANGES
 
@@ -34,7 +34,7 @@ The England and Wales side is ready. The Lagos side is usable, but it is a snaps
 |---|---|
 | Lagos source | NPC **monthly index, new method only** (September 2026 onwards). The quarterly reports and the older yearly figures are not used. |
 | Window | **The same months on both sides:** September-November 2026 now, extended to September-December 2026 when NPC publishes December (due 6 January 2027). |
-| England and Wales prices | Price Paid **category A** sales completed in those months |
+| England and Wales prices | **Changed in Phase 1:** UK House Price Index average price by region and property type (check 9). This replaces Price Paid category A for the snapshot. |
 | England and Wales rents | **Average of the monthly PIPR rents** for the same months |
 | Provisional | The latest 2-3 months are marked provisional, because sales are registered late. **For now that is the whole window.** |
 | Lagos label | **"Asking prices"** (and asking rents) |
@@ -49,7 +49,7 @@ The England and Wales side is ready. The Lagos side is usable, but it is a snaps
 | ONS PIPR rents | Yes | Yes | Yes | Due 20 January 2027 |
 | Price Paid, category A homes | 40,059 sales | 19,260 sales, incomplete | **None yet** | None yet |
 
-**Risks**
+**Risks** *(these concern Price Paid and led to the Phase 1 switch to UK HPI)*
 - **November sales are missing.** The current Price Paid release stops at 30 October 2026. Until the next one is loaded, the window cannot match on both sides, and any figure would rest on September and October only.
 - **Counts are still low.** September and October 2025 now hold 69,569 and 80,771 comparable sales.
 - **Many local authority figures would be too thin.** Out of 318 authorities, these have fewer than 30 sales in the window so far: flats 224, detached 111, terraced 90, semi-detached 74. The gaps will shrink as sales are registered. Until then, regions or England and Wales as a whole are safer for the comparison.
@@ -77,6 +77,7 @@ The England and Wales side is ready. The Lagos side is usable, but it is a snaps
 | 6 | Earnings ratio | Pass | 318 of 318 authority codes match | Annual only, to 2025 |
 | 7 | CBN exchange rates | Pass, reuse terms unclear | Daily USD and GBP since 10 Dec 2001 | Rate spikes; no reuse licence found |
 | 8 | Nigeria Property Centre | Pass, snapshot only | 3 comparable months, 2 quarterly reports | Method changed in September 2026 |
+| 9 | UK House Price Index | Pass | All regions and types to October 2026 | Revised for 12 months, usually down |
 
 ## 1. HM Land Registry Price Paid Data
 
@@ -306,9 +307,42 @@ Pages read in Phase 0: the [terms of use](https://nigeriapropertycentre.com/term
 
 Pages opened: [index](https://nigeriapropertycentre.com/market-trends/average-prices), [methodology](https://nigeriapropertycentre.com/market-trends/average-prices/methodology), and the rent and sale pages for [Lagos](https://nigeriapropertycentre.com/market-trends/average-prices/for-rent/lagos), [Lekki](https://nigeriapropertycentre.com/market-trends/average-prices/for-rent/lagos/lekki) and [Ikeja](https://nigeriapropertycentre.com/market-trends/average-prices/for-rent/lagos/ikeja).
 
+## 9. UK House Price Index (added in Phase 1)
+
+**Status: pass.** It covers every region and property type needed, plus an England and Wales total.
+
+| Item | Finding |
+|---|---|
+| Page | https://www.gov.uk/government/statistical-data-sets/uk-house-price-index-data-downloads-october-2026 |
+| Main file | https://publicdata.landregistry.gov.uk/market-trend-data/house-price-index-data/UK-HPI-full-file-2026-10.csv |
+| Format | CSV with header, 54 columns, 35,350,468 bytes, 153,135 rows. Dates are DD/MM/YYYY. |
+| By property type only | `Average-prices-Property-Type-2026-10.csv`, 16,541,856 bytes |
+| Edition | October 2026, published 16 December 2026 |
+| Licence | OGL v3.0 |
+| Latest month | **October 2026.** November is due 20 January 2027 (date from the project brief; not confirmed on GOV.UK). |
+| Range | England and Wales from 1995 |
+| Property types | Detached, semi-detached, terraced, flat and all |
+| Geography | 9 English regions, Wales, England, **England and Wales total (K04000001)** and local authorities |
+| Completeness | January 2015 to October 2026: all 142 months, for every region and type |
+| Joins | All PIPR regions and authorities match by code. Of the 318 Price Paid authorities, only Isles of Scilly is missing. |
+
+**Revision policy**
+- The previous 12 months are revised every month. The whole series can also be revised for method changes or errors.
+- The first estimate uses about 40% of eventual sales, the second about 80% and the third about 85%.
+- First estimates tend to fall. In past data for England, the 13th estimate was typically 1.6% below the first, but the third was only 0.2% below. **A March 2027 re-pull will therefore catch only part of the revision.**
+
+**Risks**
+- The average price is a mix-adjusted **geometric mean**. It must not be mixed with Price Paid medians.
+- Sales volumes and new-build prices are held back for the latest two months.
+- PIPR has no England and Wales combined rent, so a combined yield cannot be read straight from the sources.
+- New builds register late: they are 0.4% of 2026 category A sales so far, against 7.3% of 2025 and 13.5% of 2019.
+
+**Checksum of the main file (SHA-256):** `5e8af0b316c6a7ab2495d85f36445b86b758f826f2dac272a5d37fc44d573e35`
+
 ## Attribution to carry into the dashboard
 
 - Contains HM Land Registry data (c) Crown copyright and database right 2021. This data is licensed under the Open Government Licence v3.0. *(Wording and year as given on the HM Land Registry page.)*
+- UK House Price Index: Contains HM Land Registry data (c) Crown copyright and database right 2020. This data is licensed under the Open Government Licence v3.0. *(Year as given on the UK HPI page.)*
 - Source: Office for National Statistics licensed under the Open Government Licence v.3.0. Contains OS data (c) Crown copyright and database right 2026. Contains Royal Mail data (c) Royal Mail copyright and database right 2026.
 - Source: Nigeria Property Centre, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with the series, month and a link to the page or report used, and a note if figures were changed (for example, converted to pounds).
 - Exchange rates: Central Bank of Nigeria; monthly medians calculated by this project.
@@ -322,7 +356,8 @@ python src/build_ons_parquet.py
 python src/load_sqlserver_test.py 2024
 python src/run_merge_test.py
 python src/check_joins.py geo rows monthly
+python src/check_ons_ratio.py
 python -m pytest
 ```
 
-The NSPL, PIPR, earnings-ratio and CBN files were downloaded separately with curl from the sources above into `data/raw`. Tests: 14 passed.
+The UK HPI, NSPL, PIPR, earnings-ratio and CBN files were downloaded separately with curl from the sources above into `data/raw`. Tests: 14 passed.
