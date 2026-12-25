@@ -8,4 +8,5 @@ Decisions and events about how data is handled. Files, hashes and pull dates are
 | 25 Dec 2026 | One short NPC listing teaser appears in the coding assistant's local chat log (outside the project, not published, not used in any data). Left as is. | No action, by decision of the project owner |
 | 24 Dec 2026 | The Phase 0 test tables in SQL Server held Price Paid address columns | Dropped. No address data goes to SQL Server or Power BI |
 | 24 Dec 2026 | 1,916 category A sales from 2015-2025 (2,042 including 2026) have no local authority | Labelled "Unknown" (geography key -1), not guessed |
+| 25 Dec 2026 | Monthly Price Paid updates are archived locally and listed in [monthly_updates.csv](monthly_updates.csv) | A rebuild applies them again. The archived files hold address data, so they stay on this computer and out of git |
 | 24 Dec 2026 | NPC rebuilt September and October 2026 from archived listings | Kept, and flagged on every row with `rebuilt_from_archive` |

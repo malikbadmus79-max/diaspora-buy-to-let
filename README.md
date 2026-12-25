@@ -1,6 +1,6 @@
 # England & Wales vs Lagos Property: Prices, Rents and Gross Yields for Diaspora Investors
 
-Portfolio project by Malik Badmus. Status: Phase 3 (warehouse) in review.
+Portfolio project by Malik Badmus. Status: Phase 3 (warehouse) fixes in review.
 
 - [Requirements](docs/requirements.md)
 - [Metric dictionary](docs/metric_dictionary.md)
@@ -9,6 +9,7 @@ Portfolio project by Malik Badmus. Status: Phase 3 (warehouse) in review.
 - [Lagos yields: areas covered and sensitivity](docs/lagos_yield_coverage.md)
 - [Warehouse result](docs/phase3_result.md)
 - [Columnstore test](docs/tuning_result.md)
+- [Notes for Power BI](docs/power_bi_notes.md)
 - [Data log](docs/data_log.md)
 
 A Power BI dashboard comparing completed sales and official rents in England and Wales with Lagos asking prices and rents, for UK-based Nigerian investors. Yields are gross, and Lagos is a snapshot from September 2026 onwards, not a trend. It compares markets; it does not give investment advice.

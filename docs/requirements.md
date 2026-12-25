@@ -121,7 +121,8 @@ The gap is a guide to missing registrations, not a measure of a fall in sales. S
 | Yields | Always **"indicative gross yield"**, with the note: before service charge, maintenance, agency fees, empty months and tax |
 | Yield comparison (Q5) | "Asking vs sold" and "Caution" on every visual |
 | Inflation | "Nominal" by default. The CPIH-adjusted view is labelled "real, 2025 prices" |
-| Naira conversions | "CBN official rate, monthly median" |
+| Naira conversions | "CBN official rate, monthly median". **CPIH is never applied to naira** |
+| Region totals | Note beside any table with a national total: "Regions do not add up to England and Wales, because a few sales have no known local authority" |
 | Home type and size | Any link between E&W property types and Lagos bedroom sizes is labelled **"approximate"**. Bedroom counts appear on the Lagos side only |
 | Recent months | "Provisional" on the latest 2-3 months. On 24 December 2026 this covers the whole snapshot. All 2025 Price Paid figures are also provisional |
 | Rebuilt months | Every Lagos row carries `rebuilt_from_archive`: true for September and October 2026, which NPC rebuilt from archived listings. **It is carried into SQL Server and shown in Power BI tooltips** |

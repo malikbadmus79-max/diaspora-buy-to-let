@@ -24,3 +24,4 @@ __pycache__/
 !docs/data_vintage.csv
 !docs/lagos_yield_sensitivity.csv
 !docs/tuning_runs.csv
+!docs/monthly_updates.csv

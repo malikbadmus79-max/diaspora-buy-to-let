@@ -75,6 +75,7 @@ Common rules for P1-P6: HM Land Registry Price Paid Data; **category A only**; p
 - **Formula:** count(transaction_id)
 - **Grain / unit / basis:** as P1 / count / sold
 - **Comparability:** not comparable. NPC publishes listing counts, not sales.
+- **Region totals do not add up to England and Wales:** 2,042 sales with no known authority (key -1) count only nationally.
 - **Caveats:** excludes category B (repossessions, many buy-to-lets, company purchases), so it is **not total market activity**. 2025 may still rise slightly.
 
 ### P4. New-build premium
@@ -97,11 +98,11 @@ Common rules for P1-P6: HM Land Registry Price Paid Data; **category A only**; p
 
 ### P6. Real median sold price (optional chart or note)
 - **Definition:** P1 with general inflation taken out, in 2025 prices.
-- **Formula:** P1(year) x CPIH(2025) / CPIH(year), using annual average CPIH
+- **Formula:** P1(year) x CPIH(2025) / CPIH(year), using the annual average published by ONS (`pbi.cpih_month.year_average`)
 - **Source:** P1; ONS CPIH index, all items, 2015 = 100 ([series L522](https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/l522/mm23)), OGL v3.0
 - **Grain / unit / basis:** as P1, 2015-2025 / £ in 2025 prices / sold, inflation-adjusted
 - **Comparability:** not comparable. Never shown beside Lagos figures.
-- **Caveats:** always labelled **"real, 2025 prices"**. CPIH is a UK-wide measure, so it does not reflect regional inflation. It rose from 100.0 in 2015 to 138.0 in 2025, so a home whose price rose 38% did not rise in real terms.
+- **Caveats:** for England and Wales prices only; **never used to adjust naira amounts.** Always labelled **"real, 2025 prices"**. CPIH is a UK-wide measure, so it does not reflect regional inflation. It rose from 100.0 in 2015 to 138.0 in 2025, so a home whose price rose 38% did not rise in real terms.
 
 ## Affordability
 

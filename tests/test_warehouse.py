@@ -2,6 +2,7 @@
 
 Every test that changes sales runs inside a transaction that is rolled back, so the warehouse is left as it was.
 """
+import re
 import sys
 import uuid
 from datetime import date
@@ -65,15 +66,73 @@ def test_no_address_columns_in_sql(db):
                                      "OBJECT_ID('dw.fact_sale')")} == {"uniqueidentifier", "int", "smallint", "char"}
 
 
-def test_power_bi_role_sees_views_only(rolled_back):
-    c = rolled_back
-    run(c, "CREATE USER pbi_test WITHOUT LOGIN; ALTER ROLE pbi_reader ADD MEMBER pbi_test; EXECUTE AS USER = 'pbi_test'")
+def test_pbi_reader_login_reads_views_only(db):
+    """The real login: every pbi view can be read, and nothing in the other schemas, changed or run."""
+    if one(db, "SELECT SUSER_ID('pbi_reader')") is None:
+        pytest.skip("login not created: run src/create_pbi_login.py")
+    objects = rows(db, "SELECT SCHEMA_NAME(schema_id), name FROM sys.objects WHERE type IN ('U', 'V') AND is_ms_shipped = 0")
+    procedures = [r[0] for r in rows(db, "SELECT CONCAT(SCHEMA_NAME(schema_id), '.', name) FROM sys.procedures")]
+    others = [r[0] for r in rows(db, "SELECT name FROM sys.databases WHERE database_id > 4 AND name <> 'uk_lagos'")]
+    c = connect()
     try:
-        assert one(c, "SELECT COUNT(*) FROM pbi.hpi") > 0
-        assert one(c, "SELECT HAS_PERMS_BY_NAME('dw.fact_sale', 'OBJECT', 'SELECT')") == 0
-        assert one(c, "SELECT HAS_PERMS_BY_NAME('agg.sale_summary', 'OBJECT', 'SELECT')") == 0
+        run(c, "EXECUTE AS LOGIN = 'pbi_reader'")
+        assert one(c, "SELECT SUSER_SNAME()") == "pbi_reader" and one(c, "SELECT IS_SRVROLEMEMBER('sysadmin')") == 0
+        views = [n for schema, n in objects if schema == "pbi"]
+        assert len(views) == 14
+        for name in views:
+            assert c.execute(f"SELECT TOP 1 * FROM pbi.{name}").fetchone() is not None
+        for schema, name in objects:
+            if schema != "pbi":
+                with pytest.raises(pyodbc.Error, match="permission was denied"):
+                    c.execute(f"SELECT TOP 1 * FROM {schema}.{name}").fetchone()
+        for sql in ("DELETE pbi.hpi", "UPDATE pbi.hpi SET price_index = 1", "CREATE TABLE pbi.t (a int)", *(f"EXEC {p}" for p in procedures)):
+            with pytest.raises(pyodbc.Error, match="permission"):
+                run(c, sql)
+        for name in others:
+            assert one(c, "SELECT HAS_DBACCESS(?)", name) == 0
     finally:
-        run(c, "REVERT")
+        c.close()
+
+
+def test_no_password_in_the_project():
+    pattern = r"PASSWORD\s*=\s*N?'[^'{]+'|" + "PW" + r"D=[^{\s]"  # split so that this file does not match itself
+    for folder in ("src", "sql", "docs", "tests"):
+        for path in (ROOT / folder).rglob("*"):
+            if path.suffix in {".py", ".sql", ".md", ".csv"}:
+                text = path.read_text(encoding="utf-8").upper()
+                assert not re.search(pattern, text), path.name
+
+
+def test_no_foreign_key_is_untrusted_anywhere(db):
+    assert rows(db, "SELECT name FROM sys.foreign_keys WHERE is_not_trusted = 1 OR is_disabled = 1") == []
+
+
+def test_fact_keys_are_integers_with_trusted_foreign_keys(db):
+    """Every *_key column of every fact table is an integer, and has a trusted foreign key to its dimension."""
+    keys = rows(db, """SELECT t.name, c.name, TYPE_NAME(c.user_type_id), MAX(OBJECT_NAME(f.referenced_object_id)), MAX(CONVERT(int, f.is_not_trusted))
+        FROM sys.tables t JOIN sys.columns c ON c.object_id = t.object_id AND c.name LIKE '%[_]key'
+        LEFT JOIN sys.foreign_key_columns k ON k.parent_object_id = c.object_id AND k.parent_column_id = c.column_id
+        LEFT JOIN sys.foreign_keys f ON f.object_id = k.constraint_object_id
+        WHERE t.name LIKE 'fact[_]%' GROUP BY t.name, c.name, TYPE_NAME(c.user_type_id)""")
+    dims = {"date_key": "dim_date", "geography_key": "dim_geography", "property_type_key": "dim_property_type",
+            "tenure_newbuild_key": "dim_tenure_newbuild", "source_version_key": "dim_source_version"}
+    assert {k[0] for k in keys} == {"fact_sale", "fact_rent_pipr", "fact_hpi", "fact_earnings_ratio", "fact_npc_lagos", "fact_fx_monthly", "fact_cpih"}
+    for table, column, kind, target, untrusted in keys:
+        assert kind in ("int", "smallint") and target == dims[column] and untrusted == 0, (table, column)
+    for table in {k[0] for k in keys}:
+        assert {"date_key", "source_version_key"} <= {k[1] for k in keys if k[0] == table}
+    assert {k[1] for k in keys if k[0] == "fact_sale"} == set(dims)
+
+
+def test_every_sale_links_to_its_file_and_load(db):
+    """Yearly rows carry the version of their own year's file, and every version in use has a load in the log."""
+    used = rows(db, """SELECT v.dataset, v.source_file, f.y, f.n, (SELECT COUNT(*) FROM etl.load_log l WHERE l.source_version_key = f.source_version_key)
+        FROM (SELECT source_version_key, date_key / 10000 y, COUNT(*) n FROM dw.fact_sale GROUP BY source_version_key, date_key / 10000) f
+        LEFT JOIN dw.dim_source_version v ON v.source_version_key = f.source_version_key""")
+    assert sum(r[3] for r in used) == one(db, "SELECT COUNT(*) FROM dw.fact_sale")
+    for dataset, file, year, _, loads in used:
+        assert loads >= 1
+        assert (dataset, file) == ("HM Land Registry Price Paid", f"pp-{year}.csv") or dataset.endswith("monthly update")
 
 
 def test_foreign_keys_are_trusted(db):
@@ -199,6 +258,40 @@ def test_other_facts_match_files(db, con):
     f = con.execute(f"SELECT currency, count(*), round(sum(ngn_per_unit), 1) FROM {pq('fx_monthly.parquet')} GROUP BY 1").fetchall()
     assert {(r[0], r[1], round(float(r[2]), 1)) for r in rows(db, "SELECT currency_code, COUNT(*), SUM(ngn_per_unit) FROM dw.fact_fx_monthly "
                                                                  "GROUP BY currency_code")} == set(f)
+
+
+def test_cpih(db, con):
+    """Monthly, 2015 = 100, no gaps, linked to its source, with the yearly average that ONS publishes."""
+    file = pq("cpih.parquet")
+    want = con.execute(f"SELECT CAST(strftime(period_start, '%Y%m%d') AS INT), cpih_index_2015_100 FROM {file} "
+                       "WHERE frequency = 'monthly' AND period_start >= '2015-01-01'").fetchall()
+    got = rows(db, "SELECT date_key, CONVERT(float, cpih_index_2015_100) FROM dw.fact_cpih")
+    assert set(got) == set(want) and len(got) == 143
+    assert rows(db, "SELECT DISTINCT v.dataset, v.release_date FROM dw.fact_cpih c JOIN dw.dim_source_version v "
+                    "ON v.source_version_key = c.source_version_key") == [("ONS CPIH index (L522)", date(2026, 12, 16))]
+    ons = dict(con.execute(f"SELECT year(period_start), cpih_index_2015_100 FROM {file} WHERE frequency = 'annual' "
+                           "AND period_start >= '2015-01-01'").fetchall())
+    years = dict(rows(db, "SELECT DISTINCT year_number, CONVERT(float, year_average) FROM pbi.cpih_month"))
+    assert years[2015] == 100.0 and years[2026] is None  # 2026 is not complete
+    assert {y: v for y, v in years.items() if v is not None} == ons and set(ons) == set(range(2015, 2026))
+
+
+def test_cpih_is_kept_away_from_naira(db):
+    """No view or procedure that reads Lagos figures or exchange rates also reads CPIH."""
+    text = [r[0].lower() for r in rows(db, "SELECT definition FROM sys.sql_modules")]
+    assert sum("fact_cpih" in t for t in text) == 1
+    assert not any("fact_cpih" in t and ("fact_npc" in t or "fact_fx" in t) for t in text)
+
+
+def test_unknown_sales_count_only_nationally(db):
+    """Regions add up to England and Wales only once the Unknown sales are added, for every month and type."""
+    got = rows(db, """SELECT s.period_key, s.property_type_key, SUM(IIF(g.is_region_level = 1, sale_count, 0)),
+        SUM(IIF(g.geography_key = -1, sale_count, 0)), SUM(IIF(g.geography_code = 'K04000001', sale_count, 0))
+        FROM agg.sale_summary s JOIN dw.dim_geography g ON g.geography_key = s.geography_key
+        WHERE period_type = 'month' GROUP BY s.period_key, s.property_type_key""")
+    assert all(regions + unknown == total for _, _, regions, unknown, total in got)
+    every = [r for r in got if r[1] == 6]
+    assert sum(r[3] for r in every) == 2042 and sum(r[4] for r in every) - sum(r[2] for r in every) == 2042
 
 
 def test_lagos_facts_keep_flags_and_counts(db, con):
@@ -348,3 +441,45 @@ def test_merge_rejects_an_older_file(rolled_back):
     stage(rolled_back, {})
     with pytest.raises(pyodbc.Error, match="later release is already loaded"):
         run(rolled_back, MERGE.replace("'2026-10-01'", "'2026-09-01'"), "old.csv", "3" * 64, 0)
+
+
+def test_rebuild_applies_logged_updates_again(rolled_back, con, tmp_path):
+    """An update that really changes 2016 is applied, 2016 is loaded again from its yearly file, and the log is replayed."""
+    from build_warehouse import load_year, ppd_release
+    from monthly_updates import apply_all, archive, checked_updates, read_log, record
+    c = rolled_back
+    ids = [r[0] for r in rows(c, f"SELECT TOP 6 CONVERT(char(36), transaction_id) FROM {FACT} WHERE date_key BETWEEN 20160101 AND 20161231 ORDER BY transaction_id")]
+    path, log = tmp_path / "update.csv", tmp_path / "log.csv"
+    line = '"{{{}}}","{}","2016-05-04 00:00","","T","N","F","","","","","","","","A","{}"'
+    path.write_text("\n".join([line.format(ids[i], 777000 + i, "C") for i in range(3)] + [line.format(ids[i], 1, "D") for i in (3, 4, 5)]
+                              + [line.format(str(uuid.uuid4()).upper(), 555000, "A") for _ in range(4)]) + "\n", encoding="utf-8")
+    update = archive(path, "2026-11", "2026-12-24", tmp_path / "kept")
+    record(update, log)
+    record(update, log)
+    assert len(read_log(log)) == 1  # logged once
+    full = lambda: (*fingerprint(c), one(c, f"SELECT CHECKSUM_AGG(CHECKSUM(transaction_id, source_version_key)) FROM {FACT}"))
+
+    yearly = full()
+    apply_all(c, con, checked_updates(c, ppd_release()[0], log))
+    updated = full()
+    assert last_load(c) == {"staged": 10, "inserted": 4, "updated": 3, "deleted": 3, "same": 0}
+    load_year(c, con, 2016)  # what a rebuild does: the update is lost
+    assert full() == yearly != updated
+    apply_all(c, con, checked_updates(c, ppd_release()[0], log))
+    assert full() == updated
+
+    # Updates older than the yearly files are already in them; a missing file or an unlogged update stops the rebuild
+    assert checked_updates(c, "2026-12-01", log) == []
+    with pytest.raises(SystemExit, match="not in the log"):
+        checked_updates(c, ppd_release()[0], tmp_path / "empty.csv")
+    Path(update["archive"]).unlink()
+    with pytest.raises(SystemExit, match="missing or has changed"):
+        checked_updates(c, ppd_release()[0], log)
+
+
+def test_real_update_log_is_complete(db):
+    from monthly_updates import read_log
+    logged = {(r["file_month"], r["sha256"]) for r in read_log()}
+    loaded = {(str(r[0]), r[1]) for r in rows(db, "SELECT DISTINCT l.file_month, v.sha256 FROM etl.load_log l JOIN dw.dim_source_version v "
+                                                  "ON v.source_version_key = l.source_version_key WHERE l.load_type = 'monthly'")}
+    assert loaded == logged and len(logged) == 1

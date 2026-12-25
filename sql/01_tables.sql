@@ -79,7 +79,7 @@ CREATE TABLE dw.fact_sale (
     geography_key       int              NOT NULL,
     property_type_key   smallint         NOT NULL,
     tenure_newbuild_key smallint         NOT NULL,
-    source_version_key  int              NOT NULL,
+    source_version_key  int              NOT NULL,   -- the file that last set this row; etl.load_log records each load of it
     price_gbp           int              NOT NULL,
     record_status       char(1)          NOT NULL CONSTRAINT ck_fact_sale_status CHECK (record_status = 'A'),
     INDEX cci_fact_sale CLUSTERED COLUMNSTORE);
@@ -147,6 +147,13 @@ CREATE TABLE dw.fact_fx_monthly (
     trading_days       tinyint       NOT NULL,
     is_part_month      bit           NOT NULL,
     CONSTRAINT pk_fact_fx_monthly PRIMARY KEY (currency_code, date_key));
+
+-- UK consumer prices including housing costs. For England and Wales prices only: never used to adjust naira amounts
+CREATE TABLE dw.fact_cpih (
+    date_key            int          NOT NULL CONSTRAINT pk_fact_cpih PRIMARY KEY CONSTRAINT fk_cpih_date REFERENCES dw.dim_date,
+    source_version_key  int          NOT NULL CONSTRAINT fk_cpih_version REFERENCES dw.dim_source_version,
+    cpih_index_2015_100 decimal(6,1) NOT NULL,
+    ons_year_average    decimal(6,1) NULL);   -- as published by ONS, on each month of a complete year
 
 -- Medians cannot be added up, so each period, area and type is calculated from the sales
 CREATE TABLE agg.sale_summary (

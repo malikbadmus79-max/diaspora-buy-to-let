@@ -1,23 +1,38 @@
 """Build the uk_lagos star schema from the ingested files. Safe to rerun: it rebuilds its own schemas from scratch.
 
 Usage: python src/build_warehouse.py
+Order: yearly Price Paid files, then every monthly update in docs/monthly_updates.csv, then the medians.
+Nothing is dropped until every logged monthly file has been found and its hash checked.
 Touches only the schemas dw, agg, etl, stg and pbi in the database uk_lagos. Stops if max server memory is not 1024 MB.
 """
 import csv
 import json
+import re
 import sys
 import time
+from datetime import datetime
+from pathlib import Path
 
 from ingest_common import INTERIM, VINTAGE
+from monthly_updates import LOG, apply_all, checked_updates
 from warehouse import Clock, bulk, connect, duck, one, pq, run, run_file
 
 PPD = "HM Land Registry Price Paid"
 YEARS = range(2015, 2027)
-FILE_MONTH = "2026-10-01"
-RELEASED = {PPD: "2026-11-27", "UK House Price Index": "2026-12-16", "ONS PIPR rents": "2026-12-16",
+RELEASED = {"UK House Price Index": "2026-12-16", "ONS PIPR rents": "2026-12-16",
             "ONS house price to earnings": "2026-03-26", "ONS CPIH index (L522)": "2026-12-16",
             "NPC monthly index, Lagos": "2026-12-11", "CBN exchange rates": "2026-12-24"}
 DATE_KEY = "CAST(strftime({}, '%Y%m%d') AS INTEGER)"
+
+
+def ppd_release() -> tuple[str, str]:
+    """Month covered by the yearly files, and their date, from the vintage log ("October 2026 data, files of 2026-11-27")."""
+    with VINTAGE.open(encoding="utf-8", newline="") as f:
+        releases = {r["release"] for r in csv.DictReader(f) if r["dataset"] == PPD}
+    if len(releases) != 1:
+        raise SystemExit(f"the yearly Price Paid files come from different releases: {releases}")
+    month, released = re.fullmatch(r"(\w+ \d{4}) data, files of (\S+)", releases.pop()).groups()
+    return datetime.strptime(month, "%B %Y").strftime("%Y-%m-%d"), released
 
 
 def reset(c) -> None:
@@ -65,7 +80,7 @@ def dimensions(c, con) -> None:
     with VINTAGE.open(encoding="utf-8", newline="") as f:
         for key, r in enumerate(csv.DictReader(f), 1):
             run(c, "INSERT dw.dim_source_version VALUES (?,?,?,?,?,?,?,?,?,?)", key, r["dataset"], r["source_file"],
-                RELEASED.get(r["dataset"]), r["release"], r["pull_date"], r["sha256"],
+                ppd_release()[1] if r["dataset"] == PPD else RELEASED.get(r["dataset"]), r["release"], r["pull_date"], r["sha256"],
                 not r["provisional"].lower().startswith("no"), "incomplete" in r["provisional"], r["provisional"])
 
 
@@ -95,22 +110,24 @@ def small_facts(c, con) -> None:
         JOIN codes g ON g.code = 'NG-' || area_slug JOIN ptype p ON p.code = home_type""", "dw.fact_npc_lagos")
     bulk(c, con, f"""SELECT {DATE_KEY.format('month')}, currency, {version('CBN exchange rates')}, round(ngn_per_unit, 4), days,
         CAST(is_part_month AS INT) FROM {pq('fx_monthly.parquet')}""", "dw.fact_fx_monthly")
+    bulk(c, con, f"""SELECT {DATE_KEY.format('m.period_start')}, {version('ONS CPIH index (L522)')}, m.cpih_index_2015_100, y.cpih_index_2015_100
+        FROM {pq('cpih.parquet')} m LEFT JOIN {pq('cpih.parquet')} y ON y.frequency = 'annual' AND year(y.period_start) = year(m.period_start)
+        WHERE m.frequency = 'monthly' AND m.period_start >= '2015-01-01'""", "dw.fact_cpih")
 
 
-def sales(c, con) -> None:
-    for year in YEARS:
-        run(c, "TRUNCATE TABLE stg.sale")
-        bulk(c, con, f"""SELECT transaction_id, price, transfer_date, la_code, property_type,
-            CASE WHEN is_new_build THEN 'Y' ELSE 'N' END, tenure, ppd_category, record_status
-            FROM {pq('price_paid.parquet')} WHERE file_year = {year}""", "stg.sale")
-        version = one(c, "SELECT source_version_key FROM dw.dim_source_version WHERE dataset = ? AND source_file = ?",
-                      PPD, f"pp-{year}.csv")
-        run(c, "EXEC etl.load_sales_year ?, ?, ?", year, version, FILE_MONTH)
-        print(" ", year, flush=True)
+def load_year(c, con, year: int) -> None:
+    """Load, or load again, one yearly Price Paid file."""
+    run(c, "TRUNCATE TABLE stg.sale")
+    bulk(c, con, f"""SELECT transaction_id, price, transfer_date, la_code, property_type,
+        CASE WHEN is_new_build THEN 'Y' ELSE 'N' END, tenure, ppd_category, record_status
+        FROM {pq('price_paid.parquet')} WHERE file_year = {year}""", "stg.sale")
+    version = one(c, "SELECT source_version_key FROM dw.dim_source_version WHERE dataset = ? AND source_file = ?",
+                  PPD, f"pp-{year}.csv")
+    run(c, "EXEC etl.load_sales_year ?, ?, ?", year, version, ppd_release()[0])
     run(c, "TRUNCATE TABLE stg.sale")
 
 
-def main() -> int:
+def main(update_log: Path = LOG) -> int:
     clock = Clock()
     with connect("master") as c:
         if one(c, "SELECT CAST(value_in_use AS int) FROM sys.configurations WHERE name = 'max server memory (MB)'") != 1024:
@@ -120,15 +137,22 @@ def main() -> int:
         run(c, "ALTER DATABASE uk_lagos SET RECOVERY SIMPLE")
     con = duck()
     with connect() as c:
+        updates = checked_updates(c, ppd_release()[0], update_log)  # stops here if a file is missing
         t = time.perf_counter()
         reset(c)
         run_file(c, "01_tables.sql")
         run_file(c, "02_procedures.sql")
         dimensions(c, con)
         small_facts(c, con)
+        # Bulk loading skips foreign keys, so check every row now; SQL Server then trusts them
+        for (name,) in c.execute("SELECT DISTINCT CONCAT(OBJECT_SCHEMA_NAME(parent_object_id), '.', OBJECT_NAME(parent_object_id)) "
+                                 "FROM sys.foreign_keys").fetchall():
+            run(c, f"ALTER TABLE {name} WITH CHECK CHECK CONSTRAINT ALL")
         clock.step("dimensions and small facts", t)
         t = time.perf_counter()
-        sales(c, con)
+        for year in YEARS:
+            load_year(c, con, year)
+            print(" ", year, flush=True)
         clock.step("fact_sale, 12 yearly files", t)
         t = time.perf_counter()
         run(c, "ALTER INDEX cci_fact_sale ON dw.fact_sale REORGANIZE WITH (COMPRESS_ALL_ROW_GROUPS = ON)")
@@ -139,13 +163,16 @@ def main() -> int:
                    f"REFERENCES dw.dim_{table} ({column})")
         clock.step("fact_sale keys and foreign keys", t)
         t = time.perf_counter()
-        run(c, "INSERT etl.pending_refresh SELECT DISTINCT date_key / 10000 FROM dw.fact_sale; EXEC etl.refresh_pending")
+        run(c, "UPDATE STATISTICS dw.fact_sale")
+        apply_all(c, con, updates)
+        clock.step(f"monthly updates applied again: {len(updates)}", t)
+        t = time.perf_counter()
+        run(c, "INSERT etl.pending_refresh SELECT DISTINCT date_key / 10000 FROM dw.fact_sale "
+               "EXCEPT SELECT sale_year FROM etl.pending_refresh; EXEC etl.refresh_pending")
         clock.step("medians and counts", t)
         run_file(c, "03_views.sql")
-        for schema, name, rows in c.execute(
-                "SELECT SCHEMA_NAME(t.schema_id), t.name, SUM(p.rows) FROM sys.tables t JOIN sys.partitions p "
-                "ON p.object_id = t.object_id AND p.index_id < 2 GROUP BY t.schema_id, t.name ORDER BY 1, 2"):
-            print(f"{schema}.{name:24}{rows:>12,}")
+        for (name,) in c.execute("SELECT CONCAT(SCHEMA_NAME(schema_id), '.', name) FROM sys.tables ORDER BY 1").fetchall():
+            print(f"{name:28}{one(c, f'SELECT COUNT(*) FROM {name}'):>12,}")
     (INTERIM / "warehouse_timings.json").write_text(json.dumps(clock, indent=1))
     return 0
 

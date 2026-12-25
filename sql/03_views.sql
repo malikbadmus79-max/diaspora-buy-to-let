@@ -1,4 +1,4 @@
-/* Views for Power BI. Power BI imports these and nothing else: the role pbi_reader can read this schema only.
+/* Views for Power BI. Power BI imports these and nothing else: the login pbi_reader can read this schema only.
    Prices based on fewer than 30 sales are blank, with the reason in price_status. Counts are always shown. */
 
 CREATE OR ALTER VIEW pbi.dim_month AS
@@ -37,6 +37,7 @@ FROM agg.sale_summary_safe s JOIN dw.dim_geography g ON g.geography_key = s.geog
 WHERE s.period_type = 'month' AND g.geography_level IN ('local authority', 'unknown');
 GO
 -- Region (with Wales), England, and England and Wales x month x property type
+-- Regions do not add up to England and Wales: sales with no known authority (key -1) count only in the national total
 CREATE OR ALTER VIEW pbi.sales_region_month AS
 SELECT s.period_key AS month_key, s.geography_key, s.property_type_key, s.sale_count, s.median_price_gbp, s.mean_price_gbp,
        s.price_status, s.is_provisional
@@ -97,7 +98,20 @@ GO
 CREATE OR ALTER VIEW pbi.fx_month AS
 SELECT date_key AS month_key, currency_code, ngn_per_unit, trading_days, is_part_month, source_version_key FROM dw.fact_fx_monthly;
 GO
-IF DATABASE_PRINCIPAL_ID('pbi_reader') IS NULL CREATE ROLE pbi_reader;
+-- UK inflation index, 2015 = 100, for the optional "real" view of England and Wales prices. Never join this to Lagos figures.
+-- year_average is the ONS figure, blank until a year is complete. Real price = price x year_average for 2025 / year_average for its own year
+CREATE OR ALTER VIEW pbi.cpih_month AS
+SELECT c.date_key AS month_key, d.year_number, c.cpih_index_2015_100, c.ons_year_average AS year_average, c.source_version_key
+FROM dw.fact_cpih c JOIN dw.dim_date d ON d.date_key = c.date_key;
 GO
-GRANT SELECT ON SCHEMA::pbi TO pbi_reader;
+-- The login pbi_reader (src/create_pbi_login.py) gets its rights from this role: the pbi views and nothing else
+IF EXISTS (SELECT 1 FROM sys.database_principals WHERE name = 'pbi_reader' AND type = 'R') DROP ROLE pbi_reader;   -- old name
+GO
+IF DATABASE_PRINCIPAL_ID('pbi_views_only') IS NULL CREATE ROLE pbi_views_only;
+GO
+GRANT SELECT ON SCHEMA::pbi TO pbi_views_only;
+DENY SELECT, INSERT, UPDATE, DELETE, EXECUTE ON SCHEMA::dw TO pbi_views_only;
+DENY SELECT, INSERT, UPDATE, DELETE, EXECUTE ON SCHEMA::agg TO pbi_views_only;
+DENY SELECT, INSERT, UPDATE, DELETE, EXECUTE ON SCHEMA::etl TO pbi_views_only;
+DENY SELECT, INSERT, UPDATE, DELETE, EXECUTE ON SCHEMA::stg TO pbi_views_only;
 GO
