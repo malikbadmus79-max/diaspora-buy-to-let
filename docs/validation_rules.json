@@ -1,0 +1,42 @@
+{
+ "about": "Phase 4 tolerances. Committed before any gap in these checks was calculated. A check passes only if every cell meets its rule. Rules are not changed after results are seen.",
+ "gap": "our figure / official figure - 1, in percent",
+ "checks": {
+  "S1": {"title": "Sales counts, settled years", "official": "ONS HPSSA dataset 6 (released 20 Sep 2023)", "scope": "England and Wales, England, Wales and 9 English regions; years ending each quarter, Dec 2015 to Sep 2021", "min_pct": -1.0, "max_pct": 1.0,
+   "why": "Same source and same sales (category A). These years ended at least 24 months before ONS published, so nearly all sales were registered. 1% allows for a few late registrations, corrections and deletions since 2023, and for ONS placing sales by address while we use the postcode.", "seen_before": false},
+  "S2": {"title": "Sales counts by property type, settled years", "official": "ONS HPSSA dataset 6", "scope": "As S1, for detached, semi-detached, terraced and flats", "min_pct": -2.0, "max_pct": 2.0,
+   "why": "As S1. Smaller counts, and late registrations are mostly new builds, which fall unevenly across types (more flats and detached homes).", "seen_before": false},
+  "S3": {"title": "Sales counts, years that were still filling up", "official": "ONS HPSSA dataset 6", "scope": "As S1, years ending Dec 2021 to Mar 2023", "min_pct": -1.0, "max_pct": 15.0,
+   "why": "ONS counted these 6 to 21 months after the year ended, so ours should be higher. HM Land Registry says its third monthly estimate already holds about 85% of final sales, which puts a ceiling of about 15% on what was missing.", "seen_before": false},
+  "S4": {"title": "Monthly sales counts, settled months", "official": "UK HPI sales volume, October 2026 edition", "scope": "England and Wales, England, Wales and 9 English regions; each month Jan 2015 to Dec 2024", "min_pct": -2.0, "max_pct": 2.0,
+   "why": "This is the only official count by region and month. The UK HPI method says it leaves out sales to companies, which is close to category A. 2% allows for small differences in coverage and in placing sales. If the coverage is not the same as category A, this check should fail and the reason must be found.", "seen_before": false},
+  "S5": {"title": "Monthly sales counts, recent months", "official": "UK HPI sales volume, October 2026 edition", "scope": "As S4, each month Jan 2025 to Aug 2026", "min_pct": -5.0, "max_pct": 5.0,
+   "why": "Both come from HM Land Registry's register in late 2026, but the extracts may be days or weeks apart, and recent months are still filling up.", "seen_before": false},
+  "S6": {"title": "Regions plus Unknown equal England and Wales", "official": "Internal check", "scope": "Every month, 2015 to 2026", "min_pct": 0.0, "max_pct": 0.0,
+   "why": "Simple addition, so it must be exact.", "seen_before": true},
+  "M1": {"title": "Median price, settled years, England and Wales", "official": "ONS HPSSA dataset 9 (released 20 Sep 2023)", "scope": "England and Wales, and England; years ending each quarter, Dec 2015 to Sep 2021", "min_pct": -0.5, "max_pct": 0.5,
+   "why": "With 600,000 or more sales in a year, 1% more or fewer sales can hardly move the middle price. Prices sit on round numbers, so the median can still jump by 500 to 1,000 pounds, about 0.2% to 0.5%.", "seen_before": false},
+  "M2": {"title": "Median price, settled years, regions", "official": "ONS HPSSA dataset 9", "scope": "9 English regions and Wales; as M1", "min_pct": -1.0, "max_pct": 1.0,
+   "why": "As M1, with fewer sales and lower prices, so one step between round prices is a larger share.", "seen_before": false},
+  "M3": {"title": "Median price by property type, settled years", "official": "ONS HPSSA dataset 9", "scope": "All 12 areas, four property types; as M1", "min_pct": -2.0, "max_pct": 2.0,
+   "why": "Smaller groups; late new-build registrations can move flats most.", "seen_before": false},
+  "M4": {"title": "Median price, years that were still filling up", "official": "ONS HPSSA dataset 9", "scope": "All 12 areas, all types; years ending Dec 2021 to Mar 2023", "min_pct": -2.0, "max_pct": 2.0,
+   "why": "Missing sales were mostly new builds, which usually cost more, so later figures can move by more than in settled years.", "seen_before": false},
+  "M5": {"title": "Median price, years ending September 2016 to 2024", "official": "ONS house price to earnings workbook, Table 1a (26 Mar 2026)", "scope": "All 12 areas", "min_pct": -1.0, "max_pct": 1.0,
+   "why": "The most recent official medians by region. Same rule as M2.", "seen_before": true},
+  "M6": {"title": "Median price, year ending September 2025", "official": "ONS house price to earnings workbook, Table 1a", "scope": "All 12 areas", "min_pct": -3.0, "max_pct": 3.0,
+   "why": "ONS published six months after the year ended, so many sales, especially new builds, were not registered.", "seen_before": true},
+  "C1": {"title": "CPIH, monthly and annual", "official": "ONS series L522", "scope": "Every month Jan 2015 to Nov 2026 and every year 2015 to 2025", "min_pct": 0.0, "max_pct": 0.0,
+   "why": "Copied figures, so they must be exact.", "seen_before": true},
+  "N1": {"title": "Lagos figures traced to source", "official": "Nigeria Property Centre index pages", "scope": "All 1,355 rows: value, range, listing count, release date, page address, month and date accessed, against the figures extracted from that page", "failures_allowed": 0,
+   "why": "Copied figures, so every row must trace back exactly.", "seen_before": true},
+  "N2": {"title": "Lagos listing minimums are flags", "official": "Project rule: 20 for prices and rents, 100 for yields, 3-month figures never qualify", "scope": "All 1,355 rows and all yields", "failures_allowed": 0,
+   "why": "A rule applied by the project, so it must be exact, and no row may be deleted because of it.", "seen_before": true}
+ },
+ "sense_checks": {
+  "H1": {"title": "UK HPI average price against our median price", "scope": "10 regions (with Wales), calendar years 2015 to 2025, all types", "expect": "Not an exact match. Three expectations: (a) every region-year within 25% of our median; (b) regions in nearly the same price order each year, rank correlation at least 0.9; (c) yearly changes in the same direction in at least 80% of region-years where the UK HPI moved by 1% or more.",
+   "why": "The UK HPI is a geometric mean, adjusted to a fixed mix of homes. Our median is not adjusted. They should tell the same story, not give the same number.", "seen_before": false}
+ },
+ "seen_before": "True means a similar comparison was already made in Phases 0 to 3, so the check confirms a known result and is not a blind test. For M5 and M6, the regional gaps seen in Phase 2 were at most 0.30% (six years between 2016 and 2024) and 2.33% (2025).",
+ "no_official_figure": "No official body publishes a median price by region for single months. The finest official medians are for rolling 12-month periods, every quarter, to March 2023."
+}
