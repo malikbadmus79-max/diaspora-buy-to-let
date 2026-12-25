@@ -53,17 +53,17 @@ def pull_date(path: Path) -> str:
 
 
 def log_vintage(dataset: str, path: Path, url: str, release: str, rows: int, provisional: str, output: str,
-                pulled: str | None = None) -> None:
+                pulled: str | None = None, log: Path = VINTAGE) -> None:
     """Insert or replace one line, keyed by dataset and source file, so reruns do not add duplicates."""
     lines = {}
-    if VINTAGE.exists():
-        with VINTAGE.open(encoding="utf-8", newline="") as f:
+    if log.exists():
+        with log.open(encoding="utf-8", newline="") as f:
             lines = {(r["dataset"], r["source_file"]): r for r in csv.DictReader(f)}
     lines[(dataset, path.name)] = {
         "dataset": dataset, "source_file": path.name, "source_url": url, "release": release,
         "sha256": sha256(path), "bytes": path.stat().st_size, "rows": rows,
         "pull_date": pulled or pull_date(path), "provisional": provisional, "output": output}
-    with VINTAGE.open("w", encoding="utf-8", newline="") as f:
+    with log.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, FIELDS, lineterminator="\n")
         w.writeheader()
         w.writerows(lines[k] for k in sorted(lines))

@@ -10,3 +10,4 @@ Decisions and events about how data is handled. Files, hashes and pull dates are
 | 24 Dec 2026 | 1,916 category A sales from 2015-2025 (2,042 including 2026) have no local authority | Labelled "Unknown" (geography key -1), not guessed |
 | 25 Dec 2026 | Monthly Price Paid updates are archived locally and listed in [monthly_updates.csv](monthly_updates.csv) | A rebuild applies them again. The archived files hold address data, so they stay on this computer and out of git |
 | 24 Dec 2026 | NPC rebuilt September and October 2026 from archived listings | Kept, and flagged on every row with `rebuilt_from_archive` |
+| 25 Dec 2026 | Files used only to check our figures (ONS small-area house prices, HM Land Registry repossession volumes) | Listed in [validation_sources.csv](validation_sources.csv), not in the data vintage log, so they do not enter the warehouse |

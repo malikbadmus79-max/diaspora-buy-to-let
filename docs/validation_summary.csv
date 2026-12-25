@@ -1,0 +1,16 @@
+check,title,cells,rule,outside,median_gap_pct,lowest_gap_pct,highest_gap_pct,result
+S1,"Sales counts, settled years",288,-1% to 1%,49,0.108,0.017,2.662,FAIL
+S2,"Sales counts by property type, settled years",1152,-2% to 2%,70,0.115,-0.054,6.867,FAIL
+S3,"Sales counts, years that were still filling up",72,-1% to 15%,25,10.337,2.475,28.754,FAIL
+S4,"Monthly sales counts, settled months",1440,-2% to 2%,749,-1.434,-7.489,12.568,FAIL
+S5,"Monthly sales counts, recent months",240,-5% to 5%,67,-2.762,-18.079,0.467,FAIL
+S6,Regions plus Unknown equal England and Wales,142,0% to 0%,0,0.000,0.000,0.000,PASS
+M1,"Median price, settled years, England and Wales",48,-0.5% to 0.5%,0,0.000,0.000,0.407,PASS
+M2,"Median price, settled years, regions",240,-1% to 1%,2,0.000,-0.487,1.081,FAIL
+M3,"Median price by property type, settled years",1152,-2% to 2%,2,0.000,-0.505,2.083,FAIL
+M4,"Median price, years that were still filling up",72,-2% to 2%,22,1.380,-1.869,8.197,FAIL
+M5,"Median price, years ending September 2016 to 2024",108,-1% to 1%,0,0.000,-0.003,0.299,PASS
+M6,"Median price, year ending September 2025",12,-3% to 3%,0,1.177,0.522,2.326,PASS
+C1,"CPIH, monthly and annual",154,0% to 0%,0,0.000,0.000,0.000,PASS
+N1,Lagos figures traced to source,1355,0 failures,0,,,,PASS
+N2,Lagos listing minimums are flags,1355,0 failures,0,,,,PASS

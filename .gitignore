@@ -25,6 +25,9 @@ __pycache__/
 !docs/lagos_yield_sensitivity.csv
 !docs/tuning_runs.csv
 !docs/monthly_updates.csv
+!docs/validation_summary.csv
+!docs/validation_mismatches.csv
+!docs/validation_sources.csv
 
 # Files with Price Paid address columns. Keep these rules last, so that no exception above can undo them.
 # tests/test_repository.py fails if such a file is ever tracked.
