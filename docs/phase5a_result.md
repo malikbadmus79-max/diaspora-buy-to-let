@@ -1,14 +1,58 @@
 # Phase 5a result: screener views and calculations
 
-**Your Pounds, Measured in Naira: Which UK Local Authorities Still Work for a Diaspora Buy-to-Let Investor? (2015–Jun 2026)**
+**Your Pounds, Measured in Naira: Where in England & Wales Does Diaspora Buy-to-Let Still Work? (2015–Jun 2026)**
 
-25 December 2026, updated after the Phase 5a review. **Status: for review.** The views, calculations and tests are ready. No report pages have been built. Figures cover England & Wales. **Not investment, tax or mortgage advice.**
+25 December 2026, updated after the second Phase 5a review. **Status: for review.** The views, calculations and tests are ready. No report pages have been built. Figures cover England & Wales. **Not investment, tax or mortgage advice.**
 
 ## 1. Headline
 
-> **0 of 318 England & Wales local authorities** have a home type that passes every screen on a £180,000 budget: a 6% net yield, 1.25 times interest cover at a 5.5% mortgage rate, and prices that beat inflation since 2015.
+> **At 5.5% mortgage rates and a £180k budget, no area in England & Wales clears every bar. The closest, Mansfield, misses by 0.12pp. Here's what would have to give.**
 
-**The nearest misses are terraced homes in Mansfield (5.88% net yield), Burnley (5.86%) and Stoke-on-Trent (5.69%).** They pass everything except the yield.
+# 0
+
+**Local authorities that pass every screen: 0 of 318 England & Wales local authorities.** Nearest misses, by gap to the 6% net yield:
+
+| Rank | Local authority (terraced homes) | Net yield | **Gap to pass** |
+|---:|---|---:|---:|
+| 1 | Mansfield | 5.88% | **0.12pp** |
+| 2 | Burnley | 5.86% | **0.14pp** |
+| 3 | Stoke-on-Trent | 5.69% | **0.31pp** |
+| 4 | Preston | 5.49% | **0.51pp** |
+| 5 | North East Lincolnshire | 5.46% | **0.54pp** |
+
+All five pass every other screen. The full list of 16 is below.
+
+**Read this as a stress test, not a verdict on buy-to-let.** It uses cautious rents, area averages and a full set of screens at once. Two authorities have no ONS rent (City of London and Isles of Scilly), and home types with under 100 sales cannot be tested.
+
+### What has to give
+
+Each setting is changed on its own, with the rest at the defaults:
+
+| Setting | Default | First authority passes at | Which | Five authorities pass at |
+|---|---:|---:|---|---:|
+| Voids and management | 20% | **18.41%** or less | Mansfield, terraced | 12.01% |
+| Net yield threshold | 6% | **5.88%** or less | Mansfield, terraced | 5.45% |
+| Rent uplift | 0% | **1.98%** or more | Mansfield, terraced | 9.98% |
+| Mortgage rate | 5.5% | **No rate is enough** | | |
+| Budget | £180,000 | **No budget is enough** | | |
+
+**Two settings together:** voids and management at 19% **and** a rent uplift of 1% gives **1** (Mansfield). Neither change is enough alone.
+
+- **Mortgage rate and budget are not what stops an area passing,** although the headline names them. The net yield is worked out before mortgage interest, so a lower rate cannot raise it. At any price, the only four areas with a 6% net yield have falling real prices.
+- **The service charge matters little here.** It would have to fall from £1,500 to £182 before a flat market passed (Sandwell).
+
+### When the defaults were set
+
+**The defaults were not committed before the results.** The git history shows this order:
+
+| Commit | Defaults | Result |
+|---|---|---|
+| `3628cac` | 6% **gross** yield, nothing off for voids, no service charge, growth not a screen | 119 of 318 |
+| `3aee0ec` | Today's stricter defaults, agreed in review **after** the 119 was seen | 0 of 318, in the same commit |
+
+The defaults have not changed since the 0 was known. No setting was moved to make the count higher or lower in this round.
+
+### The screens
 
 An authority counts only if **one single home type** passes **all** of these:
 
@@ -39,7 +83,7 @@ An authority counts only if **one single home type** passes **all** of these:
 | Sunderland | Flat | £66,500 | 6.35% | -32.2% | Growth |
 | County Durham | Terraced | £100,000 | 6.28% | -3.6% | Growth |
 
-### Areas that pass everything except the yield
+### All 16 areas that pass everything except the yield
 
 **16 authorities, all through terraced homes.**
 
@@ -88,7 +132,7 @@ Local authorities where at least one home type passes, one change at a time:
 | Net yield 5% | 16 | 15 | 28 |
 | Net yield 4.5% | 16 | 15 | 28 |
 | Rent uplift 10% | 5 | 5 | 13 |
-| Rent uplift 20% | 21 | 19 | 44 |
+| Voids and management 19%, rent uplift 1% | 1 | 1 | 5 |
 | Budget £250,000 | 0 | 0 | 4 |
 | Mortgage rate 4.5% | 0 | 0 | 3 |
 | Mortgage rate 6.5% | 0 | 0 | 3 |
@@ -100,14 +144,53 @@ Local authorities where at least one home type passes, one change at a time:
 - **Interest cover does not change the result at 5.5%.** It needs a net yield of 5.16%, below the 6% already asked for. It starts to matter above a rate of about **6.4%**, or when the yield threshold is set below 5.16%.
 - **The rent used is cautious.** It is the ONS average for all current tenancies, usually below rent on a new let. This pushes the count down.
 
+### Rent uplift: what if a new let earns more than the ONS average?
+
+| Rent uplift | 0% | 1% | 2% | 3% | 4% | 5% | 6% | 7% | 8% | 9% | 10% |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Authorities passing** | 0 | 0 | 1 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 5 |
+
+- **0 becomes 1 at an uplift of 1.98%, and 5 at 9.98%.**
+- **Why an uplift may be fair:** ONS says its index covers [new, renewal and existing tenancies](https://www.ons.gov.uk/peoplepopulationandcommunity/housing/methodologies/priceindexofprivaterentsqmi) (revised 20 May 2026), and treats a rent as unchanged for up to 14 months if there is no update. In England & Wales the data are [mostly existing rents](https://blog.ons.gov.uk/2025/04/01/how-we-measure-rental-price-inflation/) (1 April 2025). So it follows rents on new lets with a delay.
+- **Why the default stays at 0:** ONS cannot separate new lets in its data, so it publishes no uplift to use. **0-10% is our test range, not an ONS estimate.** If new-let rents fall, the gap could go the other way.
+
+### Buying below the median: lower-quartile price
+
+A quarter of homes sold for less than the lower-quartile price. It replaces the median at both ends of the growth window.
+
+| Case | Authorities passing | Without the growth screen |
+|---|---:|---:|
+| Median price (default) | **0** | 3 |
+| Lower-quartile price, rent cut by the same share | **2** | 3 |
+| Lower-quartile price, average rent kept | **34** | 58 |
+
+- **Use 2 to 34 as a range, not 34 alone.** A cheaper home usually earns less than the average rent. No lower-quartile rent is published for each area and home type, so the true rent is unknown.
+- **The two in the cautious case** are terraced homes in Newcastle upon Tyne (£140,000, 6.37% net) and County Durham (£75,000, 6.28% net). Both pass because their cheaper homes grew faster than inflation, by 1.9% and 5.3%, while their medians did not.
+- **Not included:** cheaper homes may need more repairs.
+
+`python src/lower_quartile.py` prints every area.
+
 ## 3. How each figure is calculated
+
+### Checks asked for in review
+
+| Check | Finding |
+|---|---|
+| Price measure | **Confirmed: median of Price Paid category A sales.** No UK HPI average is used in any screen |
+| Service charge | **Confirmed: flats only.** It is £0 for detached, semi-detached and terraced homes |
+| England stamp duty | **Confirmed:** standard rates, plus 5% for an additional home, plus 2% for a non-resident |
+| Wales LTT | **Confirmed:** higher residential rates, no non-resident surcharge |
+| Interest cover rate | **Tested at the chosen mortgage rate, 5.5%. It is not a stressed rate.** A reader who wants a stress test can raise the rate. Mansfield keeps 1.25 cover up to 6.27% |
+
+### Rules
+
 
 | Calculation | Rule |
 |---|---|
 | **Net rent** | 12 months of ONS average rent x (1 + uplift) x (1 - voids and management) - service charge (flats only) |
 | **Net yield** | Net rent / median sold price, same area, months and home type. **Not after all costs:** ground rent, repairs, insurance, mortgage interest and tax are not taken off |
 | **Minimum sample** | Under 100 sales in the period: hidden. 100-199: shown with a warning. Both limits are settings |
-| **Interest cover** | Passes if **net rent** >= 1.25 x LTV x price x rate, interest-only |
+| **Interest cover** | Passes if **net rent** >= 1.25 x LTV x price x rate, interest-only. The rate is the one the reader chooses, not a stressed rate |
 | **Real growth** | Price growth divided by CPIH growth, from 2015 to the 12 months to June 2026. Average CPIH rose 40.1%. No result, so no pass, if 2015 had under 100 sales |
 | **Naira multiple** | £ price multiple x exchange-rate multiple. **Price only: rent is not included,** nor are tax, fees or a mortgage |
 
@@ -128,6 +211,8 @@ Definitions and warnings are in the [metric dictionary](metric_dictionary.md).
 No reliable figure for landlords, for Wales or for each authority was found. The headline is also 0 at the mean.
 
 ## 4. Naira view (not used in the headline)
+
+**Page label: "Exchange-rate effect, not a real return".**
 
 **A 2015 purchase in a typical area is worth 8.7×, of which 5.96× is the exchange rate alone.** The rest is a 1.46 times rise in the price in pounds.
 
@@ -192,7 +277,7 @@ gov.wales refuses automated requests, so that page was checked by hand. It match
 
 | Change | Detail |
 |---|---|
-| New for the screener | `la_yield` (19,080 rows: 318 areas x 12 periods x 5 home types), `screener_default`, `headline_default`, `dim_period`, `parameter`, `stamp_duty_band` |
+| New for the screener | `la_yield` (19,080 rows: 318 areas x 12 periods x 5 home types), `screener_default`, `headline_default`, `near_miss_default`, `break_even_default`, `dim_period`, `parameter`, `stamp_duty_band` |
 | New for the Naira page | `naira_lens`, `naira_headline`, `lagos_card` |
 | New for the trust page | `trust_month`, with the labels that move with each release |
 | Validation page only | `pbi.hpi` is now `pbi.validation_hpi_price` |
@@ -216,9 +301,11 @@ gov.wales refuses automated requests, so that page was checked by hand. It match
 - **Hand-worked examples:** net yield for a house and a flat, interest cover (including exactly enough rent, and one penny short), stamp duty in England and Wales, and the naira split.
 - **Worked out again from the source files:** every yearly rent, and every 12-month median, count and mean.
 - **Screens and headline:** worked out again in Python at three groups of settings. One home type must pass everything, and "all types" is never counted.
-- **This report:** the headline and every row of the settings table are compared with the database.
+- **Break-even values:** each one passes, and a step of 0.01 beyond it does not. Mortgage rates down to 0.01% and a budget of £100 million still give 0.
+- **Lower quartile:** the same code run with the median gives the screener's own prices and result.
+- **This report:** the headline, near misses, break-even table, uplift table and settings table are compared with the database.
 
 ## 10. Decisions for you
 
-1. **Do you want to lead with 0?** It is the honest result of the agreed defaults, and I did not change them to get another number. I suggest showing the 0 with the three nearest misses beside it, and letting the reader move the settings.
-2. **Should the title change too?** It still says "UK Local Authorities". The headline now says "England & Wales local authorities".
+1. **Is the wording on when the defaults were set acceptable?** You asked for a note that they were committed before the results. The git history does not support that, so section 1 gives the real order.
+2. **Should the headline name yield instead of the mortgage rate and budget?** Neither of those two can change the 0. A closer version: "After costs, no area in England & Wales reaches a 6% net yield with prices that beat inflation, on a £180k budget."

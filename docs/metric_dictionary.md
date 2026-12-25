@@ -1,6 +1,6 @@
 # Metric dictionary
 
-**Your Pounds, Measured in Naira: Which UK Local Authorities Still Work for a Diaspora Buy-to-Let Investor? (2015–Jun 2026)**
+**Your Pounds, Measured in Naira: Where in England & Wales Does Diaspora Buy-to-Let Still Work? (2015–Jun 2026)**
 
 Version 2, 25 December 2026, after the pivot. Scope and labelling rules are in [requirements.md](requirements.md). Default settings and tax rates are in [dashboard_settings.json](dashboard_settings.json).
 
@@ -52,6 +52,7 @@ Version 2, 25 December 2026, after the pivot. Scope and labelling rules are in [
 ### S4. Interest cover
 - **Formula:** net rent (S3) / yearly interest, on an interest-only loan. Yearly interest = S1 x LTV x mortgage rate.
 - **Passes** when net rent is at least 1.25 x yearly interest.
+- **Rate used:** the mortgage rate the reader chooses (5.5% by default), **not a stressed rate**.
 - **Highest rate:** the mortgage rate at which cover is exactly 1.25.
 - **How it relates to S3:** at 75% LTV and 1.25 cover, the test needs a net yield of 0.9375 x the mortgage rate. That is 5.16% at a rate of 5.5%. **So with a 6% net yield threshold, interest cover only starts to matter above a rate of 6.4%.**
 - **Caveat:** not a lending decision. Lenders set their own rates, cover and stress tests, and terms for non-residents differ.
@@ -61,6 +62,10 @@ Version 2, 25 December 2026, after the pivot. Scope and labelling rules are in [
 - **Headline:** the number of England & Wales local authorities where **at least one single home type** passes. "All types" is never counted.
 - **Budget** is a purchase price. Stamp duty, fees and repairs are extra. The count with non-resident stamp duty inside the budget is a sensitivity figure.
 - **No 2015 price, no pass:** growth cannot be worked out if 2015 had under 100 sales.
+
+- **Near miss:** a home type that passes everything except the net yield. **Gap to pass** = threshold - net yield, in percentage points.
+- **Break-even:** the value of one setting at which the first local authority passes, the others staying at the defaults. Rounded to the side that still passes.
+- **Lower-quartile sensitivity:** the same screens with the 25th percentile price at both ends. Two cases: average rent kept, and rent cut by the same share as the price.
 
 ### S6. Real price growth
 - **Formula:** (S1 at the end / S1 at the start) / (average CPIH at the end / average CPIH at the start) - 1
@@ -84,6 +89,7 @@ Version 2, 25 December 2026, after the pivot. Scope and labelling rules are in [
 - **Formula:** (S1, 12 months to Jun 2026 / S1, 2015) x (naira per £, June 2026 / naira per £, month of purchase)
 - **Split:** ln(naira multiple) = ln(£ price multiple) + ln(exchange-rate multiple). The two parts add up exactly.
 - **Property share:** ln(£ price multiple) / ln(naira multiple). Blank if the price in pounds fell.
+- **Page label:** "Exchange-rate effect, not a real return".
 - **Wording:** "8.7×, of which 5.96× is the exchange rate alone" (typical area). Not used in the headline.
 - **Purchase month:** June 2015 by default, the middle of the year whose median is used. Other months use `fx_month`.
 - **Rent is not included.** This is **price only**: no rent, stamp duty, fees, mortgage or tax.

@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 pyodbc = pytest.importorskip("pyodbc")
 from ingest_common import INTERIM  # noqa: E402
+import lower_quartile  # noqa: E402
 from warehouse import connect, duck, one, pq, run  # noqa: E402
 
 CUTOFF = 20260630
@@ -100,6 +101,12 @@ def test_service_charge_is_for_flats_only(db):
     ("England", 40000, 1, 2800), ("England", 39999, 1, 0), ("Wales", 39999, 1, 0)])
 def test_stamp_duty(db, country, price, non_resident, tax):
     assert float(one(db, "SELECT tax_gbp FROM agg.stamp_duty(?, ?, ?)", price, country, non_resident)) == tax
+
+
+def test_england_rates_are_standard_plus_5_plus_2(db):
+    """Standard residential rates 0, 2, 5, 10, 12; an additional home adds 5 points, a non-resident 2 more."""
+    got = [(float(a), float(b)) for a, b in rows(db, "SELECT additional_home_pct, non_resident_extra_pct FROM pbi.stamp_duty_band WHERE country_name = 'England' ORDER BY band_from_gbp")]
+    assert got == [(standard + 5, 2) for standard in (0, 2, 5, 10, 12)]
 
 
 def test_stamp_duty_bands_have_no_gaps(db):
@@ -264,6 +271,55 @@ def test_interest_cover_only_matters_above_6_4(db):
     assert rows(db, "SELECT meets_yield, meets_cover FROM agg.net_return(7500, 100000, 6.41, 75, 0, 20, 0, 1.25, 6)") == [(True, False)]
 
 
+LEVER = {"voids_management_pct": "voids", "net_yield_threshold_pct": "threshold", "rent_uplift_pct": "uplift", "mortgage_rate_pct": "rate", "budget_gbp": "budget",
+         "service_charge_flat_gbp": "charge"}
+
+
+def test_break_even_values(db):
+    """Each value lets the first (or fifth) authority pass, and 0.01 beyond it does not."""
+    got = {r[0]: r[1:] for r in rows(db, "SELECT parameter_name, first_area_value, fifth_area_value FROM pbi.break_even_default")}
+    assert set(got) == set(LEVER)
+    for name, values in got.items():
+        beyond = -0.01 if name == "rent_uplift_pct" else 0.01
+        for areas, value in zip((1, 5), values):
+            if value is not None:
+                assert passing(db, **{LEVER[name]: float(value)}) >= areas > passing(db, **{LEVER[name]: float(value) + beyond}), (name, areas)
+    # No mortgage rate and no budget is enough, alone or together
+    assert got["mortgage_rate_pct"] == got["budget_gbp"] == (None, None)
+    assert [passing(db, **k) for k in ({"rate": 0.01}, {"budget": 1e8}, {"rate": 0.01, "budget": 1e8})] == [0, 0, 0]
+
+
+def test_break_even_by_hand(db):
+    """Mansfield terraced: 6% of 125,500 is 7,530; yearly rent is 9,230. Voids 1 - 7,530 / 9,230; uplift 7,530 / 7,384 - 1; yield 7,384 / 125,500."""
+    got = {r[0]: float(r[1]) for r in rows(db, "SELECT b.parameter_name, b.break_even FROM agg.break_even b JOIN dw.dim_geography g ON g.geography_key = b.geography_key "
+                                               "WHERE g.geography_name = 'Mansfield' AND b.property_type_key = 3")}
+    assert got == pytest.approx({"voids_management_pct": 18.4182, "rent_uplift_pct": 1.9772, "net_yield_threshold_pct": 5.8837}, abs=1e-4)
+
+
+def test_two_settings_together(db):
+    assert (passing(db, voids=19, uplift=1), passing(db, voids=19), passing(db, uplift=1)) == (1, 0, 0)
+
+
+def test_near_misses(db):
+    """Ranked by gap, and each one passes everything except the yield."""
+    got = rows(db, "SELECT n.miss_rank, n.net_yield_pct, n.gap_to_pass_pp, s.meets_yield, s.has_data * s.within_budget * s.meets_cover * s.meets_growth FROM pbi.near_miss_default n "
+                   "JOIN pbi.screener_default s ON s.geography_key = n.geography_key AND s.property_type_key = n.property_type_key ORDER BY n.miss_rank")
+    assert [r[0] for r in got] == list(range(1, len(got) + 1)) and all(r[3:] == (0, 1) and r[1] + r[2] == 6 for r in got)
+    assert [r[2] for r in got] == sorted(r[2] for r in got) and len({r[0] for r in got}) == passing(db, "has_data * within_budget * meets_cover * meets_growth = 1")
+
+
+def test_lower_quartile(db):
+    """Run with the median, the script gives the screener's own prices and flags; the report quotes the lower-quartile counts."""
+    cases = lower_quartile.run_all()
+    own = {(r[0], r[1]): (float(r[2]), r[3]) for r in rows(db, "SELECT g.geography_name, s.property_type_key, s.median_price_gbp, s.passes_all FROM pbi.screener_default s "
+           "JOIN dw.dim_geography g ON g.geography_key = s.geography_key WHERE s.property_type_key <> 6 AND s.has_data = 1")}
+    assert {(r["area"], r["type"]): (r["price"], r["passes"]) for r in cases["median"]} == own
+    text = (ROOT / "docs" / "phase5a_result.md").read_text(encoding="utf-8")
+    for label, case in (("Median price (default)", "median"), ("Lower-quartile price, rent cut by the same share", "scaled"), ("Lower-quartile price, average rent kept", "full")):
+        counts = [len({r["area"] for r in cases[case] if all(r[k] for k in keys)}) for keys in (("passes",), ("budget", "yield", "cover"))]
+        assert f"| {label} | **{counts[0]}** | {counts[1]} |" in text
+
+
 def test_cash_needed(db):
     """Deposit plus stamp duty for every area, and whether the budget would cover price plus duty."""
     got = rows(db, "SELECT median_price_gbp, stamp_duty_non_resident_gbp, deposit_gbp, cash_needed_non_resident_gbp, within_budget_with_duty FROM pbi.screener_default WHERE median_price_gbp IS NOT NULL")
@@ -312,13 +368,24 @@ def test_lagos_is_one_labelled_card(db):
 def test_headlines_in_the_report(db):
     """The main figures and the whole settings table in docs/phase5a_result.md."""
     text = (ROOT / "docs" / "phase5a_result.md").read_text(encoding="utf-8")
-    assert f"**{passing(db)} of 318 England & Wales local authorities**" in text
-    assert one(db, "SELECT headline_text FROM pbi.naira_headline") in text
+    assert f"{passing(db)} of 318 England & Wales local authorities.**" in text
+    assert one(db, "SELECT headline_text FROM pbi.naira_headline") in text and one(db, "SELECT label FROM pbi.naira_headline") == "Exchange-rate effect, not a real return"
+    misses = rows(db, "SELECT TOP 5 n.miss_rank, g.geography_name, CONVERT(float, n.net_yield_pct), CONVERT(float, n.gap_to_pass_pp) FROM pbi.near_miss_default n "
+                      "JOIN dw.dim_geography g ON g.geography_key = n.geography_key ORDER BY n.miss_rank")
+    assert f"no area in England & Wales clears every bar. The closest, {misses[0][1]}, misses by {misses[0][3]:.2f}pp." in text and passing(db) == 0
+    for rank, area, net, gap in misses:
+        assert f"| {rank} | {area} | {net:.2f}% | **{gap:.2f}pp** |" in text
+    for name, first, fifth in rows(db, "SELECT parameter_name, first_area_value, fifth_area_value FROM pbi.break_even_default WHERE first_area_value IS NOT NULL"):
+        if name != "service_charge_flat_gbp":
+            label = {"voids_management_pct": "Voids and management", "net_yield_threshold_pct": "Net yield threshold", "rent_uplift_pct": "Rent uplift"}[name]
+            row = next(line for line in text.splitlines() if line.startswith(f"| {label} | ") and "**" in line)
+            assert f"**{first}%**" in row and row.endswith(f"| {fifth}% |")
+    assert "| **Authorities passing** | " + " | ".join(str(passing(db, uplift=u)) for u in range(11)) + " |" in text
     changes = {
         "**Defaults**": {}, "Voids and management 15%": {"voids": 15}, "Voids and management 10%": {"voids": 10}, "Voids and management 0%": {"voids": 0},
         "Voids and management 0%, no service charge": {"voids": 0, "charge": 0},
         "Service charge £0": {"charge": 0}, "Service charge £1,857 (the mean)": {"charge": 1857}, "Net yield 5.5%": {"threshold": 5.5}, "Net yield 5%": {"threshold": 5},
-        "Net yield 4.5%": {"threshold": 4.5}, "Rent uplift 10%": {"uplift": 10}, "Rent uplift 20%": {"uplift": 20}, "Budget £250,000": {"budget": 250000},
+        "Net yield 4.5%": {"threshold": 4.5}, "Rent uplift 10%": {"uplift": 10}, "Voids and management 19%, rent uplift 1%": {"voids": 19, "uplift": 1}, "Budget £250,000": {"budget": 250000},
         "Mortgage rate 4.5%": {"rate": 4.5}, "Mortgage rate 6.5%": {"rate": 6.5}, "Mortgage rate 7%": {"rate": 7}, "Net yield 5%, mortgage rate 5%": {"threshold": 5, "rate": 5}}
     for label, change in changes.items():
         every, duty = passing(db, **change), passing(db, "passes_all = 1 AND within_budget_with_duty = 1", **change)

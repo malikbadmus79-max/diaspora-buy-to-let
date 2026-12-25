@@ -1,6 +1,6 @@
 # Requirements
 
-**Your Pounds, Measured in Naira: Which UK Local Authorities Still Work for a Diaspora Buy-to-Let Investor? (2015–Jun 2026)**
+**Your Pounds, Measured in Naira: Where in England & Wales Does Diaspora Buy-to-Let Still Work? (2015–Jun 2026)**
 
 Version 2, 25 December 2026. Status: **pivot approved**. It replaces the earlier plan to compare England and Wales with Lagos. Metric definitions are in [metric_dictionary.md](metric_dictionary.md); source checks are in [phase0_result.md](phase0_result.md).
 
@@ -25,6 +25,8 @@ Version 2, 25 December 2026. Status: **pivot approved**. It replaces the earlier
 **"Every screen" (Q1)** means all five, for the **same home type**: enough sales and a rent figure; median price within budget; net yield at or above the threshold; interest cover met; real price growth above 0 since 2015.
 
 **Headline:** the number of England & Wales local authorities where at least one single home type passes every screen. "All types" mixed together is never counted. The naira figures are not part of it.
+
+**When the count is 0,** show the 0 as its own number, with the ranked near misses and their gap to pass directly under it, then the "what has to give" table.
 
 ## 3. Scope
 
@@ -94,7 +96,8 @@ The snapshot versions (v1 and v2) from the earlier plan are withdrawn. The windo
 | Rents | "Average rent, all current tenancies". Never "market rent" or "new-let rent" |
 | Yields | **"Gross yield (conservative)"**, with the note: before service charge, repairs, agency fees, empty months and tax |
 | Net yield | **"Net yield"**, with the note: after voids, management and a flat service charge; before ground rent, repairs, insurance, mortgage interest and tax |
-| Interest cover | "On net rent" |
+| Interest cover | "On net rent, at the mortgage rate you choose, not a stressed rate" |
+| Naira page | "Exchange-rate effect, not a real return" |
 | Flats | Two warnings: the service charge is one national assumption; prices fell in real terms in most affordable flat markets |
 | Real growth | "Real, after CPIH inflation". Prices are not adjusted for a change in the mix of homes sold |
 | Naira figures | "CBN official rate, monthly median, June 2026", **"price only: no rent, tax, fees or mortgage"** and "not adjusted for inflation in Nigeria" |
@@ -156,8 +159,8 @@ The years 2020 and 2021 are those in HM Land Registry's own wording.
 | Net yield threshold | 6% | After uplift, voids, management and the flat service charge |
 | Mortgage rate | 5.5% | Interest-only. The reader's assumption, not a quote |
 | Loan to value (LTV) | 75% | The rest is the deposit |
-| Interest cover | 1.25 | Lenders set their own |
-| Rent uplift | 0% | Moves the ONS average towards rent on a new let |
+| Interest cover | 1.25 | Net rent over interest at the chosen mortgage rate. Lenders set their own |
+| Rent uplift | 0% | 0-10%. Moves the ONS average of all tenancies towards rent on a new let. Our assumption: ONS publishes no new-let figure |
 | Voids and management | 20% | An assumption. Taken off rent for net yield and interest cover |
 | Service charge, flats | £1,500 a year | National median, England 2023-24. The same in every area |
 | Minimum sample | 100 / 200 | Hide below, flag below |

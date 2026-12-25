@@ -1,4 +1,4 @@
-# Your Pounds, Measured in Naira: Which UK Local Authorities Still Work for a Diaspora Buy-to-Let Investor? (2015–Jun 2026)
+# Your Pounds, Measured in Naira: Where in England & Wales Does Diaspora Buy-to-Let Still Work? (2015–Jun 2026)
 
 Portfolio project by Malik Badmus. Status: Phase 5a (screener views and calculations) in review. No report pages yet.
 
@@ -16,6 +16,7 @@ Portfolio project by Malik Badmus. Status: Phase 5a (screener views and calculat
 
 A Power BI dashboard for a Lagos-based investor, or a Nigerian bank's diaspora desk, with a fixed budget in pounds. It screens the 318 local authorities in England & Wales for one buy-to-let purchase: price, rent, net yield, interest cover, real price growth, and what the same purchase looks like in naira.
 
+- **Main result:** at the default settings, **0 of 318** authorities pass every screen. The closest, Mansfield, misses the 6% net yield by 0.12 percentage points. The [result page](docs/phase5a_result.md) shows what would have to change.
 - **Window:** 2015 to June 2026, with one fixed cut-off date.
 - **Not investment, tax or mortgage advice.** It screens areas on averages and cannot judge a single home.
 - The project first compared England & Wales with Lagos. Reports for Phases 0 to 4 use that earlier title.

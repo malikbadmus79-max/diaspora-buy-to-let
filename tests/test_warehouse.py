@@ -79,7 +79,7 @@ def test_pbi_reader_login_reads_views_only(db):
         run(c, "EXECUTE AS LOGIN = 'pbi_reader'")
         assert one(c, "SELECT SUSER_SNAME()") == "pbi_reader" and one(c, "SELECT IS_SRVROLEMEMBER('sysadmin')") == 0
         views = [n for schema, n in objects if schema == "pbi"]
-        assert len(views) == 25
+        assert len(views) == 27
         for name in views:
             assert c.execute(f"SELECT TOP 1 * FROM pbi.{name}").fetchone() is not None
         for schema, name in objects:

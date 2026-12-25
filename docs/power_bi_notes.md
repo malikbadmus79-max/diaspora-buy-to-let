@@ -37,6 +37,8 @@ Rules the dashboard must follow, and how to connect. Metric definitions are in [
 | `parameter` | Every setting: default, lowest, highest, step |
 | `stamp_duty_band` | Tax bands for England and Wales, with source and date checked |
 | `headline_default` | The headline count at the defaults, and the count with stamp duty inside the budget |
+| `near_miss_default` | Ranked near misses with `gap_to_pass_pp`. **Show directly under the headline number** |
+| `break_even_default` | "What has to give": the value of each setting at which one, and five, authorities pass |
 | `screener_default` | The full result at the default settings. **Use it to check the measures** |
 | `naira_lens`, `naira_headline`, `fx_month` | Naira page |
 | `lagos_card` | The one Lagos card |
@@ -59,6 +61,8 @@ Rules the dashboard must follow, and how to connect. Metric definitions are in [
 | Naira multiple | Price now / price then x June 2026 rate / purchase-month rate |
 
 - **The minimum sample is applied in the database.** To change it, edit `docs/dashboard_settings.json` and run `python src/load_settings.py`. Power BI can hide more rows, but it cannot show hidden prices.
+- **Headline layout:** the count as its own large number, then the near misses, then what has to give. If the reader moves a setting, the two default views no longer apply: hide them or label them "at the default settings".
+- **Naira page label:** `label` in `naira_headline`, "Exchange-rate effect, not a real return".
 - **Naira wording:** use `headline_text` and `note` from `naira_headline`. Not part of the headline.
 
 ## 3. How Power BI connects
@@ -77,7 +81,7 @@ All rights belong to the database role **`pbi_read_role`**, not to any one login
 
 | Attempt by a member of the role | Result |
 |---|---|
-| Read any of the 25 `pbi` views | Allowed |
+| Read any of the 27 `pbi` views | Allowed |
 | Read any table or view in `dw`, `agg`, `etl` or `stg` | **Denied** |
 | Change or delete data, create a table, run a load procedure | **Denied** |
 | Open the other databases on this server | **Denied** |

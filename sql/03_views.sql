@@ -276,6 +276,47 @@ SELECT (SELECT COUNT(*) FROM dw.dim_geography WHERE geography_level = 'local aut
        COUNT(DISTINCT IIF(has_data * within_budget * meets_growth * meets_cover = 1, geography_key, NULL)) AS passing_without_yield_screen
 FROM pbi.screener_default WHERE property_type_key <> 6;
 GO
+-- Shown directly under the headline: home types that pass everything except the net yield, closest first
+CREATE OR ALTER VIEW pbi.near_miss_default AS
+SELECT ROW_NUMBER() OVER (ORDER BY s.net_yield_pct DESC, s.geography_key) AS miss_rank, s.geography_key, s.property_type_key, s.sale_count, s.sample_status, s.median_price_gbp,
+       s.net_yield_pct, CONVERT(decimal(9,4), d.net_yield_threshold_pct - s.net_yield_pct) AS gap_to_pass_pp, s.cover_ratio, s.highest_rate_pct, s.real_growth_pct,
+       s.stamp_duty_non_resident_gbp, s.cash_needed_non_resident_gbp
+FROM pbi.screener_default s CROSS JOIN agg.default_setting d
+WHERE s.property_type_key <> 6 AND s.has_data * s.within_budget * s.meets_cover * s.meets_growth = 1 AND s.meets_yield = 0;
+GO
+/* What has to give: for each setting on its own, the value at which a home type starts to pass every screen, the rest staying at the defaults.
+   needed_pct is the net yield that meets both the yield and the cover screen. No row means no value of that setting is enough. */
+CREATE OR ALTER VIEW agg.break_even AS
+WITH h AS (
+    SELECT s.geography_key, s.property_type_key, s.within_budget, s.meets_yield, s.meets_cover, CONVERT(float, s.median_price_gbp) AS price, CONVERT(float, s.annual_rent_gbp) AS rent,
+           CONVERT(float, s.service_charge_gbp) AS charge, 1 + CONVERT(float, d.rent_uplift_pct) / 100 AS uplift, 1 - CONVERT(float, d.voids_management_pct) / 100 AS kept,
+           CONVERT(float, IIF(d.net_yield_threshold_pct > d.icr_required * d.ltv_pct * d.mortgage_rate_pct / 100, d.net_yield_threshold_pct,
+                              d.icr_required * d.ltv_pct * d.mortgage_rate_pct / 100)) / 100 AS needed, CONVERT(float, d.icr_required * d.ltv_pct) / 100 AS cover_factor
+    FROM pbi.screener_default s CROSS JOIN agg.default_setting d WHERE s.property_type_key <> 6 AND s.has_data * s.meets_growth = 1)
+SELECT v.parameter_name, h.geography_key, h.property_type_key, v.break_even, v.goes_up
+FROM h CROSS APPLY (VALUES
+    ('voids_management_pct',    IIF(within_budget = 1, 100 * (1 - (needed * price + charge) / (rent * uplift)), NULL), 0),
+    ('net_yield_threshold_pct', IIF(within_budget * meets_cover = 1, 100 * (rent * uplift * kept - charge) / price, NULL), 0),
+    ('rent_uplift_pct',         IIF(within_budget = 1, 100 * ((needed * price + charge) / (rent * kept) - 1), NULL), 1),
+    ('mortgage_rate_pct',       IIF(within_budget * meets_yield = 1, 100 * (rent * uplift * kept - charge) / (price * cover_factor), NULL), 0),
+    ('budget_gbp',              IIF(meets_yield * meets_cover = 1, price, NULL), 1),
+    ('service_charge_flat_gbp', IIF(within_budget = 1 AND property_type_key = 4, rent * uplift * kept - needed * price, NULL), 0)) v (parameter_name, break_even, goes_up)
+WHERE v.break_even >= 0;
+GO
+-- One row per setting. Values are rounded to the side that still passes. fifth_area_value: where five local authorities pass
+CREATE OR ALTER VIEW pbi.break_even_default AS
+WITH best AS (
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY parameter_name, geography_key ORDER BY IIF(goes_up = 1, break_even, -break_even)) AS home_type_rank FROM agg.break_even),
+ranked AS (
+    SELECT parameter_name, geography_key, property_type_key, ROW_NUMBER() OVER (PARTITION BY parameter_name ORDER BY IIF(goes_up = 1, break_even, -break_even)) AS area_rank,
+           CONVERT(decimal(12,2), IIF(goes_up = 1, CEILING(ROUND(break_even * 100, 6)), FLOOR(ROUND(break_even * 100, 6))) / 100) AS break_even
+    FROM best WHERE home_type_rank = 1)
+SELECT p.parameter_name, p.default_value, p.unit, a.break_even AS first_area_value, a.geography_key AS first_geography_key, a.property_type_key AS first_property_type_key,
+       e.break_even AS fifth_area_value, IIF(a.break_even IS NULL, 'No value of this setting alone is enough', '') AS note
+FROM dw.parameter p LEFT JOIN ranked a ON a.parameter_name = p.parameter_name AND a.area_rank = 1
+LEFT JOIN ranked e ON e.parameter_name = p.parameter_name AND e.area_rank = 5
+WHERE p.parameter_name IN ('voids_management_pct', 'net_yield_threshold_pct', 'rent_uplift_pct', 'mortgage_rate_pct', 'budget_gbp', 'service_charge_flat_gbp');
+GO
 
 /* ---------- Naira page ---------- */
 
@@ -313,6 +354,7 @@ CREATE OR ALTER VIEW pbi.naira_headline AS
 SELECT f.date_key AS month_key, f.ngn_per_unit AS ngn_per_gbp, d.budget_gbp, CONVERT(decimal(19,0), d.budget_gbp * f.ngn_per_unit) AS budget_ngn,
        t.naira_multiple AS typical_naira_multiple, t.price_multiple AS typical_price_multiple, t.fx_multiple,
        CONCAT(FORMAT(t.naira_multiple, 'N1'), NCHAR(215), ', of which ', FORMAT(t.fx_multiple, 'N2'), NCHAR(215), ' is the exchange rate alone') AS headline_text,
+       'Exchange-rate effect, not a real return' AS label,
        'Price only. Not adjusted for inflation in Nigeria. CBN official rate, monthly median' AS note
 FROM dw.report_window w JOIN dw.fact_fx_monthly f ON f.currency_code = 'GBP' AND f.date_key = YEAR(w.cutoff_date) * 10000 + MONTH(w.cutoff_date) * 100 + 1
 CROSS JOIN agg.default_setting d
