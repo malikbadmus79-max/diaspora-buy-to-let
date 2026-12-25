@@ -2,11 +2,11 @@
 
 **Your Pounds, Measured in Naira: Where in England & Wales Does Diaspora Buy-to-Let Still Work? (2015–Jun 2026)**
 
-25 December 2026, updated after the second Phase 5a review. **Status: for review.** The views, calculations and tests are ready. No report pages have been built. Figures cover England & Wales. **Not investment, tax or mortgage advice.**
+25 December 2026, final wording for Phase 5a. **Status: Phase 5a complete.** The views, calculations and tests are ready. No report pages have been built. Figures cover England & Wales. **Not investment, tax or mortgage advice.**
 
 ## 1. Headline
 
-> **At 5.5% mortgage rates and a £180k budget, no area in England & Wales clears every bar. The closest, Mansfield, misses by 0.12pp. Here's what would have to give.**
+> **After costs (20% voids and management, £1,500 service charge for flats), no area in England & Wales reaches a 6% net yield with real price growth, at any budget or mortgage rate. Closest miss: Mansfield terraced, at 5.88%.**
 
 # 0
 
@@ -22,7 +22,7 @@
 
 All five pass every other screen. The full list of 16 is below.
 
-**Read this as a stress test, not a verdict on buy-to-let.** It uses cautious rents, area averages and a full set of screens at once. Two authorities have no ONS rent (City of London and Isles of Scilly), and home types with under 100 sales cannot be tested.
+**Read this as a stress test, not a verdict on buy-to-let.** It uses cautious rents, area medians and averages, and a full set of screens at once. Two authorities have no ONS rent (City of London and Isles of Scilly), and home types with under 100 sales cannot be tested.
 
 ### What has to give
 
@@ -38,19 +38,12 @@ Each setting is changed on its own, with the rest at the defaults:
 
 **Two settings together:** voids and management at 19% **and** a rent uplift of 1% gives **1** (Mansfield). Neither change is enough alone.
 
-- **Mortgage rate and budget are not what stops an area passing,** although the headline names them. The net yield is worked out before mortgage interest, so a lower rate cannot raise it. At any price, the only four areas with a 6% net yield have falling real prices.
+- **Mortgage rate and budget are not what stops an area passing.** The net yield is worked out before mortgage interest, so a lower rate cannot raise it. At any price, the only four areas with a 6% net yield have falling real prices.
 - **The service charge matters little here.** It would have to fall from £1,500 to £182 before a flat market passed (Sandwell).
 
-### When the defaults were set
+### How the defaults were set
 
-**The defaults were not committed before the results.** The git history shows this order:
-
-| Commit | Defaults | Result |
-|---|---|---|
-| `3628cac` | 6% **gross** yield, nothing off for voids, no service charge, growth not a screen | 119 of 318 |
-| `3aee0ec` | Today's stricter defaults, agreed in review **after** the 119 was seen | 0 of 318, in the same commit |
-
-The defaults have not changed since the 0 was known. No setting was moved to make the count higher or lower in this round.
+The defaults were not set in advance. A first run (commit 3628cac: 0% voids, no service charge, real-growth check left out) gave 119 areas. On review, we found the 'net' yield was actually gross and the planned real-growth check had been skipped. Fixing both and adding realistic costs (3aee0ec) gave 0. The defaults have not changed since. Both runs are in the repo, and the sensitivity table shows what would change the result.
 
 ### The screens
 
@@ -298,6 +291,8 @@ gov.wales refuses automated requests, so that page was checked by hand. It match
 
 `python -m pytest tests/test_calculations.py`
 
+**Keep the PC awake during long test runs.** `tests/test_warehouse.py` takes about 7 to 13 minutes. In one run the PC went into standby, SQL Server ran out of memory and one test failed. It passed when run again, and no data was lost.
+
 - **Hand-worked examples:** net yield for a house and a flat, interest cover (including exactly enough rent, and one penny short), stamp duty in England and Wales, and the naira split.
 - **Worked out again from the source files:** every yearly rent, and every 12-month median, count and mean.
 - **Screens and headline:** worked out again in Python at three groups of settings. One home type must pass everything, and "all types" is never counted.
@@ -305,7 +300,6 @@ gov.wales refuses automated requests, so that page was checked by hand. It match
 - **Lower quartile:** the same code run with the median gives the screener's own prices and result.
 - **This report:** the headline, near misses, break-even table, uplift table and settings table are compared with the database.
 
-## 10. Decisions for you
+## 10. Next
 
-1. **Is the wording on when the defaults were set acceptable?** You asked for a note that they were committed before the results. The git history does not support that, so section 1 gives the real order.
-2. **Should the headline name yield instead of the mortgage rate and budget?** Neither of those two can change the 0. A closer version: "After costs, no area in England & Wales reaches a 6% net yield with prices that beat inflation, on a £180k budget."
+Phase 5b, the report pages, starts only when the project owner approves it.

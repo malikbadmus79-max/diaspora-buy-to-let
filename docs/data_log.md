@@ -17,4 +17,4 @@ Decisions and events about how data is handled. Files, hashes and pull dates are
 | 25 Dec 2026 | Welsh higher rates up to £750,000 checked by hand on gov.wales by the project owner | They match legislation.gov.uk. Effective on or after 11 December 2024 |
 | 25 Dec 2026 | Service charge for flats: £1,500 a year, the median in the English Housing Survey 2023-24 | One national assumption, which a reader can change. No reliable figure for landlords, Wales or single authorities was found |
 | 25 Dec 2026 | Naira figures are not adjusted for inflation in Nigeria | The CPI was rebased to 2024, and no official linked series for 2015 to 2026 was found |
-| 25 Dec 2026 | Today's default settings were agreed after the first count (119) was seen, and committed together with the new count (0) in `3aee0ec` | Recorded as it happened in [phase5a_result.md](phase5a_result.md). Unchanged since |
+| 25 Dec 2026 | Default settings changed on review: 119 areas in `3628cac`, 0 in `3aee0ec` | How the defaults were set is explained in [phase5a_result.md](phase5a_result.md). Unchanged since |

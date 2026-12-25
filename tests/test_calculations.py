@@ -372,7 +372,16 @@ def test_headlines_in_the_report(db):
     assert one(db, "SELECT headline_text FROM pbi.naira_headline") in text and one(db, "SELECT label FROM pbi.naira_headline") == "Exchange-rate effect, not a real return"
     misses = rows(db, "SELECT TOP 5 n.miss_rank, g.geography_name, CONVERT(float, n.net_yield_pct), CONVERT(float, n.gap_to_pass_pp) FROM pbi.near_miss_default n "
                       "JOIN dw.dim_geography g ON g.geography_key = n.geography_key ORDER BY n.miss_rank")
-    assert f"no area in England & Wales clears every bar. The closest, {misses[0][1]}, misses by {misses[0][3]:.2f}pp." in text and passing(db) == 0
+    # The headline says "at any budget or mortgage rate", so the closest miss is looked for at every price and without the cover screen
+    area, kind, best = rows(db, "SELECT TOP 1 g.geography_name, LOWER(t.property_type_name), CONVERT(float, s.net_yield_pct) FROM pbi.screener_default s JOIN dw.dim_geography g ON g.geography_key = s.geography_key "
+                                "JOIN dw.dim_property_type t ON t.property_type_key = s.property_type_key WHERE s.property_type_key <> 6 AND s.has_data * s.meets_growth = 1 ORDER BY s.net_yield_pct DESC")[0]
+    headline = ("After costs (20% voids and management, £1,500 service charge for flats), no area in England & Wales reaches a 6% net yield with real price growth, "
+                f"at any budget or mortgage rate. Closest miss: {area} {kind}, at {best:.2f}%.")
+    assert best < 6 and passing(db) == 0
+    note = text.split("### How the defaults were set\n\n")[1].split("\n")[0]
+    assert note.startswith("The defaults were not set in advance.")
+    readme, power_bi = ((ROOT / f).read_text(encoding="utf-8") for f in ("README.md", "docs/power_bi_notes.md"))
+    assert all(headline in t for t in (text, readme, power_bi)) and note in readme
     for rank, area, net, gap in misses:
         assert f"| {rank} | {area} | {net:.2f}% | **{gap:.2f}pp** |" in text
     for name, first, fifth in rows(db, "SELECT parameter_name, first_area_value, fifth_area_value FROM pbi.break_even_default WHERE first_area_value IS NOT NULL"):

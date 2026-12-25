@@ -61,6 +61,7 @@ Rules the dashboard must follow, and how to connect. Metric definitions are in [
 | Naira multiple | Price now / price then x June 2026 rate / purchase-month rate |
 
 - **The minimum sample is applied in the database.** To change it, edit `docs/dashboard_settings.json` and run `python src/load_settings.py`. Power BI can hide more rows, but it cannot show hidden prices.
+- **Headline text:** "After costs (20% voids and management, £1,500 service charge for flats), no area in England & Wales reaches a 6% net yield with real price growth, at any budget or mortgage rate. Closest miss: Mansfield terraced, at 5.88%." It describes the default settings only.
 - **Headline layout:** the count as its own large number, then the near misses, then what has to give. If the reader moves a setting, the two default views no longer apply: hide them or label them "at the default settings".
 - **Naira page label:** `label` in `naira_headline`, "Exchange-rate effect, not a real return".
 - **Naira wording:** use `headline_text` and `note` from `naira_headline`. Not part of the headline.

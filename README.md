@@ -1,6 +1,6 @@
 # Your Pounds, Measured in Naira: Where in England & Wales Does Diaspora Buy-to-Let Still Work? (2015–Jun 2026)
 
-Portfolio project by Malik Badmus. Status: Phase 5a (screener views and calculations) in review. No report pages yet.
+Portfolio project by Malik Badmus. Status: Phase 5a (screener views and calculations) complete. No report pages yet.
 
 - [Requirements](docs/requirements.md)
 - [Metric dictionary](docs/metric_dictionary.md)
@@ -16,10 +16,18 @@ Portfolio project by Malik Badmus. Status: Phase 5a (screener views and calculat
 
 A Power BI dashboard for a Lagos-based investor, or a Nigerian bank's diaspora desk, with a fixed budget in pounds. It screens the 318 local authorities in England & Wales for one buy-to-let purchase: price, rent, net yield, interest cover, real price growth, and what the same purchase looks like in naira.
 
-- **Main result:** at the default settings, **0 of 318** authorities pass every screen. The closest, Mansfield, misses the 6% net yield by 0.12 percentage points. The [result page](docs/phase5a_result.md) shows what would have to change.
+- **Main result:** After costs (20% voids and management, £1,500 service charge for flats), no area in England & Wales reaches a 6% net yield with real price growth, at any budget or mortgage rate. Closest miss: Mansfield terraced, at 5.88%. The [result page](docs/phase5a_result.md) shows what would have to change.
 - **Window:** 2015 to June 2026, with one fixed cut-off date.
 - **Not investment, tax or mortgage advice.** It screens areas on averages and cannot judge a single home.
 - The project first compared England & Wales with Lagos. Reports for Phases 0 to 4 use that earlier title.
+
+## Methods
+
+**How the defaults were set.** The defaults were not set in advance. A first run (commit 3628cac: 0% voids, no service charge, real-growth check left out) gave 119 areas. On review, we found the 'net' yield was actually gross and the planned real-growth check had been skipped. Fixing both and adding realistic costs (3aee0ec) gave 0. The defaults have not changed since. Both runs are in the repo, and the sensitivity table shows what would change the result.
+
+**Keep the PC awake during long test runs.** `tests/test_warehouse.py` takes about 7 to 13 minutes. In one run the PC went into standby, SQL Server ran out of memory and one test failed. It passed when run again, and no data was lost.
+
+## Stack and sources
 
 Stack: DuckDB (data prep), SQL Server (star schema, columnstore) and Power BI (planned).
 
