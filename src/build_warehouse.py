@@ -14,6 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 from ingest_common import INTERIM, VINTAGE
+from load_settings import load as load_settings
 from load_validation import load as load_validation
 from monthly_updates import LOG, apply_all, checked_updates
 from warehouse import Clock, bulk, connect, duck, one, pq, run, run_file
@@ -38,7 +39,7 @@ def ppd_release() -> tuple[str, str]:
 
 def reset(c) -> None:
     """Drop and recreate this project's own objects."""
-    for kind, word in (("V", "VIEW"), ("P", "PROCEDURE"), ("U", "TABLE")):
+    for kind, word in (("V", "VIEW"), ("IF", "FUNCTION"), ("P", "PROCEDURE"), ("U", "TABLE")):
         if kind == "U":  # foreign keys first
             for schema, table, key in c.execute(
                     "SELECT SCHEMA_NAME(schema_id), OBJECT_NAME(parent_object_id), name FROM sys.foreign_keys "
@@ -143,6 +144,7 @@ def main(update_log: Path = LOG) -> int:
         reset(c)
         run_file(c, "01_tables.sql")
         run_file(c, "02_procedures.sql")
+        load_settings(c)
         dimensions(c, con)
         small_facts(c, con)
         # Bulk loading skips foreign keys, so check every row now; SQL Server then trusts them

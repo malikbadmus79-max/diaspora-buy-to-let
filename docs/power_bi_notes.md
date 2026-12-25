@@ -11,23 +11,50 @@ Rules the dashboard must follow, and how to connect. Metric definitions are in [
 | **Never sum or average medians** | Use the row for the level you need. For England and Wales, use its own row, not a total of regions |
 | **Filter to one level at a time** | `sales_region_month` and `sales_year` hold regions, countries and the national total together. Use `geography_level` or `is_region_level` |
 | **Show `price_status` when a price is blank** | It gives the reason: "Under 30 sales" |
-| **Show `data_status` and `status_note` with every sales count and median from 2025 on** | March to July 2026 are "Provisional", August and September 2026 "Incomplete". October 2026 is left out, and so are 2026 new builds. The views apply this; do not work around it |
+| **Everything stops at 30 June 2026** | The views apply one cut-off date. Only the trust and validation views and the Lagos card hold later months. Label the latest row "12 months to Jun 2026", never "2026" |
+| **Show `data_status` with every figure from 2025 on** | 2025 and January to June 2026 are "Provisional". New builds have no 2026 figures |
+| **Show `sample_status` in every screener tooltip** | 100-199 sales: "Shown with care". Under 100: hidden |
+| **Filter to one home type** | "All types" (key 6) is a separate row, not a total. Never add types together |
+| **Say "conservative" beside every yield** | Rents are for all current tenancies. `rent_note` holds the wording |
 | **Do not describe 2026 as a fall in sales or prices** | Sales are still being registered, and new builds, which usually cost more, are mostly missing |
 | **Use our own sales counts** | UK HPI volumes are in `validation_hpi_volume`, for the validation page only |
-| **Show dates from `data_as_of`** | Release date, download date and last date covered, for each source. `latest_date_shown` is the last sale date the dashboard shows |
+| **Show dates from `data_as_of`** | Release date, download date and last date covered, for each source. `latest_date_shown` is the last date the dashboard shows, and `used_for` says where |
 | **Validation page: show `status` from `validation_check` as it is** | Four labels: Pass, Fail-explained, Fail-partly explained, Fail-unexplained. Also show `seen_before`: only one of the seven passes (M1) was a blind test |
-| **Show `month_note` in every Lagos tooltip** | It says whether NPC rebuilt that month from archived listings (`rebuilt_from_archive`) |
-| **CPIH is for England and Wales prices only** | It measures UK inflation. **Never use it to adjust naira amounts** or relate it to `npc_lagos`, `lagos_yield` or `fx_month` |
+| **Lagos is one card** | Use `lagos_card` with its own `label` and `credit`. No Lagos yields, no ranking, no chart beside England & Wales |
+| **CPIH is for England and Wales prices only** | It measures UK inflation. **Never use it to adjust naira amounts** or relate it to `naira_lens`, `naira_headline`, `lagos_card` or `fx_month` |
 
 **How big is the Unknown gap?** 0.02% of 9,977,127 sales. In any month and property type, regions plus Unknown equal the national count exactly (tested).
 
-## 2. Real prices (optional)
+## 2. The screener
 
-`pbi.cpih_month` has the ONS index (2015 = 100) and `year_average`, which is blank until a year has all 12 months.
+**Views**
 
-**Real price, in 2025 prices** = median price x `year_average` for 2025 / `year_average` for the price's own year
+| View | Holds |
+|---|---|
+| `la_yield` | **Main table.** Local authority x period x home type: price, sales, yearly rent, gross yield, real price, labels |
+| `dim_period` | 2015 to 2025 and "12 months to Jun 2026". Sort by `sort_order` |
+| `parameter` | Every setting: default, lowest, highest, step |
+| `stamp_duty_band` | Tax bands for England and Wales, with source and date checked |
+| `screener_default` | The full result at the default settings. **Use it to check the measures** |
+| `naira_lens`, `naira_headline`, `fx_month` | Naira page |
+| `lagos_card` | The one Lagos card |
+| `trust_month`, `data_as_of`, `validation_check` | Trust page |
 
-Label it "real, 2025 prices". CPIH covers the whole UK, so it does not show regional inflation.
+**Measures.** A view cannot react to a slider, so Power BI repeats these steps on `la_yield`, for one home type and the latest period. Each slider takes its default and range from `parameter`. At the defaults, every result must equal `screener_default`.
+
+| Measure | Formula |
+|---|---|
+| Gross yield | `annual_rent_gbp` x (1 + uplift) / `median_price_gbp` |
+| Rent used for cover | `annual_rent_gbp` x (1 + uplift) x (1 - voids and management) |
+| Yearly interest | `median_price_gbp` x LTV x rate |
+| Interest cover passes | Rent used >= 1.25 x yearly interest |
+| Passes every screen | Price and rent not blank, price <= budget, yield >= threshold, and cover passes |
+| Real growth | `real_price_gbp` at the end / at the start - 1 |
+| Stamp duty | For each band below the price: (lower of price and `band_to_gbp`, minus `band_from_gbp`) x (`additional_home_pct` + `non_resident_extra_pct` for a non-resident). Use the area's own `country_name` |
+| Naira multiple | Price now / price then x June 2026 rate / purchase-month rate |
+
+- **The minimum sample is applied in the database.** To change it, edit `docs/dashboard_settings.json` and run `python src/load_settings.py`. Power BI can hide more rows, but it cannot show hidden prices.
+- **Voids and management do not change the gross yield,** only the interest cover.
 
 ## 3. How Power BI connects
 
@@ -45,7 +72,7 @@ All rights belong to the database role **`pbi_read_role`**, not to any one login
 
 | Attempt by a member of the role | Result |
 |---|---|
-| Read any of the 17 `pbi` views | Allowed |
+| Read any of the 24 `pbi` views | Allowed |
 | Read any table or view in `dw`, `agg`, `etl` or `stg` | **Denied** |
 | Change or delete data, create a table, run a load procedure | **Denied** |
 | Open the other databases on this server | **Denied** |

@@ -141,7 +141,7 @@ def cpih(c) -> pd.DataFrame:
     month = {pd.Period(f"{k[:4]}-{pd.to_datetime(k[5:], format='%b').month:02}", "M"): float(v) for k, v in lines.items()
              if re.fullmatch(r"\d{4} [A-Z]{3}", k)}
     year = {k: float(v) for k, v in lines.items() if re.fullmatch(r"\d{4}", k)}
-    got = warehouse(c, "SELECT month_key, year_number, cpih_index_2015_100, year_average FROM pbi.cpih_month", ["key", "year", "ours", "average"])
+    got = warehouse(c, "SELECT date_key, date_key / 10000, cpih_index_2015_100, ons_year_average FROM dw.fact_cpih", ["key", "year", "ours", "average"])
     got["period"] = pd.to_datetime(got.key.astype(str)).dt.to_period("M")
     m = got.assign(official=got.period.map(month), type="month", ours=got.ours.astype(float))
     y = got.dropna(subset="average").drop_duplicates("year")
@@ -185,8 +185,8 @@ def lagos(c) -> tuple[list[dict], list[dict]]:
     trace += [{"row": k[0], "month": k[1], "problem": "published figure was not stored"} for k in published.keys() - used]
     if len({s for s, _ in used}) == 0 or not any(not r["meets_min_20"] for r in stored):
         flags.append({"row": "all", "month": "", "problem": "no row fails the minimum: rows may have been deleted"})
-    low_yield = c.execute("SELECT COUNT(*) FROM pbi.lagos_yield WHERE min_listings < 100").fetchone()[0]
-    flags += [{"row": "pbi.lagos_yield", "month": "", "problem": "under 100 listings"}] * low_yield
+    low_yield = c.execute("SELECT COUNT(*) FROM agg.lagos_yield WHERE min_listings < 100").fetchone()[0]
+    flags += [{"row": "agg.lagos_yield", "month": "", "problem": "under 100 listings"}] * low_yield
     return trace, flags
 
 

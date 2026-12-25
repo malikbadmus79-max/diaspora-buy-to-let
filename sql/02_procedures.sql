@@ -143,6 +143,48 @@ BEGIN
 END
 GO
 
+/* Counts, medians and means for the 12 months to the report cut-off (dw.report_window), one row for each area and type.
+   Each price is counted once and the counts are added up, as above. */
+CREATE OR ALTER PROCEDURE etl.refresh_window
+AS
+BEGIN
+    SET NOCOUNT, XACT_ABORT ON;
+    DECLARE @cutoff date = (SELECT cutoff_date FROM dw.report_window),
+            @england int = (SELECT geography_key FROM dw.dim_geography WHERE geography_code = 'E92000001'),
+            @wales int = (SELECT geography_key FROM dw.dim_geography WHERE geography_code = 'W92000004'),
+            @total int = (SELECT geography_key FROM dw.dim_geography WHERE geography_code = 'K04000001');
+    DECLARE @to int = CONVERT(char(8), @cutoff, 112), @from int = CONVERT(char(8), DATEADD(day, 1, EOMONTH(@cutoff, -12)), 112);
+    CREATE TABLE #w (area int NOT NULL, type_key smallint NOT NULL, price_gbp int NOT NULL, n int NOT NULL);
+    WITH base AS (
+        SELECT f.geography_key, g.region_key, f.property_type_key, f.price_gbp, COUNT(*) AS n
+        FROM dw.fact_sale f JOIN dw.dim_geography g ON g.geography_key = f.geography_key
+        WHERE f.date_key BETWEEN @from AND @to
+        GROUP BY f.geography_key, g.region_key, f.property_type_key, f.price_gbp)
+    INSERT #w WITH (TABLOCK)
+    SELECT a.area, t.type_key, b.price_gbp, SUM(b.n)
+    FROM base b
+    CROSS APPLY (VALUES (b.geography_key), (b.region_key), (IIF(b.region_key <> @wales, @england, NULL)), (@total)) a(area)
+    CROSS APPLY (VALUES (b.property_type_key), (CONVERT(smallint, 6))) t(type_key)
+    WHERE a.area IS NOT NULL
+    GROUP BY a.area, t.type_key, b.price_gbp;
+
+    BEGIN TRANSACTION;
+    DELETE agg.sale_summary WHERE period_type = 'ye_jun';
+    WITH running AS (
+        SELECT *, SUM(n) OVER (PARTITION BY area, type_key ORDER BY price_gbp ROWS UNBOUNDED PRECEDING) AS upto,
+               SUM(n) OVER (PARTITION BY area, type_key) AS total,
+               SUM(CONVERT(bigint, price_gbp) * n) OVER (PARTITION BY area, type_key) AS value_gbp
+        FROM #w)
+    INSERT agg.sale_summary
+    SELECT 'ye_jun', @to, area, type_key, 'A', MAX(total),
+           (MAX(IIF(upto - n < (total + 1) / 2 AND upto >= (total + 1) / 2, price_gbp, 0))
+            + CONVERT(decimal(12,1), MAX(IIF(upto - n < (total + 2) / 2 AND upto >= (total + 2) / 2, price_gbp, 0)))) / 2,
+           CONVERT(decimal(18,2), MAX(value_gbp)) / MAX(total)
+    FROM running GROUP BY area, type_key;
+    COMMIT;
+END
+GO
+
 /* Recalculate every year on the pending list, each in its own transaction: one long transaction got slower with each year.
    If a run is interrupted, the years still to do stay on the list, and running this again finishes the job. */
 CREATE OR ALTER PROCEDURE etl.refresh_pending
@@ -150,11 +192,13 @@ AS
 BEGIN
     SET NOCOUNT, XACT_ABORT ON;
     DECLARE @year smallint = (SELECT MIN(sale_year) FROM etl.pending_refresh);
+    IF @year IS NULL RETURN;
     WHILE @year IS NOT NULL
     BEGIN
         EXEC etl.refresh_sale_summary @year;
         SET @year = (SELECT MIN(sale_year) FROM etl.pending_refresh);
     END
+    EXEC etl.refresh_window;
 END
 GO
 

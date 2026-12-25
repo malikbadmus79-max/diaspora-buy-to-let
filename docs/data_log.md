@@ -12,3 +12,5 @@ Decisions and events about how data is handled. Files, hashes and pull dates are
 | 24 Dec 2026 | NPC rebuilt September and October 2026 from archived listings | Kept, and flagged on every row with `rebuilt_from_archive` |
 | 25 Dec 2026 | Recent sales: counts and medians for March-July 2026 are labelled "Provisional", August-September "Incomplete"; October 2026 and all 2026 new builds are left out | By decision of the project owner. Replaces the rule that left all 2026 prices blank |
 | 25 Dec 2026 | Files used only to check our figures (ONS small-area house prices, HM Land Registry repossession volumes) | Listed in [validation_sources.csv](validation_sources.csv), not in the data vintage log, so they do not enter the warehouse |
+| 25 Dec 2026 | Dashboard window fixed at 30 June 2026 | By decision of the project owner. Later months are held, and shown on the trust and validation pages only |
+| 25 Dec 2026 | Purchase tax rates checked. gov.wales refuses automated requests (error 403) | Not retried. The Welsh rates come from the regulations on legislation.gov.uk |

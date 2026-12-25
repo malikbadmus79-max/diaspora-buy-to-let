@@ -79,14 +79,16 @@ def test_pbi_reader_login_reads_views_only(db):
         run(c, "EXECUTE AS LOGIN = 'pbi_reader'")
         assert one(c, "SELECT SUSER_SNAME()") == "pbi_reader" and one(c, "SELECT IS_SRVROLEMEMBER('sysadmin')") == 0
         views = [n for schema, n in objects if schema == "pbi"]
-        assert len(views) == 17
+        assert len(views) == 24
         for name in views:
             assert c.execute(f"SELECT TOP 1 * FROM pbi.{name}").fetchone() is not None
         for schema, name in objects:
             if schema != "pbi":
                 with pytest.raises(pyodbc.Error, match="permission was denied"):
                     c.execute(f"SELECT TOP 1 * FROM {schema}.{name}").fetchone()
-        for sql in ("DELETE pbi.hpi", "UPDATE pbi.hpi SET price_index = 1", "CREATE TABLE pbi.t (a int)", *(f"EXEC {p}" for p in procedures)):
+        with pytest.raises(pyodbc.Error, match="permission was denied"):
+            c.execute("SELECT * FROM agg.screen(5.5, 0, 0, 75, 1.25, 180000, 6, 2015)").fetchone()
+        for sql in ("DELETE pbi.validation_hpi_price", "UPDATE pbi.validation_hpi_price SET price_index = 1", "CREATE TABLE pbi.t (a int)", *(f"EXEC {p}" for p in procedures)):
             with pytest.raises(pyodbc.Error, match="permission"):
                 run(c, sql)
         for name in others:
@@ -104,7 +106,7 @@ def test_rights_belong_to_the_role_not_the_login(rolled_back):
         == [("pbi_read_role",)]
     run(c, "CREATE USER new_member WITHOUT LOGIN; ALTER ROLE pbi_read_role ADD MEMBER new_member; EXECUTE AS USER = 'new_member'")
     try:
-        assert one(c, "SELECT COUNT(*) FROM pbi.hpi") > 0
+        assert one(c, "SELECT COUNT(*) FROM pbi.validation_hpi_price") > 0
         for name in ("dw.fact_sale", "dw.dim_geography", "agg.sale_summary", "etl.load_log", "stg.sale"):
             assert one(c, "SELECT HAS_PERMS_BY_NAME(?, 'OBJECT', 'SELECT')", name) == 0
     finally:
@@ -230,6 +232,7 @@ def test_transaction_ids_match_files(db, con):
 GROUPS = {  # view-level name -> (period in SQL, DuckDB period, DuckDB filter)
     "month": "CAST(strftime(transfer_date, '%Y%m') || '01' AS INT)",
     "year": "year(transfer_date) * 10000 + 101",
+    "ye_jun": "20260630",
     "ye_sept": "(year(transfer_date) + CASE WHEN month(transfer_date) >= 10 THEN 1 ELSE 0 END) * 10000 + 930"}
 
 
@@ -237,10 +240,12 @@ GROUPS = {  # view-level name -> (period in SQL, DuckDB period, DuckDB filter)
 def test_medians_match_duckdb(db, con, period):
     """Every stored count, median and mean, worked out again from the files by a different engine."""
     con.execute(f"""CREATE OR REPLACE TEMP TABLE sale AS SELECT CAST({GROUPS[period]} AS INT) AS period, price, property_type AS type,
-        CASE WHEN is_new_build THEN 'N' ELSE 'E' END AS build, coalesce(c.la_code, 'UNKNOWN') AS la, c.region_code AS region
+        CASE WHEN is_new_build THEN 'N' ELSE 'E' END AS build, coalesce(c.la_code, 'UNKNOWN') AS la, c.region_code AS region, transfer_date
         FROM {pq('price_paid.parquet')} s LEFT JOIN codes c ON c.source_code = s.la_code WHERE is_category_a""")
     if period == "ye_sept":  # October to December 2026 does not exist, and the first year is not complete
         con.execute("DELETE FROM sale WHERE period NOT BETWEEN 20160930 AND 20260930")
+    if period == "ye_jun":
+        con.execute("DELETE FROM sale WHERE transfer_date NOT BETWEEN '2025-07-01' AND '2026-06-30'")
     want = {}
     for area, keep in (("la", "true"), ("region", "region IS NOT NULL"), ("'E92000001'", "region LIKE 'E%'"), ("'K04000001'", "true")):
         for kind in ("'A'", "type"):
@@ -254,7 +259,7 @@ def test_medians_match_duckdb(db, con, period):
         s.build_type, s.sale_count, s.median_price_gbp, s.mean_price_gbp FROM agg.sale_summary s
         JOIN dw.dim_geography g ON g.geography_key = s.geography_key
         JOIN dw.dim_property_type p ON p.property_type_key = s.property_type_key WHERE s.period_type = ?""", period)}
-    assert got.keys() == want.keys() and len(got) > 3000
+    assert got.keys() == want.keys() and len(got) > 1500
     wrong = [k for k, v in want.items() if got[k][:2] != v[:2] or abs(got[k][2] - v[2]) > 0.011]
     assert wrong == []
     print(f"{period}: {len(got):,} medians identical")
@@ -300,8 +305,11 @@ def test_cpih_is_kept_away_from_naira(db):
     dates = modules.pop("data_as_of")
     assert not re.search(r"cpih_index|year_average|_ngn|ngn_per_unit|yield", dates)
     text = list(modules.values())
-    assert sum("fact_cpih" in t for t in text) == 1
-    assert not any("fact_cpih" in t and ("fact_npc" in t or "fact_fx" in t) for t in text)
+    cpih = [t for t in text if re.search(r"fact_cpih|period_cpih|cpih_month", t)]
+    assert len(cpih) == 4  # cpih_month, period_cpih, la_yield and the screen function
+    assert not any(re.search(r"npc_lagos|lagos_yield|fact_fx|fx_month|naira_split|naira_lens|_ngn", t) for t in cpih)
+    # The naira views read areas and prices from a view without CPIH
+    assert not any("naira" in t and re.search(r"la_yield|screener|agg\.screen", t) for t in text)
 
 
 def test_unknown_sales_count_only_nationally(db):
@@ -327,7 +335,7 @@ def test_lagos_facts_keep_flags_and_counts(db, con):
 # Views
 
 def test_npc_view_carries_the_rebuilt_flag(db):
-    assert set(rows(db, "SELECT DISTINCT month_key, CONVERT(int, rebuilt_from_archive), month_note FROM pbi.npc_lagos")) == {
+    assert set(rows(db, "SELECT DISTINCT month_key, CONVERT(int, rebuilt_from_archive), month_note FROM agg.npc_lagos")) == {
         (20260901, 1, "Rebuilt by NPC from archived listings"), (20261001, 1, "Rebuilt by NPC from archived listings"),
         (20261101, 0, "Published at the time")}
 
@@ -336,7 +344,7 @@ def test_lagos_yield_view_matches_report(db):
     import lagos_yields
     want = {("NG-" + r["area_slug"], r["home_type"], r["bedrooms"]): r for r in lagos_yields.yields(lagos_yields.load())}
     got = {(r[0], {"F": "flat", "H": "house"}[r[1]], r[2]): r[3:] for r in rows(db, """SELECT g.geography_code, p.property_type_code,
-        y.bedrooms, y.yield_avg_pct, y.yield_nov_only_pct, y.min_listings, y.rebuilt_months FROM pbi.lagos_yield y
+        y.bedrooms, y.yield_avg_pct, y.yield_nov_only_pct, y.min_listings, y.rebuilt_months FROM agg.lagos_yield y
         JOIN dw.dim_geography g ON g.geography_key = y.geography_key JOIN dw.dim_property_type p ON p.property_type_key = y.property_type_key""")}
     assert got.keys() == want.keys() and len(got) == 66
     for k, w in want.items():
@@ -356,18 +364,26 @@ def test_small_samples_are_hidden(db):
         assert one(db, f"SELECT COUNT(*) FROM {view} WHERE is_provisional <> IIF(month_key >= 20250101, 1, 0)") == 0
 
 
-def test_recent_months_are_labelled_or_left_out(db):
-    """The rules set in the Phase 4 review, for data to October 2026, written out as dates."""
-    want = {20260801: "Incomplete", 20260901: "Incomplete", **{20260001 + 100 * m: "Provisional" for m in range(1, 8)},
-            **{20250001 + 100 * m: "Provisional" for m in range(1, 13)}}
+def test_dashboard_months_stop_at_the_cutoff(db):
+    """Fixed window: January 2015 to June 2026, with fixed labels from January 2025."""
+    want = {20250001 + 100 * m: "Provisional" for m in range(1, 13)} | {20260001 + 100 * m: "Provisional" for m in range(1, 7)}
     for view in SALES_VIEWS[:2]:
         status = dict(rows(db, f"SELECT DISTINCT month_key, data_status FROM {view}"))
-        assert len(status) == one(db, f"SELECT COUNT(DISTINCT month_key) FROM {view}") == 141  # January 2015 to September 2026
-        assert 20261001 not in status and max(status) == 20260901
+        assert len(status) == one(db, f"SELECT COUNT(DISTINCT month_key) FROM {view}") == 138 and max(status) == 20260601
         assert {k: v for k, v in status.items() if v != "Settled"} == want
         assert one(db, f"SELECT COUNT(*) FROM {view} WHERE (data_status = 'Settled' AND status_note <> '') OR (data_status <> 'Settled' AND status_note = '')") == 0
-    # Labels go with a median as well as a count
     assert one(db, "SELECT COUNT(*) FROM pbi.sales_region_month WHERE month_key >= 20260301 AND median_price_gbp IS NOT NULL") > 0
+
+
+def test_trust_page_labels_recent_months(db):
+    """The rolling rules from the Phase 4 review, for data to October 2026, written out as dates."""
+    status = dict(rows(db, "SELECT DISTINCT month_key, data_status FROM pbi.trust_month"))
+    assert len(status) == 142
+    assert {k: v for k, v in status.items() if v != "Settled"} == {
+        20261001: "Left out", 20260901: "Incomplete", 20260801: "Incomplete", **{20260001 + 100 * m: "Provisional" for m in range(1, 8)},
+        **{20250001 + 100 * m: "Provisional" for m in range(1, 13)}}
+    assert one(db, "SELECT COUNT(*) FROM pbi.trust_month WHERE data_status = 'Left out' AND (sale_count IS NOT NULL OR median_price_gbp IS NOT NULL)") == 0
+    assert one(db, "SELECT MAX(month_key) FROM pbi.trust_month WHERE is_in_dashboard = 1") == 20260601
 
 
 def test_new_builds_2025_provisional_2026_hidden(db):
@@ -382,8 +398,9 @@ def test_recent_month_rules_move_forward(rolled_back):
     """When November 2026 arrives it is left out, October becomes incomplete and August provisional."""
     run(rolled_back, "INSERT agg.sale_summary SELECT period_type, 20261101, geography_key, property_type_key, build_type, sale_count, "
                      "median_price_gbp, mean_price_gbp FROM agg.sale_summary WHERE period_type = 'month' AND period_key = 20261001")
-    status = dict(rows(rolled_back, "SELECT DISTINCT month_key, data_status FROM pbi.sales_region_month WHERE month_key >= 20260801"))
-    assert status == {20260801: "Provisional", 20260901: "Incomplete", 20261001: "Incomplete"}
+    status = dict(rows(rolled_back, "SELECT DISTINCT month_key, data_status FROM pbi.trust_month WHERE month_key >= 20260801"))
+    assert status == {20260801: "Provisional", 20260901: "Incomplete", 20261001: "Incomplete", 20261101: "Left out"}
+    assert one(rolled_back, "SELECT MAX(month_key) FROM pbi.sales_region_month") == 20260601  # the dashboard window does not move
 
 
 def test_uk_hpi_volumes_only_on_the_validation_page(db):
@@ -409,8 +426,11 @@ def test_data_as_of_covers_every_source(db):
         with (ROOT / "docs" / file).open(encoding="utf-8", newline="") as f:
             names |= {r["dataset"]: (use, r["pull_date"]) for r in csv.DictReader(f)}
     assert set(found) == set(names) | {"HM Land Registry Price Paid, monthly update"}
+    names |= {n: (use, names[n][1]) for n, use in (("NPC monthly index, Lagos", "One card, Naira page"), ("UK House Price Index", "Validation only"),
+                                                   ("ONS house price to earnings", "Tooltip only"))}
     assert all((found[n][0], found[n][2]) == v for n, v in names.items())
-    assert found["HM Land Registry Price Paid"][1:] == ("2026-11-27", "2026-12-24", "2026-10-30", "2026-09-30")
+    assert found["HM Land Registry Price Paid"][1:] == ("2026-11-27", "2026-12-24", "2026-10-30", "2026-06-30")
+    assert found["CBN exchange rates"][3:] == ("2026-11-30", "2026-06-30") and found["NPC monthly index, Lagos"][4] == "2026-11-30"
     # The two ONS lookups give a month or a year, not a release date
     assert {n for n, v in found.items() if v[1] is None} == {"ONS local authority lookups", "ONS postcode lookup (NSPL)"}
 

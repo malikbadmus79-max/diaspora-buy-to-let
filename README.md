@@ -1,19 +1,24 @@
-# England & Wales vs Lagos Property: Prices, Rents and Gross Yields for Diaspora Investors
+# Your Pounds, Measured in Naira: Which UK Local Authorities Still Work for a Diaspora Buy-to-Let Investor? (2015–Jun 2026)
 
-Portfolio project by Malik Badmus. Status: Phase 4 (validation against official figures) review decisions applied.
+Portfolio project by Malik Badmus. Status: Phase 5a (screener views and calculations) in review. No report pages yet.
 
 - [Requirements](docs/requirements.md)
 - [Metric dictionary](docs/metric_dictionary.md)
 - [Data and feasibility check](docs/phase0_result.md)
 - [Ingestion result](docs/phase2_result.md)
-- [Lagos yields: areas covered and sensitivity](docs/lagos_yield_coverage.md)
 - [Warehouse result](docs/phase3_result.md)
 - [Validation against official figures](docs/phase4_result.md)
+- [Screener: views, calculations and headline figures](docs/phase5a_result.md)
 - [Columnstore test](docs/tuning_result.md)
 - [Notes for Power BI](docs/power_bi_notes.md)
+- [Lagos yields: not in the dashboard](docs/lagos_yield_coverage.md)
 - [Data log](docs/data_log.md)
 
-A Power BI dashboard comparing completed sales and official rents in England and Wales with Lagos asking prices and rents, for UK-based Nigerian investors. Yields are gross, and Lagos is a snapshot from September 2026 onwards, not a trend. It compares markets; it does not give investment advice.
+A Power BI dashboard for a Lagos-based investor, or a Nigerian bank's diaspora desk, with a fixed budget in pounds. It screens the 318 local authorities in England & Wales for one buy-to-let purchase: price, rent, yield, interest cover, real price growth, and what the same purchase looks like in naira.
+
+- **Window:** 2015 to June 2026, with one fixed cut-off date.
+- **Not investment, tax or mortgage advice.** It screens areas on averages and cannot judge a single home.
+- The project first compared England & Wales with Lagos. Reports for Phases 0 to 4 use that earlier title.
 
 Stack: DuckDB (data prep), SQL Server (star schema, columnstore) and Power BI (planned).
 
@@ -23,4 +28,5 @@ Data sources (confirmed in Phase 0):
 - UK House Price Index (HM Land Registry and ONS). Contains HM Land Registry data © Crown copyright and database right 2020. This data is licensed under the Open Government Licence v3.0.
 - ONS Price Index of Private Rents, ONS house price to earnings ratios, ONS House Price Statistics for Small Areas (validation only), and the National Statistics Postcode Lookup. Source: Office for National Statistics licensed under the Open Government Licence v.3.0. Contains OS data © Crown copyright and database right 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026.
 - [Nigeria Property Centre](https://nigeriapropertycentre.com/market-trends/average-prices) monthly index (published summary figures only, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+- Purchase tax rates: HM Revenue & Customs on GOV.UK (England) and legislation.gov.uk (Wales), Open Government Licence v3.0.
 - Central Bank of Nigeria exchange rates (monthly medians calculated by this project).

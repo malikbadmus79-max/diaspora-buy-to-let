@@ -157,8 +157,8 @@ CREATE TABLE dw.fact_cpih (
 
 -- Medians cannot be added up, so each period, area and type is calculated from the sales
 CREATE TABLE agg.sale_summary (
-    period_type       varchar(8)    NOT NULL,   -- month, year or ye_sept
-    period_key        int           NOT NULL,   -- first day of the month or year; 30 September for ye_sept
+    period_type       varchar(8)    NOT NULL,   -- month, year, ye_sept, or ye_jun (12 months to the report cut-off)
+    period_key        int           NOT NULL,   -- first day of the month or year; 30 September for ye_sept; the cut-off date for ye_jun
     geography_key     int           NOT NULL CONSTRAINT fk_summary_geography REFERENCES dw.dim_geography,
     property_type_key smallint      NOT NULL CONSTRAINT fk_summary_type REFERENCES dw.dim_property_type,
     build_type        char(1)       NOT NULL,   -- A all, N new build, E existing (N and E by calendar year, region and above only)
@@ -166,6 +166,36 @@ CREATE TABLE agg.sale_summary (
     median_price_gbp  decimal(12,1) NOT NULL,
     mean_price_gbp    decimal(14,2) NOT NULL,
     CONSTRAINT pk_sale_summary PRIMARY KEY (period_type, period_key, geography_key, property_type_key, build_type));
+
+-- One row: the last day any dashboard page covers. Loaded from docs/dashboard_settings.json by src/load_settings.py
+CREATE TABLE dw.report_window (
+    only_row    tinyint NOT NULL CONSTRAINT pk_report_window PRIMARY KEY CONSTRAINT ck_report_window CHECK (only_row = 1),
+    first_year  smallint NOT NULL,
+    cutoff_date date     NOT NULL CONSTRAINT ck_report_cutoff CHECK (cutoff_date = EOMONTH(cutoff_date)));
+
+-- Settings a reader can change in Power BI, with their defaults
+CREATE TABLE dw.parameter (
+    parameter_name varchar(30)   NOT NULL CONSTRAINT pk_parameter PRIMARY KEY,
+    default_value  decimal(14,4) NOT NULL,
+    min_value      decimal(14,4) NOT NULL,
+    max_value      decimal(14,4) NOT NULL,
+    step_value     decimal(14,4) NOT NULL,
+    unit           varchar(20)   NOT NULL,
+    note           varchar(300)  NOT NULL,
+    CONSTRAINT ck_parameter_range CHECK (default_value BETWEEN min_value AND max_value));
+
+-- Purchase tax for a buyer who already owns another home. Rates apply to the part of the price inside each band
+CREATE TABLE dw.stamp_duty_band (
+    country_name          varchar(20)   NOT NULL,
+    band_from_gbp         int           NOT NULL,
+    band_to_gbp           int           NULL,       -- NULL: no upper limit
+    additional_home_pct   decimal(5,2)  NOT NULL,   -- higher rates for an additional home
+    non_resident_extra_pct decimal(5,2) NOT NULL,   -- England 2, Wales none
+    tax_name              varchar(40)   NOT NULL,
+    valid_from            date          NOT NULL,
+    source_url            varchar(200)  NOT NULL,
+    checked_on            date          NOT NULL,
+    CONSTRAINT pk_stamp_duty_band PRIMARY KEY (country_name, band_from_gbp));
 
 -- Phase 4 results and the sources used only for them. Loaded from docs/ by src/load_validation.py
 CREATE TABLE dw.validation_check (

@@ -41,7 +41,7 @@ def main() -> int:
         return 0
     text = CONN % "uk_lagos"
     with pyodbc.connect(text.replace("Trusted_Connection=yes", "UID=pbi_reader;PWD={" + password.replace("}", "}}") + "}"), timeout=10) as c:
-        print("signed in as", one(c, "SELECT SUSER_SNAME()"), "- rows in pbi.hpi:", one(c, "SELECT COUNT(*) FROM pbi.hpi"))
+        print("signed in as", one(c, "SELECT SUSER_SNAME()"), "- rows in pbi.la_yield:", one(c, "SELECT COUNT(*) FROM pbi.la_yield"))
     return 0
 
 
