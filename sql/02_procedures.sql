@@ -1,0 +1,230 @@
+/* Load procedures. Each batch is separated by GO. */
+
+-- Load one yearly Price Paid file from stg.sale. Replaces that year, so it can be run again.
+CREATE OR ALTER PROCEDURE etl.load_sales_year @year smallint, @source_version_key int, @file_month date
+AS
+BEGIN
+    SET NOCOUNT, XACT_ABORT ON;
+    DECLARE @staged int = (SELECT COUNT(*) FROM stg.sale), @deleted int, @inserted int;
+    IF EXISTS (SELECT 1 FROM stg.sale WHERE record_status <> 'A' OR YEAR(transfer_date) <> @year)
+        THROW 50010, 'Yearly file holds another year, or a status other than A', 1;
+    BEGIN TRANSACTION;
+    DELETE dw.fact_sale WHERE date_key BETWEEN @year * 10000 AND @year * 10000 + 9999;
+    SET @deleted = @@ROWCOUNT;
+    INSERT dw.fact_sale WITH (TABLOCK)
+        (transaction_id, date_key, geography_key, property_type_key, tenure_newbuild_key, source_version_key, price_gbp, record_status)
+    SELECT s.transaction_id, CONVERT(int, CONVERT(char(8), s.transfer_date, 112)), ISNULL(g.geography_key, -1),
+           p.property_type_key, t.tenure_newbuild_key, @source_version_key, s.price_gbp, 'A'
+    FROM stg.sale s
+    LEFT JOIN etl.geography_code_map g ON g.source_code = s.la_code
+    JOIN dw.dim_property_type p ON p.property_type_code = s.property_type
+    JOIN dw.dim_tenure_newbuild t ON t.tenure_code = s.tenure AND t.is_new_build = IIF(s.new_build = 'Y', 1, 0)
+    WHERE s.ppd_category = 'A';
+    SET @inserted = @@ROWCOUNT;
+    IF @inserted <> (SELECT COUNT(*) FROM stg.sale WHERE ppd_category = 'A')
+        THROW 50011, 'Some category A rows have an unknown property type or tenure', 1;
+    INSERT etl.load_log (load_type, file_month, source_version_key, rows_staged, rows_inserted, rows_updated, rows_deleted, rows_no_change)
+    VALUES ('yearly', @file_month, @source_version_key, @staged, @inserted, 0, @deleted, @staged - @inserted);
+    COMMIT;
+END
+GO
+
+/* Recalculate counts, medians and means for the sales of one year.
+   Levels: local authority (and Unknown), region or Wales, England, England and Wales.
+   Unknown sales count towards England and Wales, but not towards any region or England.
+   The temporary tables are columnstores and the steps are kept simple, so the work stays in batch mode. Single large
+   statements fell back to row mode and took minutes for each year. */
+CREATE OR ALTER PROCEDURE etl.refresh_sale_summary @year smallint
+AS
+BEGIN
+    SET NOCOUNT, XACT_ABORT ON;
+    DECLARE @y smallint, @first smallint, @last smallint, @kind tinyint, @level tinyint, @step tinyint, @all_types bit, @each_build bit, @period int, @name varchar(8),
+            @england int = (SELECT geography_key FROM dw.dim_geography WHERE geography_code = 'E92000001'),
+            @wales int = (SELECT geography_key FROM dw.dim_geography WHERE geography_code = 'W92000004'),
+            @total int = (SELECT geography_key FROM dw.dim_geography WHERE geography_code = 'K04000001');
+    SELECT @first = MIN(date_key) / 10000, @last = MAX(date_key) / 10000 FROM dw.fact_sale;
+
+    CREATE TABLE #s (month_key int NOT NULL, geography_key int NOT NULL, region_key int NULL, property_type_key smallint NOT NULL,
+                     build_type char(1) NOT NULL, price_gbp int NOT NULL, INDEX cci_s CLUSTERED COLUMNSTORE);
+    CREATE TABLE #p (period_key int NOT NULL, area int NOT NULL, type_key smallint NOT NULL, build char(1) NOT NULL,
+                     price_gbp int NOT NULL, n int NOT NULL, INDEX cci_p CLUSTERED COLUMNSTORE);
+    CREATE TABLE #periods (y smallint NOT NULL, kind tinyint NOT NULL);   -- 1 months, 2 calendar year, 3 year ending September
+    INSERT #periods VALUES (@year, 1), (@year, 2);
+    INSERT #periods   -- October to December sales fall in the next year ending September; the first year is not complete
+    SELECT v.y, 3 FROM (VALUES (@year), (CONVERT(smallint, @year + 1))) v(y)
+    WHERE v.y BETWEEN @first + 1 AND @last
+      AND (v.y = @year OR NOT EXISTS (SELECT 1 FROM etl.pending_refresh p WHERE p.sale_year = v.y));   -- its own turn is coming
+
+    BEGIN TRANSACTION;
+    DELETE s FROM agg.sale_summary s JOIN #periods p ON p.y = s.period_key / 10000
+        AND s.period_type = CASE p.kind WHEN 1 THEN 'month' WHEN 2 THEN 'year' ELSE 'ye_sept' END;
+    DECLARE periods CURSOR LOCAL STATIC FOR SELECT y, kind FROM #periods ORDER BY y, kind;
+    OPEN periods;
+    FETCH NEXT FROM periods INTO @y, @kind;
+    WHILE @@FETCH_STATUS = 0
+    BEGIN
+        IF @kind <> 2   -- the calendar year uses the same sales as its months
+        BEGIN
+            TRUNCATE TABLE #s;
+            INSERT #s WITH (TABLOCK)
+            SELECT f.date_key / 100 * 100 + 1, f.geography_key, g.region_key, f.property_type_key, IIF(t.is_new_build = 1, 'N', 'E'), f.price_gbp
+            FROM dw.fact_sale f
+            JOIN dw.dim_geography g ON g.geography_key = f.geography_key
+            JOIN dw.dim_tenure_newbuild t ON t.tenure_newbuild_key = f.tenure_newbuild_key
+            WHERE f.date_key BETWEEN IIF(@kind = 1, @y * 10000, (@y - 1) * 10000 + 1001) AND @y * 10000 + IIF(@kind = 1, 1231, 930);
+        END
+        SET @period = CASE @kind WHEN 2 THEN @y * 10000 + 101 WHEN 3 THEN @y * 10000 + 930 END;   -- NULL for months
+        SET @name = CASE @kind WHEN 1 THEN 'month' WHEN 2 THEN 'year' ELSE 'ye_sept' END;
+
+        -- Local authorities: few sales share a price, so every sale is ranked
+        WITH expanded AS (
+            SELECT ISNULL(@period, s.month_key) AS period_key, s.geography_key, x.type_key, s.price_gbp
+            FROM #s s CROSS JOIN (VALUES (0), (1)) every(is_all)
+            CROSS APPLY (SELECT IIF(every.is_all = 1, CONVERT(smallint, 6), s.property_type_key)) x(type_key)
+            WHERE every.is_all = 1 OR @kind <> 3),   -- all types only for years ending September
+        ranked AS (
+            SELECT *, ROW_NUMBER() OVER (PARTITION BY period_key, geography_key, type_key ORDER BY price_gbp) AS place,
+                   COUNT(*) OVER (PARTITION BY period_key, geography_key, type_key) AS n,
+                   SUM(CONVERT(bigint, price_gbp)) OVER (PARTITION BY period_key, geography_key, type_key) AS value_gbp
+            FROM expanded)
+        SELECT period_key, geography_key, type_key, MAX(n) AS n, MIN(price_gbp) AS low, MAX(price_gbp) AS high, MAX(value_gbp) AS value_gbp
+        INTO #la
+        FROM ranked WHERE place IN ((n + 1) / 2, (n + 2) / 2)   -- the middle sale, or the two middle sales
+        GROUP BY period_key, geography_key, type_key
+        OPTION (RECOMPILE);
+        INSERT agg.sale_summary
+        SELECT @name, period_key, geography_key, type_key, 'A', n, (low + CONVERT(decimal(12,1), high)) / 2, CONVERT(decimal(18,2), value_gbp) / n
+        FROM #la;
+        DROP TABLE #la;
+
+        -- Larger areas together: many sales share a price, so each price is counted once and the counts are added up
+        -- One small step for each level, all types or each type, and any build or each build: together they outgrow the memory
+        TRUNCATE TABLE #p;
+        SET @step = 0;
+        WHILE @step < 12
+        BEGIN
+            SELECT @level = 2 + @step / 4, @all_types = @step % 2, @each_build = @step / 2 % 2;   -- level 2 region or Wales, 3 England, 4 England and Wales
+            IF (@all_types = 1 OR @kind <> 3) AND (@each_build = 0 OR @kind = 2)   -- new and existing by calendar year only
+                INSERT #p WITH (TABLOCK)
+                SELECT x.period_key, x.area, x.type_key, x.build, s.price_gbp, COUNT(*)
+                FROM #s s
+                CROSS APPLY (SELECT ISNULL(@period, s.month_key),
+                                    CASE @level WHEN 2 THEN s.region_key WHEN 3 THEN @england ELSE @total END,
+                                    IIF(@all_types = 1, CONVERT(smallint, 6), s.property_type_key),
+                                    IIF(@each_build = 1, s.build_type, 'A')) x(period_key, area, type_key, build)
+                WHERE @level = 4 OR (@level = 2 AND s.region_key IS NOT NULL) OR (@level = 3 AND s.region_key <> @wales)
+                GROUP BY x.period_key, x.area, x.type_key, x.build, s.price_gbp
+                OPTION (RECOMPILE);
+            SET @step += 1;
+        END;
+
+        WITH running AS (   -- upto = sales at or below each price
+            SELECT *, SUM(n) OVER (PARTITION BY period_key, area, type_key, build ORDER BY price_gbp ROWS UNBOUNDED PRECEDING) AS upto
+            FROM #p),
+        totals AS (
+            SELECT period_key, area, type_key, build, SUM(n) AS total, SUM(CONVERT(bigint, price_gbp) * n) AS value_gbp
+            FROM #p GROUP BY period_key, area, type_key, build)
+        SELECT t.period_key, t.area, t.type_key, t.build, t.total, t.value_gbp,
+               MAX(IIF(r.upto - r.n < (t.total + 1) / 2 AND r.upto >= (t.total + 1) / 2, r.price_gbp, 0)) AS low,
+               MAX(IIF(r.upto - r.n < (t.total + 2) / 2 AND r.upto >= (t.total + 2) / 2, r.price_gbp, 0)) AS high
+        INTO #area
+        FROM running r
+        JOIN totals t ON t.period_key = r.period_key AND t.area = r.area AND t.type_key = r.type_key AND t.build = r.build
+        GROUP BY t.period_key, t.area, t.type_key, t.build, t.total, t.value_gbp
+        OPTION (RECOMPILE, HASH JOIN);
+        INSERT agg.sale_summary
+        SELECT @name, period_key, area, type_key, build, total, (low + CONVERT(decimal(12,1), high)) / 2, CONVERT(decimal(18,2), value_gbp) / total
+        FROM #area;
+        DROP TABLE #area;
+        FETCH NEXT FROM periods INTO @y, @kind;
+    END
+    DELETE etl.pending_refresh WHERE sale_year = @year;
+    COMMIT;
+END
+GO
+
+/* Recalculate every year on the pending list, each in its own transaction: one long transaction got slower with each year.
+   If a run is interrupted, the years still to do stay on the list, and running this again finishes the job. */
+CREATE OR ALTER PROCEDURE etl.refresh_pending
+AS
+BEGIN
+    SET NOCOUNT, XACT_ABORT ON;
+    DECLARE @year smallint = (SELECT MIN(sale_year) FROM etl.pending_refresh);
+    WHILE @year IS NOT NULL
+    BEGIN
+        EXEC etl.refresh_sale_summary @year;
+        SET @year = (SELECT MIN(sale_year) FROM etl.pending_refresh);
+    END
+END
+GO
+
+/* Apply one HM Land Registry monthly update file from stg.sale.
+   A = added, C = changed (a full replacement row), D = deleted. Live rows are always stored as 'A', as in the yearly files.
+   - A changed row that is no longer category A, or no longer dated from 2015, leaves the table.
+   - A row that is already the same is not touched, so running a file twice changes nothing the second time.
+   - Absence from a monthly file does not mean deletion.
+   Apply files in month order. If a month was missed, rebuild from the yearly files, which hold all changes. */
+CREATE OR ALTER PROCEDURE etl.merge_sales_monthly
+    @file_month date, @source_file varchar(120), @sha256 char(64), @release_date date, @pull_date date,
+    @refresh bit = 1   -- 0 leaves the changed years on the pending list
+AS
+BEGIN
+    SET NOCOUNT, XACT_ABORT ON;
+    DECLARE @from_date date = '2015-01-01', @version int, @staged int = (SELECT COUNT(*) FROM stg.sale),
+            @dataset varchar(60) = 'HM Land Registry Price Paid, monthly update', @month_name varchar(20) = FORMAT(@file_month, 'MMMM yyyy', 'en-GB');
+    IF @staged = 0
+        THROW 50000, 'Staging table is empty', 1;
+    IF EXISTS (SELECT 1 FROM stg.sale GROUP BY transaction_id HAVING COUNT(*) > 1)
+        THROW 50001, 'Duplicate transaction_id in monthly file', 1;
+    IF EXISTS (SELECT 1 FROM stg.sale WHERE record_status NOT IN ('A', 'C', 'D'))
+        THROW 50002, 'Unknown record_status in monthly file', 1;
+    IF @file_month < (SELECT MAX(file_month) FROM etl.load_log)
+        THROW 50003, 'A later release is already loaded; applying an older file would undo changes', 1;
+
+    BEGIN TRANSACTION;
+    SELECT @version = source_version_key FROM dw.dim_source_version
+    WHERE dataset = @dataset AND source_file = @source_file AND sha256 = @sha256;
+    IF @version IS NULL
+    BEGIN
+        SELECT @version = MAX(source_version_key) + 1 FROM dw.dim_source_version WITH (TABLOCKX);
+        INSERT dw.dim_source_version VALUES (@version, @dataset, @source_file, @release_date, CONCAT(@month_name, ' data'),
+            @pull_date, @sha256, 1, 0, 'Holds recent sales; provisional by year of sale, as in the yearly files');
+    END
+
+    SELECT s.transaction_id, CONVERT(int, CONVERT(char(8), s.transfer_date, 112)) AS date_key, ISNULL(g.geography_key, -1) AS geography_key,
+           p.property_type_key, t.tenure_newbuild_key, s.price_gbp,
+           IIF(s.record_status <> 'D' AND s.ppd_category = 'A' AND s.transfer_date >= @from_date, 1, 0) AS is_live
+    INTO #src
+    FROM stg.sale s
+    LEFT JOIN etl.geography_code_map g ON g.source_code = s.la_code
+    LEFT JOIN dw.dim_property_type p ON p.property_type_code = s.property_type
+    LEFT JOIN dw.dim_tenure_newbuild t ON t.tenure_code = s.tenure AND t.is_new_build = IIF(s.new_build = 'Y', 1, 0);
+    CREATE UNIQUE CLUSTERED INDEX ix_src ON #src (transaction_id);
+
+    CREATE TABLE #done (act nvarchar(10) NOT NULL, old_year smallint NULL, new_year smallint NULL);
+    MERGE dw.fact_sale WITH (HOLDLOCK) AS t
+    USING #src AS s ON t.transaction_id = s.transaction_id
+    WHEN MATCHED AND s.is_live = 0 THEN DELETE
+    WHEN MATCHED AND EXISTS (SELECT s.date_key, s.geography_key, s.property_type_key, s.tenure_newbuild_key, s.price_gbp
+                             EXCEPT SELECT t.date_key, t.geography_key, t.property_type_key, t.tenure_newbuild_key, t.price_gbp)
+        THEN UPDATE SET date_key = s.date_key, geography_key = s.geography_key, property_type_key = s.property_type_key,
+                        tenure_newbuild_key = s.tenure_newbuild_key, price_gbp = s.price_gbp,
+                        source_version_key = @version, record_status = 'A'
+    WHEN NOT MATCHED BY TARGET AND s.is_live = 1 THEN
+        INSERT (transaction_id, date_key, geography_key, property_type_key, tenure_newbuild_key, source_version_key, price_gbp, record_status)
+        VALUES (s.transaction_id, s.date_key, s.geography_key, s.property_type_key, s.tenure_newbuild_key, @version, s.price_gbp, 'A')
+    OUTPUT $action, deleted.date_key / 10000, inserted.date_key / 10000 INTO #done;
+
+    INSERT etl.load_log (load_type, file_month, source_version_key, rows_staged, rows_inserted, rows_updated, rows_deleted, rows_no_change)
+    SELECT 'monthly', @file_month, @version, @staged, COUNT(IIF(act = 'INSERT', 1, NULL)), COUNT(IIF(act = 'UPDATE', 1, NULL)),
+           COUNT(IIF(act = 'DELETE', 1, NULL)), @staged - COUNT(*)
+    FROM #done;
+
+    INSERT etl.pending_refresh   -- medians are recalculated only for the years that changed
+    SELECT y FROM (SELECT old_year FROM #done UNION SELECT new_year FROM #done) d(y)
+    WHERE y IS NOT NULL AND y NOT IN (SELECT sale_year FROM etl.pending_refresh);
+    COMMIT;
+    IF @refresh = 1
+        EXEC etl.refresh_pending;
+END
+GO

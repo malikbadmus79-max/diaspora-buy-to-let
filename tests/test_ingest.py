@@ -232,7 +232,7 @@ def test_vintage_log_is_complete():
         rows = list(csv.DictReader(f))
     keys = [(r["dataset"], r["source_file"]) for r in rows]
     assert len(keys) == len(set(keys))
-    assert len({r["dataset"] for r in rows}) == 8 and len(rows) == 19
+    assert len({r["dataset"] for r in rows}) == 9 and len(rows) == 24
     for r in rows:
         assert r["source_url"].startswith("http") and len(r["sha256"]) == 64
         assert int(r["rows"]) > 0 and r["pull_date"] and r["provisional"]
