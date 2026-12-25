@@ -159,4 +159,4 @@ The Phase 0 files `ppd_2015_2026.parquet`, `pipr.parquet`, `nspl.parquet` and `e
 | Rule of 100 listings | 12 areas included and 29 excluded, with reasons, in the same file. No imputation |
 | Sales with no local authority | Now `UNKNOWN` in the data and geography key -1 in the warehouse. None are blank |
 | Address data | Removed from SQL Server, where the Phase 0 test tables still held it. Royal Mail and Ordnance Survey notice added to the README and requirements |
-| Listing teaser in the chat log | **Not removed.** See [data_log.md](data_log.md) |
+| Listing teaser in the chat log | Left as is, by decision of the project owner. See [data_log.md](data_log.md) |

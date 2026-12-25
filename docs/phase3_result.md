@@ -113,7 +113,7 @@ A monthly file that changes sales in every year will also need the full median t
 | Phase 0 test tables held address columns | Dropped in the Phase 2 fixes |
 | The inflation index (CPIH) was not in the Phase 3 table list, so it is not in SQL Server | **The optional "real prices" view needs it.** It would be one small table |
 | UK HPI has no November 2026 yet | Lagos yields are ready; the England and Wales side of version 1 waits for the release due 20 January 2027 |
-| NPC listing teaser in the local chat log | Not removed; see [data_log.md](data_log.md) |
+| NPC listing teaser in the local chat log | Left as is, by decision of the project owner. See [data_log.md](data_log.md) |
 
 Max server memory is still 1024 MB. Only the `uk_lagos` database was changed. The tuning test cleared the instance's data cache, which affects speed for a short time, not data.
 

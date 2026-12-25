@@ -5,7 +5,7 @@ Decisions and events about how data is handled. Files, hashes and pull dates are
 | Date | Event | Outcome |
 |---|---|---|
 | 24 Dec 2026 | 15 NPC pages were left in a temporary folder by early checks. Some showed live listing teasers | Deleted. A repeat search found none |
-| 24 Dec 2026 | One NPC listing teaser remains in the local Claude Code chat log (one record, stored twice). It is outside the project and is not committed | **Not removed.** The record was found and an edit to blank only that text was prepared, but the tool's safety check blocked changes to its own log. The project owner can remove it by deleting that session's log |
+| 25 Dec 2026 | One short NPC listing teaser appears in the coding assistant's local chat log (outside the project, not published, not used in any data). Left as is. | No action, by decision of the project owner |
 | 24 Dec 2026 | The Phase 0 test tables in SQL Server held Price Paid address columns | Dropped. No address data goes to SQL Server or Power BI |
 | 24 Dec 2026 | 1,916 category A sales from 2015-2025 (2,042 including 2026) have no local authority | Labelled "Unknown" (geography key -1), not guessed |
 | 24 Dec 2026 | NPC rebuilt September and October 2026 from archived listings | Kept, and flagged on every row with `rebuilt_from_archive` |
