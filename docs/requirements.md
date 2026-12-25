@@ -80,7 +80,7 @@ Position on 24 December 2026. This table is updated for each version. File hashe
 
 | Dataset | Release or version | Pull date | Provisional? |
 |---|---|---|---|
-| Price Paid, yearly files 2015-2026 | October 2026 release, files dated 27 Nov 2026; sales to 30 Oct 2026 | 24 Dec 2026 | 2015-2024 no; **2025 yes**; 2026 incomplete and not used for prices |
+| Price Paid, yearly files 2015-2026 | October 2026 release, files dated 27 Nov 2026; sales to 30 Oct 2026 | 24 Dec 2026 | 2015-2024 no; **2025 yes**; 2026 labelled by month, October 2026 left out ([rules](phase4_result.md#8-review-decisions)) |
 | UK House Price Index | October 2026 edition, 16 Dec 2026 | 24 Dec 2026 | **Yes**, latest 12 months are revised |
 | ONS PIPR rents | 16 Dec 2026 edition, to November 2026 | 24 Dec 2026 | **Yes**, latest months; "in development" |
 | ONS price-to-earnings workbook | 26 Mar 2026 edition, to 2025 | 24 Dec 2026 | 2025 earnings are provisional |

@@ -1,16 +1,16 @@
-check,title,cells,rule,outside,median_gap_pct,lowest_gap_pct,highest_gap_pct,result
-S1,"Sales counts, settled years",288,-1% to 1%,49,0.108,0.017,2.662,FAIL
-S2,"Sales counts by property type, settled years",1152,-2% to 2%,70,0.115,-0.054,6.867,FAIL
-S3,"Sales counts, years that were still filling up",72,-1% to 15%,25,10.337,2.475,28.754,FAIL
-S4,"Monthly sales counts, settled months",1440,-2% to 2%,749,-1.434,-7.489,12.568,FAIL
-S5,"Monthly sales counts, recent months",240,-5% to 5%,67,-2.762,-18.079,0.467,FAIL
-S6,Regions plus Unknown equal England and Wales,142,0% to 0%,0,0.000,0.000,0.000,PASS
-M1,"Median price, settled years, England and Wales",48,-0.5% to 0.5%,0,0.000,0.000,0.407,PASS
-M2,"Median price, settled years, regions",240,-1% to 1%,2,0.000,-0.487,1.081,FAIL
-M3,"Median price by property type, settled years",1152,-2% to 2%,2,0.000,-0.505,2.083,FAIL
-M4,"Median price, years that were still filling up",72,-2% to 2%,22,1.380,-1.869,8.197,FAIL
-M5,"Median price, years ending September 2016 to 2024",108,-1% to 1%,0,0.000,-0.003,0.299,PASS
-M6,"Median price, year ending September 2025",12,-3% to 3%,0,1.177,0.522,2.326,PASS
-C1,"CPIH, monthly and annual",154,0% to 0%,0,0.000,0.000,0.000,PASS
-N1,Lagos figures traced to source,1355,0 failures,0,,,,PASS
-N2,Lagos listing minimums are flags,1355,0 failures,0,,,,PASS
+check,title,official,tolerance,cells,outside,median_gap_pct,lowest_gap_pct,highest_gap_pct,status,seen_before,reason
+S1,"Sales counts, settled years",ONS HPSSA dataset 6 (released 20 Sep 2023),±1%,288,49,0.108,0.017,2.662,Fail-explained,False,Sales registered after ONS published in September 2023. About half are new homes
+S2,"Sales counts by property type, settled years",ONS HPSSA dataset 6,±2%,1152,70,0.115,-0.054,6.867,Fail-explained,False,Sales registered after ONS published in September 2023. About half are new homes
+S3,"Sales counts, years that were still filling up",ONS HPSSA dataset 6,-1% to +15%,72,25,10.337,2.475,28.754,Fail-explained,False,Sales registered after ONS published in September 2023. About half are new homes
+S4,"Monthly sales counts, settled months","UK HPI sales volume, October 2026 edition",±2%,1440,749,-1.434,-7.489,12.568,Fail-partly explained,False,Late registrations explain the months where ours is higher. UK HPI also counts 2-3% more existing homes: cause not proven
+S5,"Monthly sales counts, recent months","UK HPI sales volume, October 2026 edition",±5%,240,67,-2.762,-18.079,0.467,Fail-unexplained,False,"UK HPI holds more sales than our files from December 2025, by up to 18% in July 2026. To be checked again with the next Price Paid release"
+S6,Regions plus Unknown equal England and Wales,Internal check,Exact,142,0,0.000,0.000,0.000,Pass,True,
+M1,"Median price, settled years, England and Wales",ONS HPSSA dataset 9 (released 20 Sep 2023),±0.5%,48,0,0.000,0.000,0.407,Pass,False,
+M2,"Median price, settled years, regions",ONS HPSSA dataset 9,±1%,240,2,0.000,-0.487,1.081,Fail-explained,False,"New homes registered after ONS published. For existing homes alone, no gap"
+M3,"Median price by property type, settled years",ONS HPSSA dataset 9,±2%,1152,2,0.000,-0.505,2.083,Fail-explained,False,"New homes registered after ONS published. For existing homes alone, no gap"
+M4,"Median price, years that were still filling up",ONS HPSSA dataset 9,±2%,72,22,1.380,-1.869,8.197,Fail-explained,False,"New homes registered after ONS published. For existing homes alone, within 1.7%"
+M5,"Median price, years ending September 2016 to 2024","ONS house price to earnings workbook, Table 1a (26 Mar 2026)",±1%,108,0,0.000,-0.003,0.299,Pass,True,
+M6,"Median price, year ending September 2025","ONS house price to earnings workbook, Table 1a",±3%,12,0,1.177,0.522,2.326,Pass,True,
+C1,"CPIH, monthly and annual",ONS series L522,Exact,154,0,0.000,0.000,0.000,Pass,True,
+N1,Lagos figures traced to source,Nigeria Property Centre index pages,0 errors,1355,0,,,,Pass,True,
+N2,Lagos listing minimums are flags,"Project rule: 20 for prices and rents, 100 for yields, 3-month figures never qualify",0 errors,1355,0,,,,Pass,True,

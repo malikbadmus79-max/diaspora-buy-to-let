@@ -14,6 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 from ingest_common import INTERIM, VINTAGE
+from load_validation import load as load_validation
 from monthly_updates import LOG, apply_all, checked_updates
 from warehouse import Clock, bulk, connect, duck, one, pq, run, run_file
 
@@ -170,6 +171,7 @@ def main(update_log: Path = LOG) -> int:
         run(c, "INSERT etl.pending_refresh SELECT DISTINCT date_key / 10000 FROM dw.fact_sale "
                "EXCEPT SELECT sale_year FROM etl.pending_refresh; EXEC etl.refresh_pending")
         clock.step("medians and counts", t)
+        load_validation(c)
         run_file(c, "03_views.sql")
         for (name,) in c.execute("SELECT CONCAT(SCHEMA_NAME(schema_id), '.', name) FROM sys.tables ORDER BY 1").fetchall():
             print(f"{name:28}{one(c, f'SELECT COUNT(*) FROM {name}'):>12,}")

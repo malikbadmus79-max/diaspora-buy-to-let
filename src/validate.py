@@ -15,7 +15,8 @@ import pandas as pd
 import xlrd
 
 from ingest_common import INTERIM, RAW, ROOT, ensure, log_vintage
-from validate_causes import explain, report
+from load_validation import load
+from validate_causes import REASON, STATUS, explain, report
 from warehouse import connect, duck, pq
 
 RULES = json.loads((ROOT / "docs" / "validation_rules.json").read_text(encoding="utf-8"))
@@ -119,7 +120,7 @@ def sales_and_prices(c, own: pd.DataFrame) -> list[pd.DataFrame]:
     total = warehouse(c, """SELECT s.period_key, SUM(IIF(g.is_region_level = 1 OR g.geography_key = -1, sale_count, 0)),
         SUM(IIF(g.geography_code = 'K04000001', sale_count, 0)) FROM agg.sale_summary s JOIN dw.dim_geography g ON g.geography_key = s.geography_key
         WHERE period_type = 'month' AND property_type_key = 6 GROUP BY s.period_key""", ["period", "ours", "official"])
-    parts.append(compare("S6", total.assign(area="K04000001", type="A"), 142))
+    parts.append(compare("S6", total.assign(area="K04000001", type="A"), (total.period.max() // 10000 - 2015) * 12 + total.period.max() // 100 % 100))
 
     sheet = openpyxl.load_workbook(RAW / "ons" / "ratio_residence.xlsx", read_only=True)["1a"]
     table = list(sheet.iter_rows(values_only=True))
@@ -199,6 +200,11 @@ def sense_check(c) -> pd.DataFrame:
     return f.assign(median=f["median"].astype(float)).assign(gap_pct=lambda x: 100 * (x["median"] / x.hpi - 1))
 
 
+def tolerance(rule: dict) -> str:
+    low, high = rule["min_pct"], rule["max_pct"]
+    return "Exact" if low == high == 0 else f"±{high:g}%" if low == -high else f"{low:g}% to +{high:g}%"
+
+
 def main() -> int:
     c, con = connect(), duck()
     own = own_rolling_years(con)
@@ -208,18 +214,22 @@ def main() -> int:
     for check, rule in RULES["checks"].items():
         if check in ("N1", "N2"):
             bad = trace if check == "N1" else flags
-            lines.append({"check": check, "title": rule["title"], "cells": 1355, "rule": "0 failures", "outside": len(bad), "median_gap_pct": "",
-                          "lowest_gap_pct": "", "highest_gap_pct": "", "result": "PASS" if len(bad) <= rule["failures_allowed"] else "FAIL"})
+            lines.append({"check": check, "title": rule["title"], "official": rule["official"], "tolerance": "0 errors", "cells": 1355, "outside": len(bad), "median_gap_pct": "",
+                          "lowest_gap_pct": "", "highest_gap_pct": ""})
             continue
         x = cells[cells.check == check]
-        lines.append({"check": check, "title": rule["title"], "cells": len(x), "rule": f"{rule['min_pct']:g}% to {rule['max_pct']:g}%",
+        lines.append({"check": check, "title": rule["title"], "official": rule["official"], "tolerance": tolerance(rule), "cells": len(x),
                       "outside": int((~x.ok).sum()), "median_gap_pct": f"{x.gap_pct.median():.3f}", "lowest_gap_pct": f"{x.gap_pct.min():.3f}",
-                      "highest_gap_pct": f"{x.gap_pct.max():.3f}", "result": "PASS" if x.ok.all() else "FAIL"})
+                      "highest_gap_pct": f"{x.gap_pct.max():.3f}"})
+    for r in lines:
+        failed = r["outside"] > 0
+        r |= {"status": STATUS.get(r["check"], "Fail-unexplained") if failed else "Pass", "seen_before": RULES["checks"][r["check"]]["seen_before"],
+              "reason": REASON.get(r["check"], "") if failed else ""}
     pd.DataFrame(lines).to_csv(ROOT / "docs" / "validation_summary.csv", index=False, lineterminator="\n")
     bad = explain(cells[~cells.ok].drop(columns="ok"), own, con)
     bad.to_csv(ROOT / "docs" / "validation_mismatches.csv", index=False, lineterminator="\n")
     cells.to_parquet(INTERIM / "validation_cells.parquet")
-    print(pd.DataFrame(lines).drop(columns="title").to_string(index=False))
+    print(pd.DataFrame(lines).drop(columns=["title", "official", "reason"]).to_string(index=False))
     for p in (trace + flags)[:10]:
         print(p)
     h = sense_check(c)
@@ -230,6 +240,7 @@ def main() -> int:
     moved = change[change.i.abs() >= 0.01]
     print(f"H1 (a) gap {r.gap_pct.min():.1f}% to {r.gap_pct.max():.1f}% | (b) lowest rank correlation {rank.min():.3f} | "
           f"(c) same direction {(moved.m * moved.i > 0).mean():.1%} of {len(moved)}")
+    load(c)
     if "--causes" in sys.argv:
         report(cells, own, con)
     return 0

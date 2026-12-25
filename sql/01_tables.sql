@@ -167,6 +167,29 @@ CREATE TABLE agg.sale_summary (
     mean_price_gbp    decimal(14,2) NOT NULL,
     CONSTRAINT pk_sale_summary PRIMARY KEY (period_type, period_key, geography_key, property_type_key, build_type));
 
+-- Phase 4 results and the sources used only for them. Loaded from docs/ by src/load_validation.py
+CREATE TABLE dw.validation_check (
+    check_id        varchar(2)    NOT NULL CONSTRAINT pk_validation_check PRIMARY KEY,
+    sort_order      tinyint       NOT NULL,
+    title           varchar(100)  NOT NULL,
+    official_source varchar(100)  NOT NULL,
+    tolerance       varchar(30)   NOT NULL,
+    cells           int           NOT NULL,
+    cells_outside   int           NOT NULL,
+    lowest_gap_pct  decimal(8,3)  NULL,
+    highest_gap_pct decimal(8,3)  NULL,
+    status          varchar(24)   NOT NULL CONSTRAINT ck_validation_status CHECK (status IN
+                    ('Pass', 'Fail-explained', 'Fail-partly explained', 'Fail-unexplained')),
+    seen_before     bit           NOT NULL,   -- 1: a similar comparison was made in an earlier phase, so not a blind test
+    reason          varchar(300)  NOT NULL,
+    CONSTRAINT ck_validation_pass CHECK (IIF(status = 'Pass', 0, 1) = IIF(cells_outside = 0, 0, 1)));
+
+CREATE TABLE dw.validation_source (
+    dataset      varchar(80)  NOT NULL CONSTRAINT pk_validation_source PRIMARY KEY,
+    release_date date         NOT NULL,
+    vintage      varchar(120) NOT NULL,
+    pull_date    date         NOT NULL);
+
 -- Staging for Price Paid files. The loader finds the authority first, so no postcode or address arrives here.
 CREATE TABLE stg.sale (
     transaction_id uniqueidentifier NOT NULL,

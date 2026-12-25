@@ -38,7 +38,7 @@ def test_results_follow_the_rules():
         gap = 100 * (x.ours / x.official - 1)
         outside = int(((gap < rule["min_pct"]) | (gap > rule["max_pct"])).sum())
         assert (len(x), outside) == tuple(SUMMARY.loc[check, ["cells", "outside"]]), check
-        assert SUMMARY.loc[check, "result"] == ("FAIL" if outside else "PASS")
+        assert (SUMMARY.loc[check, "status"] == "Pass") == (outside == 0)
 
 
 def test_every_mismatch_is_logged_with_a_cause():
@@ -48,11 +48,19 @@ def test_every_mismatch_is_logged_with_a_cause():
     assert prices.existing_only_gap_pct.abs().max() < 1.7  # late new homes explain the price failures
 
 
+def test_status_labels():
+    status = SUMMARY.status.to_dict()
+    assert {k for k, v in status.items() if v == "Fail-explained"} == {"S1", "S2", "S3", "M2", "M3", "M4"}
+    assert status["S4"] == "Fail-partly explained" and status["S5"] == "Fail-unexplained"
+    passed = SUMMARY[SUMMARY.status == "Pass"]
+    assert len(passed) == 7 and list(passed.index[~passed.seen_before]) == ["M1"]  # the only blind pass
+
+
 def test_report_shows_the_same_results():
     text = (ROOT / "docs" / "phase4_result.md").read_text(encoding="utf-8")
     for check, row in SUMMARY.iterrows():
         line = re.search(rf"^\| \*\*{check}\*\* .*$", text, re.M).group()
-        assert line.endswith(f"**{row.result}** |") and f"| {row.cells:,} | {row.outside} |" in line, check
+        assert line.endswith(f"**{row.status}** |") and f"| {row.cells:,} | {row.outside} |" in line, check
     assert f"{len(BAD)} mismatches" in text
 
 

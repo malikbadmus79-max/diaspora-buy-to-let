@@ -13,8 +13,20 @@ REPOSSESSIONS = "https://publicdata.landregistry.gov.uk/market-trend-data/house-
 # HMLR: UK HPI months are final after 12 months, except one catch-up on 18 September 2024 that went back to January 2022
 CAUSES = {
     "late": "Late registrations: sales added to Price Paid Data after the official figure was fixed",
-    "extra": "Coverage: UK HPI counts more existing homes than Price Paid category A. Partly repossessions; the rest is not proven",
+    "extra": "Coverage: UK HPI counts more existing homes than Price Paid category A. Repossessions may be part of it; not proven",
     "recent": "Recent months: UK HPI holds more sales than the October 2026 Price Paid files. Cause not proven"}
+
+# Status of a failed check, decided in the Phase 4 review. A failed check that is not listed is unexplained
+STATUS = {**dict.fromkeys(("S1", "S2", "S3", "M2", "M3", "M4"), "Fail-explained"), "S4": "Fail-partly explained", "S5": "Fail-unexplained"}
+REASON = {
+    "S1": "Sales registered after ONS published in September 2023. About half are new homes",
+    "S2": "Sales registered after ONS published in September 2023. About half are new homes",
+    "S3": "Sales registered after ONS published in September 2023. About half are new homes",
+    "M2": "New homes registered after ONS published. For existing homes alone, no gap",
+    "M3": "New homes registered after ONS published. For existing homes alone, no gap",
+    "M4": "New homes registered after ONS published. For existing homes alone, within 1.7%",
+    "S4": "Late registrations explain the months where ours is higher. UK HPI also counts 2-3% more existing homes: cause not proven",
+    "S5": "UK HPI holds more sales than our files from December 2025, by up to 18% in July 2026. To be checked again with the next Price Paid release"}
 
 
 def existing_and_new(con) -> pd.DataFrame:
@@ -95,6 +107,17 @@ def report(cells: pd.DataFrame, own: pd.DataFrame, con) -> None:
     a = e[e.period.astype(str).str.endswith("-12")].assign(year=lambda x: x.period.astype(str).str[:4]).set_index("year")
     total = h[h.area == EW].groupby("year")[["hpi_new", "hpi_old"]].sum().sum(axis=1)
     show("Calendar years, England and Wales: ONS, ours, UK HPI", pd.DataFrame({"ons": a.official, "ours": a["count"], "uk_hpi": total}).dropna().round(0))
+
+    # Would adding category B close the gap? Homes only (not type O), all months with a UK HPI volume
+    ab = con.execute(f"""WITH b AS (SELECT strftime(transfer_date, '%Y-%m') AS period, c.region_code AS region, count(*) AS n FROM {pq('price_paid.parquet')} s
+        LEFT JOIN {pq('geography_codes.parquet')} c ON c.source_code = s.la_code WHERE NOT is_category_a AND property_type <> 'O' GROUP BY ALL)
+        SELECT period, region AS area, n AS b FROM b WHERE region IS NOT NULL UNION ALL SELECT period, 'E92000001', sum(n) FROM b WHERE region LIKE 'E%' GROUP BY ALL
+        UNION ALL SELECT period, 'K04000001', sum(n) FROM b GROUP BY ALL""").df().merge(h, on=["period", "area"])
+    ab["a"], ab["hpi"] = ab.new + ab.old, ab.hpi_new.fillna(0) + ab.hpi_old
+    t = ab[ab.area == EW].groupby("year")[["hpi", "a", "b"]].sum()
+    show("UK HPI volume against category A, and A plus B", t.assign(a_gap=100 * (t.a / t.hpi - 1), a_b_gap=100 * ((t.a + t.b) / t.hpi - 1)).round(1))
+    x = ab[ab.period < "2025"]
+    print(f"S4 cells within 2%: A {((x.a / x.hpi - 1).abs() <= 0.02).sum()}, A plus B {(((x.a + x.b) / x.hpi - 1).abs() <= 0.02).sum()}, of {len(x)}")
 
     # 4. Late registration: what one monthly file added, by month of sale
     show("Category A sales added by the October 2026 file, by month of sale", con.execute(f"""WITH u AS (

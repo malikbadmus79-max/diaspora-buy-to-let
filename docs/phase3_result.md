@@ -131,7 +131,7 @@ The login **`pbi_reader`** can read the 14 `pbi` views and nothing else. It was 
 | `pbi.dim_month`, `dim_geography`, `dim_property_type`, `dim_source_version` | | Dimensions |
 
 - **Under 30 sales:** the price is blank, the count stays, and `price_status` gives the reason. This hides 54,023 of 224,342 authority-month rows (24%), so **authority charts should mostly use years**.
-- **2026 prices are blank** ("Incomplete year"), because too few sales are registered. Counts are shown. 2025 is flagged provisional.
+- **2026 prices were blank** in Phase 3 ("Incomplete year"). Phase 4 replaced this with labels by month: see [phase4_result.md](phase4_result.md#8-review-decisions). 2025 is flagged provisional.
 
 ## 5. Columnstore or rowstore
 

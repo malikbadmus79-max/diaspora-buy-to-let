@@ -10,7 +10,12 @@ Rules the dashboard must follow, and how to connect. Metric definitions are in [
 | **Region totals do not add up to England and Wales** | 2,042 sales have no known local authority ("Unknown", key -1). They count only in the England and Wales total, not in any region, nor in England or Wales separately. Show a note beside any region table with a total |
 | **Never sum or average medians** | Use the row for the level you need. For England and Wales, use its own row, not a total of regions |
 | **Filter to one level at a time** | `sales_region_month` and `sales_year` hold regions, countries and the national total together. Use `geography_level` or `is_region_level` |
-| **Show `price_status` when a price is blank** | It gives the reason: "Under 30 sales" or "Incomplete year" |
+| **Show `price_status` when a price is blank** | It gives the reason: "Under 30 sales" |
+| **Show `data_status` and `status_note` with every sales count and median from 2025 on** | March to July 2026 are "Provisional", August and September 2026 "Incomplete". October 2026 is left out, and so are 2026 new builds. The views apply this; do not work around it |
+| **Do not describe 2026 as a fall in sales or prices** | Sales are still being registered, and new builds, which usually cost more, are mostly missing |
+| **Use our own sales counts** | UK HPI volumes are in `validation_hpi_volume`, for the validation page only |
+| **Show dates from `data_as_of`** | Release date, download date and last date covered, for each source. `latest_date_shown` is the last sale date the dashboard shows |
+| **Validation page: show `status` from `validation_check` as it is** | Four labels: Pass, Fail-explained, Fail-partly explained, Fail-unexplained. Also show `seen_before`: only one of the seven passes (M1) was a blind test |
 | **Show `month_note` in every Lagos tooltip** | It says whether NPC rebuilt that month from archived listings (`rebuilt_from_archive`) |
 | **CPIH is for England and Wales prices only** | It measures UK inflation. **Never use it to adjust naira amounts** or relate it to `npc_lagos`, `lagos_yield` or `fx_month` |
 
@@ -40,7 +45,7 @@ All rights belong to the database role **`pbi_read_role`**, not to any one login
 
 | Attempt by a member of the role | Result |
 |---|---|
-| Read any of the 14 `pbi` views | Allowed |
+| Read any of the 17 `pbi` views | Allowed |
 | Read any table or view in `dw`, `agg`, `etl` or `stg` | **Denied** |
 | Change or delete data, create a table, run a load procedure | **Denied** |
 | Open the other databases on this server | **Denied** |

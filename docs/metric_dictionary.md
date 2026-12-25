@@ -77,6 +77,7 @@ Common rules for P1-P6: HM Land Registry Price Paid Data; **category A only**; p
 - **Comparability:** not comparable. NPC publishes listing counts, not sales.
 - **Region totals do not add up to England and Wales:** 2,042 sales with no known authority (key -1) count only nationally.
 - **Caveats:** excludes category B (repossessions, many buy-to-lets, company purchases), so it is **not total market activity**. 2025 may still rise slightly.
+- **Recent months (counts and medians):** labelled "Provisional" or "Incomplete", and October 2026 is left out. See the [review decisions](phase4_result.md#8-review-decisions). UK HPI volumes are not used, except on the validation page.
 
 ### P4. New-build premium
 - **Definition:** how much more the median new build sells for than the median existing home.
@@ -274,7 +275,7 @@ Every visual is labelled **"indicative gross yield"**, **"asking vs sold"** and 
 - **Grain / unit / basis:** E&W x month / count and % / quality check
 - **Comparability:** not comparable (internal check).
 - **Current values:** September 2026: 40,059 against 69,569 (58%). October: 19,260 against 80,771 (24%). November: 0 against 70,312.
-- **Caveats:** a guide to missing registrations, not proof of a fall in sales.
+- **Caveats:** a guide to missing registrations, not proof of a fall in sales. October 2026 is left out of the dashboard, so there it is shown to September.
 
 ### C2. NPC listing count
 - **Definition:** number of listings behind a Lagos figure.

@@ -1,6 +1,6 @@
 # England & Wales vs Lagos Property: Prices, Rents and Gross Yields for Diaspora Investors
 
-Portfolio project by Malik Badmus. Status: Phase 4 (validation against official figures) in review.
+Portfolio project by Malik Badmus. Status: Phase 4 (validation against official figures) review decisions applied.
 
 - [Requirements](docs/requirements.md)
 - [Metric dictionary](docs/metric_dictionary.md)

@@ -2,6 +2,7 @@
 
 Every test that changes sales runs inside a transaction that is rolled back, so the warehouse is left as it was.
 """
+import csv
 import re
 import sys
 import uuid
@@ -78,7 +79,7 @@ def test_pbi_reader_login_reads_views_only(db):
         run(c, "EXECUTE AS LOGIN = 'pbi_reader'")
         assert one(c, "SELECT SUSER_SNAME()") == "pbi_reader" and one(c, "SELECT IS_SRVROLEMEMBER('sysadmin')") == 0
         views = [n for schema, n in objects if schema == "pbi"]
-        assert len(views) == 14
+        assert len(views) == 17
         for name in views:
             assert c.execute(f"SELECT TOP 1 * FROM pbi.{name}").fetchone() is not None
         for schema, name in objects:
@@ -294,7 +295,11 @@ def test_cpih(db, con):
 
 def test_cpih_is_kept_away_from_naira(db):
     """No view or procedure that reads Lagos figures or exchange rates also reads CPIH."""
-    text = [r[0].lower() for r in rows(db, "SELECT definition FROM sys.sql_modules")]
+    modules = {r[0]: r[1].lower() for r in rows(db, "SELECT OBJECT_NAME(object_id), definition FROM sys.sql_modules")}
+    # The one exception lists the last date in each table. It must read dates only, never an index, an amount or a rate
+    dates = modules.pop("data_as_of")
+    assert not re.search(r"cpih_index|year_average|_ngn|ngn_per_unit|yield", dates)
+    text = list(modules.values())
     assert sum("fact_cpih" in t for t in text) == 1
     assert not any("fact_cpih" in t and ("fact_npc" in t or "fact_fx" in t) for t in text)
 
@@ -340,13 +345,74 @@ def test_lagos_yield_view_matches_report(db):
         assert low == w["min_listings"] and rebuilt == 2
 
 
-def test_small_samples_and_incomplete_years_are_hidden(db):
-    for view in ("pbi.sales_la_month", "pbi.sales_region_month", "pbi.sales_year"):
-        assert one(db, f"SELECT COUNT(*) FROM {view} WHERE sale_count < 30 AND (median_price_gbp IS NOT NULL OR mean_price_gbp IS NOT NULL)") == 0
+SALES_VIEWS = ("pbi.sales_la_month", "pbi.sales_region_month", "pbi.sales_year")
+
+
+def test_small_samples_are_hidden(db):
+    for view in SALES_VIEWS:
         assert one(db, f"SELECT COUNT(*) FROM {view} WHERE sale_count IS NULL") == 0
-        assert one(db, f"SELECT COUNT(*) FROM {view} WHERE month_key >= 20260101 AND median_price_gbp IS NOT NULL") == 0
-        assert one(db, f"SELECT COUNT(*) FROM {view} WHERE sale_count >= 30 AND month_key < 20260101 AND median_price_gbp IS NULL") == 0
+        assert one(db, f"SELECT COUNT(*) FROM {view} WHERE IIF(sale_count < 30, 1, 0) <> IIF(median_price_gbp IS NULL, 1, 0) "
+                       "OR IIF(sale_count < 30, 1, 0) <> IIF(mean_price_gbp IS NULL, 1, 0)") == 0
         assert one(db, f"SELECT COUNT(*) FROM {view} WHERE is_provisional <> IIF(month_key >= 20250101, 1, 0)") == 0
+
+
+def test_recent_months_are_labelled_or_left_out(db):
+    """The rules set in the Phase 4 review, for data to October 2026, written out as dates."""
+    want = {20260801: "Incomplete", 20260901: "Incomplete", **{20260001 + 100 * m: "Provisional" for m in range(1, 8)},
+            **{20250001 + 100 * m: "Provisional" for m in range(1, 13)}}
+    for view in SALES_VIEWS[:2]:
+        status = dict(rows(db, f"SELECT DISTINCT month_key, data_status FROM {view}"))
+        assert len(status) == one(db, f"SELECT COUNT(DISTINCT month_key) FROM {view}") == 141  # January 2015 to September 2026
+        assert 20261001 not in status and max(status) == 20260901
+        assert {k: v for k, v in status.items() if v != "Settled"} == want
+        assert one(db, f"SELECT COUNT(*) FROM {view} WHERE (data_status = 'Settled' AND status_note <> '') OR (data_status <> 'Settled' AND status_note = '')") == 0
+    # Labels go with a median as well as a count
+    assert one(db, "SELECT COUNT(*) FROM pbi.sales_region_month WHERE month_key >= 20260301 AND median_price_gbp IS NOT NULL") > 0
+
+
+def test_new_builds_2025_provisional_2026_hidden(db):
+    status = set(rows(db, "SELECT year_number, data_status FROM pbi.sales_year WHERE build_name = 'New build' AND year_number >= 2024"))
+    assert status == {(2024, "Settled"), (2025, "Provisional")}
+    assert one(db, "SELECT MAX(year_number) FROM pbi.sales_year") == 2025  # no row for the unfinished year 2026
+    for view in ("pbi.sales_la_month", "pbi.sales_region_month"):  # no split by build in the monthly views
+        assert one(db, "SELECT COL_LENGTH(?, 'build_name')", view) is None
+
+
+def test_recent_month_rules_move_forward(rolled_back):
+    """When November 2026 arrives it is left out, October becomes incomplete and August provisional."""
+    run(rolled_back, "INSERT agg.sale_summary SELECT period_type, 20261101, geography_key, property_type_key, build_type, sale_count, "
+                     "median_price_gbp, mean_price_gbp FROM agg.sale_summary WHERE period_type = 'month' AND period_key = 20261001")
+    status = dict(rows(rolled_back, "SELECT DISTINCT month_key, data_status FROM pbi.sales_region_month WHERE month_key >= 20260801"))
+    assert status == {20260801: "Provisional", 20260901: "Incomplete", 20261001: "Incomplete"}
+
+
+def test_uk_hpi_volumes_only_on_the_validation_page(db):
+    volume = {r[0] for r in rows(db, "SELECT v.name FROM sys.views v JOIN sys.columns c ON c.object_id = v.object_id "
+                                     "WHERE SCHEMA_NAME(v.schema_id) = 'pbi' AND c.name LIKE '%volume%'")}
+    assert volume == {"validation_hpi_volume"}
+    assert dict(rows(db, "SELECT check_id, SUM(IIF(ABS(gap_pct) > IIF(check_id = 'S4', 2, 5), 1, 0)) FROM pbi.validation_hpi_volume GROUP BY check_id")) == {
+        r[0]: r[1] for r in rows(db, "SELECT check_id, cells_outside FROM pbi.validation_check WHERE check_id IN ('S4', 'S5')")}
+
+
+def test_validation_table_matches_the_report(db):
+    with (ROOT / "docs" / "validation_summary.csv").open(encoding="utf-8", newline="") as f:
+        saved = [(r["check"], r["title"], r["tolerance"], int(r["cells"]), int(r["outside"]), r["status"]) for r in csv.DictReader(f)]
+    assert len(saved) == 15
+    assert rows(db, "SELECT check_id, title, tolerance, cells, cells_outside, status FROM pbi.validation_check ORDER BY sort_order") == saved
+
+
+def test_data_as_of_covers_every_source(db):
+    found = {r[0]: r[1:] for r in rows(db, "SELECT dataset, used_for, CONVERT(char(10), release_date, 23), CONVERT(char(10), pull_date, 23), "
+                                           "CONVERT(char(10), latest_data_date, 23), CONVERT(char(10), latest_date_shown, 23) FROM pbi.data_as_of")}
+    names = {}
+    for file, use in (("data_vintage.csv", "Dashboard"), ("validation_sources.csv", "Validation only")):
+        with (ROOT / "docs" / file).open(encoding="utf-8", newline="") as f:
+            names |= {r["dataset"]: (use, r["pull_date"]) for r in csv.DictReader(f)}
+    assert set(found) == set(names) | {"HM Land Registry Price Paid, monthly update"}
+    assert all((found[n][0], found[n][2]) == v for n, v in names.items())
+    assert found["HM Land Registry Price Paid"][1:] == ("2026-11-27", "2026-12-24", "2026-10-30", "2026-09-30")
+    # The two ONS lookups give a month or a year, not a release date
+    assert {n for n, v in found.items() if v[1] is None} == {"ONS local authority lookups", "ONS postcode lookup (NSPL)"}
 
 
 def test_affordability_close_to_ons(db):
