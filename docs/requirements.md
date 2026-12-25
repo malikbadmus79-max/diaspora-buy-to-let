@@ -214,4 +214,5 @@ Every £ and US$ figure for Lagos depends on the rate used.
 | Lagos yield areas | 12 included, 29 excluded, no imputation (Phase 2 review) |
 | Rebuilt months | September-October kept and flagged; yields tested on November alone (Phase 2 review) |
 | Sales without an authority | "Unknown" member, key -1 (Phase 2 review) |
+| Power BI sign-in | Windows authentication only; import only the `pbi` views (Phase 3 review) |
 | Use | Strictly non-commercial portfolio |

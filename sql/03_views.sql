@@ -1,4 +1,4 @@
-/* Views for Power BI. Power BI imports these and nothing else: the login pbi_reader can read this schema only.
+/* Views for Power BI. Power BI imports these and nothing else: the role pbi_read_role can read this schema only.
    Prices based on fewer than 30 sales are blank, with the reason in price_status. Counts are always shown. */
 
 CREATE OR ALTER VIEW pbi.dim_month AS
@@ -104,14 +104,16 @@ CREATE OR ALTER VIEW pbi.cpih_month AS
 SELECT c.date_key AS month_key, d.year_number, c.cpih_index_2015_100, c.ons_year_average AS year_average, c.source_version_key
 FROM dw.fact_cpih c JOIN dw.dim_date d ON d.date_key = c.date_key;
 GO
--- The login pbi_reader (src/create_pbi_login.py) gets its rights from this role: the pbi views and nothing else
-IF EXISTS (SELECT 1 FROM sys.database_principals WHERE name = 'pbi_reader' AND type = 'R') DROP ROLE pbi_reader;   -- old name
+-- All rights are given to the role pbi_read_role, never to a person: the pbi views and nothing else.
+-- Any login can be given them, for example a Windows one:
+--   CREATE LOGIN [PC\name] FROM WINDOWS; CREATE USER [PC\name] FOR LOGIN [PC\name]; ALTER ROLE pbi_read_role ADD MEMBER [PC\name];
+IF DATABASE_PRINCIPAL_ID('pbi_views_only') IS NOT NULL ALTER ROLE pbi_views_only WITH NAME = pbi_read_role;   -- earlier name
 GO
-IF DATABASE_PRINCIPAL_ID('pbi_views_only') IS NULL CREATE ROLE pbi_views_only;
+IF DATABASE_PRINCIPAL_ID('pbi_read_role') IS NULL CREATE ROLE pbi_read_role;
 GO
-GRANT SELECT ON SCHEMA::pbi TO pbi_views_only;
-DENY SELECT, INSERT, UPDATE, DELETE, EXECUTE ON SCHEMA::dw TO pbi_views_only;
-DENY SELECT, INSERT, UPDATE, DELETE, EXECUTE ON SCHEMA::agg TO pbi_views_only;
-DENY SELECT, INSERT, UPDATE, DELETE, EXECUTE ON SCHEMA::etl TO pbi_views_only;
-DENY SELECT, INSERT, UPDATE, DELETE, EXECUTE ON SCHEMA::stg TO pbi_views_only;
+GRANT SELECT ON SCHEMA::pbi TO pbi_read_role;
+DENY SELECT, INSERT, UPDATE, DELETE, EXECUTE ON SCHEMA::dw TO pbi_read_role;
+DENY SELECT, INSERT, UPDATE, DELETE, EXECUTE ON SCHEMA::agg TO pbi_read_role;
+DENY SELECT, INSERT, UPDATE, DELETE, EXECUTE ON SCHEMA::etl TO pbi_read_role;
+DENY SELECT, INSERT, UPDATE, DELETE, EXECUTE ON SCHEMA::stg TO pbi_read_role;
 GO

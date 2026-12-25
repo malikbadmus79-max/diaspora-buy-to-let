@@ -1,9 +1,11 @@
-"""Create the read-only SQL Server login pbi_reader for Power BI, or change its password.
+"""Create the read-only SQL Server login pbi_reader, or change its password.
+
+The server stays on Windows authentication only (project decision), so this login cannot sign in. It exists to test the
+rights of the role pbi_read_role, by acting as the login. Power BI connects with Windows authentication.
 
 Usage: python src/create_pbi_login.py            asks for a password; nothing is shown or saved
        python src/create_pbi_login.py --random   sets a random password that nobody knows, for setting up and testing
-The login can read the views in the schema pbi of uk_lagos and nothing else. Run build_warehouse.py first.
-Signing in with a password also needs the server to allow "SQL Server and Windows Authentication mode".
+The login gets its rights from pbi_read_role only. Run build_warehouse.py first.
 """
 import getpass
 import secrets
@@ -31,11 +33,11 @@ def main() -> int:
             print("SQL Server refused the password:", "it does not meet the password policy" if "15118" in str(e) else e.args[0])
             return 1
         run(c, "IF USER_ID('pbi_reader') IS NULL CREATE USER pbi_reader FOR LOGIN pbi_reader; "
-               "ALTER ROLE pbi_views_only ADD MEMBER pbi_reader")
+               "ALTER ROLE pbi_read_role ADD MEMBER pbi_reader")
         windows_only = one(c, "SELECT CONVERT(int, SERVERPROPERTY('IsIntegratedSecurityOnly'))")
     print("login pbi_reader is ready:", verb.lower() + "d")
     if windows_only:
-        print("This server accepts Windows sign-ins only, so the login cannot be used until that setting is changed (docs/power_bi_notes.md)")
+        print("The server accepts Windows sign-ins only, as decided, so this login is for permission tests (docs/power_bi_notes.md)")
         return 0
     text = CONN % "uk_lagos"
     with pyodbc.connect(text.replace("Trusted_Connection=yes", "UID=pbi_reader;PWD={" + password.replace("}", "}}") + "}"), timeout=10) as c:

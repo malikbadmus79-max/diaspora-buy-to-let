@@ -25,3 +25,13 @@ __pycache__/
 !docs/lagos_yield_sensitivity.csv
 !docs/tuning_runs.csv
 !docs/monthly_updates.csv
+
+# Files with Price Paid address columns. Keep these rules last, so that no exception above can undo them.
+# tests/test_repository.py fails if such a file is ever tracked.
+**/ppd/
+pp-*.csv
+pp-*.txt
+*price_paid_address*
+*monthly-update*
+[12][0-9][0-9][0-9]-[01][0-9]_*.csv
+**/sql_load/

@@ -94,6 +94,22 @@ def test_pbi_reader_login_reads_views_only(db):
         c.close()
 
 
+def test_rights_belong_to_the_role_not_the_login(rolled_back):
+    """Any new member of pbi_read_role gets the same rights, and pbi_reader has none of its own."""
+    c = rolled_back
+    assert rows(c, "SELECT permission_name, state_desc FROM sys.database_permissions WHERE grantee_principal_id = USER_ID('pbi_reader')") \
+        == [("CONNECT", "GRANT")]
+    assert rows(c, "SELECT USER_NAME(role_principal_id) FROM sys.database_role_members WHERE member_principal_id = USER_ID('pbi_reader')") \
+        == [("pbi_read_role",)]
+    run(c, "CREATE USER new_member WITHOUT LOGIN; ALTER ROLE pbi_read_role ADD MEMBER new_member; EXECUTE AS USER = 'new_member'")
+    try:
+        assert one(c, "SELECT COUNT(*) FROM pbi.hpi") > 0
+        for name in ("dw.fact_sale", "dw.dim_geography", "agg.sale_summary", "etl.load_log", "stg.sale"):
+            assert one(c, "SELECT HAS_PERMS_BY_NAME(?, 'OBJECT', 'SELECT')", name) == 0
+    finally:
+        run(c, "REVERT")
+
+
 def test_no_password_in_the_project():
     pattern = r"PASSWORD\s*=\s*N?'[^'{]+'|" + "PW" + r"D=[^{\s]"  # split so that this file does not match itself
     for folder in ("src", "sql", "docs", "tests"):

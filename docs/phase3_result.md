@@ -116,7 +116,7 @@ The other rows are category B, dated before 2015, or deletions of sales not held
 
 The login **`pbi_reader`** can read the 14 `pbi` views and nothing else. It was tested by acting as the login: every table and view in `dw`, `agg`, `etl` and `stg` is denied, and so are changes, load procedures and the other databases.
 
-**It cannot sign in yet:** this server accepts Windows sign-ins only. Changing that affects the whole server, so it is left to the project owner. Steps are in the [Power BI notes](power_bi_notes.md). No password is stored in the repository.
+**Decision: the server stays on Windows authentication only.** Power BI connects with Windows sign-in and imports only the `pbi` views. The rights belong to the role `pbi_read_role`, so they can be given to any login; `pbi_reader` is a member, kept for permission tests. Details are in the [Power BI notes](power_bi_notes.md). No password is stored in the repository.
 
 | View | Rows | Content |
 |---|---:|---|
