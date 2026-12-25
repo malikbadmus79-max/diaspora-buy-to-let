@@ -14,7 +14,7 @@ Portfolio project by Malik Badmus. Status: Phase 5a (screener views and calculat
 - [Lagos yields: not in the dashboard](docs/lagos_yield_coverage.md)
 - [Data log](docs/data_log.md)
 
-A Power BI dashboard for a Lagos-based investor, or a Nigerian bank's diaspora desk, with a fixed budget in pounds. It screens the 318 local authorities in England & Wales for one buy-to-let purchase: price, rent, yield, interest cover, real price growth, and what the same purchase looks like in naira.
+A Power BI dashboard for a Lagos-based investor, or a Nigerian bank's diaspora desk, with a fixed budget in pounds. It screens the 318 local authorities in England & Wales for one buy-to-let purchase: price, rent, net yield, interest cover, real price growth, and what the same purchase looks like in naira.
 
 - **Window:** 2015 to June 2026, with one fixed cut-off date.
 - **Not investment, tax or mortgage advice.** It screens areas on averages and cannot judge a single home.
@@ -28,5 +28,6 @@ Data sources (confirmed in Phase 0):
 - UK House Price Index (HM Land Registry and ONS). Contains HM Land Registry data © Crown copyright and database right 2020. This data is licensed under the Open Government Licence v3.0.
 - ONS Price Index of Private Rents, ONS house price to earnings ratios, ONS House Price Statistics for Small Areas (validation only), and the National Statistics Postcode Lookup. Source: Office for National Statistics licensed under the Open Government Licence v.3.0. Contains OS data © Crown copyright and database right 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026.
 - [Nigeria Property Centre](https://nigeriapropertycentre.com/market-trends/average-prices) monthly index (published summary figures only, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+- English Housing Survey 2023 to 2024 (flat service charges), Ministry of Housing, Communities and Local Government. Contains public sector information licensed under the Open Government Licence v3.0.
 - Purchase tax rates: HM Revenue & Customs on GOV.UK (England) and legislation.gov.uk (Wales), Open Government Licence v3.0.
 - Central Bank of Nigeria exchange rates (monthly medians calculated by this project).

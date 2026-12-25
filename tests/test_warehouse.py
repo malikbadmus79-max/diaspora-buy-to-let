@@ -79,7 +79,7 @@ def test_pbi_reader_login_reads_views_only(db):
         run(c, "EXECUTE AS LOGIN = 'pbi_reader'")
         assert one(c, "SELECT SUSER_SNAME()") == "pbi_reader" and one(c, "SELECT IS_SRVROLEMEMBER('sysadmin')") == 0
         views = [n for schema, n in objects if schema == "pbi"]
-        assert len(views) == 24
+        assert len(views) == 25
         for name in views:
             assert c.execute(f"SELECT TOP 1 * FROM pbi.{name}").fetchone() is not None
         for schema, name in objects:
@@ -87,7 +87,7 @@ def test_pbi_reader_login_reads_views_only(db):
                 with pytest.raises(pyodbc.Error, match="permission was denied"):
                     c.execute(f"SELECT TOP 1 * FROM {schema}.{name}").fetchone()
         with pytest.raises(pyodbc.Error, match="permission was denied"):
-            c.execute("SELECT * FROM agg.screen(5.5, 0, 0, 75, 1.25, 180000, 6, 2015)").fetchone()
+            c.execute("SELECT * FROM agg.screen(5.5, 0, 20, 1500, 75, 1.25, 180000, 6, 2015)").fetchone()
         for sql in ("DELETE pbi.validation_hpi_price", "UPDATE pbi.validation_hpi_price SET price_index = 1", "CREATE TABLE pbi.t (a int)", *(f"EXEC {p}" for p in procedures)):
             with pytest.raises(pyodbc.Error, match="permission"):
                 run(c, sql)

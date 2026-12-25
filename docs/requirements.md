@@ -18,17 +18,19 @@ Version 2, 25 December 2026. Status: **pivot approved**. It replaces the earlier
 |---|---|---|
 | Q1 | How many of the 318 local authorities pass every screen at my budget? | Price Paid category A; ONS PIPR rents |
 | Q2 | Does the rent cover the mortgage at a 125% interest cover ratio (ICR), at a rate I choose? | As Q1, and the reader's own mortgage rate |
-| Q3 | Which local authorities combine yield with real (CPIH) price growth? | As Q1; ONS CPIH |
+| Q3 | Which local authorities combine net yield with real (CPIH) price growth? | As Q1; ONS CPIH |
 | Q4 | What did a 2015 purchase return in naira, split into £ property growth and the exchange rate? | Price Paid; CBN rates |
 | Q5 | How far can each figure be trusted? | Validation checks, sample sizes, provisional labels |
 
-**"Every screen" (Q1)** means all four: enough sales and a rent figure; median price within budget; gross yield at or above the threshold; interest cover met. Real growth is shown beside the result (Q3) and is not a screen.
+**"Every screen" (Q1)** means all five, for the **same home type**: enough sales and a rent figure; median price within budget; net yield at or above the threshold; interest cover met; real price growth above 0 since 2015.
+
+**Headline:** the number of England & Wales local authorities where at least one single home type passes every screen. "All types" mixed together is never counted. The naira figures are not part of it.
 
 ## 3. Scope
 
 - **Area:** 318 local authorities in England & Wales, on April 2023 boundaries. "UK" appears in the title and in source names only.
 - **No rent, so no yield:** City of London and Isles of Scilly.
-- **Home types:** detached, semi-detached, terraced, flat or maisonette, and all types together. **The type matters more than any other choice** (see [phase5a_result.md](phase5a_result.md)).
+- **Home types:** detached, semi-detached, terraced, flat or maisonette, and all types together. **Home type is the first selector on the page.**
 - **Lagos:** one labelled card on the Naira page: "asking prices, 3-month snapshot, 12 areas, not comparable".
 
 ### Fixed window
@@ -62,8 +64,9 @@ The labels that move with each data release (Provisional, Incomplete, Left out) 
 3. **Price and rent always cover the same 12 months and the same home type.**
 4. **Exchange rates:** CBN official rate, monthly median of the daily central rate. Parallel-market rates are not used, because no licensed source is available.
 5. **CPIH applies to prices in pounds only,** never to naira.
-6. **Purchase tax** uses the rates in [dashboard_settings.json](dashboard_settings.json), checked against official pages.
-7. **Lagos figures are NPC's published averages,** not raw listings.
+6. **Service charge for flats** is one national assumption, from the English Housing Survey 2023-24. No reliable local or landlord figure was found.
+7. **Purchase tax** uses the rates in [dashboard_settings.json](dashboard_settings.json), checked against official pages.
+8. **Lagos figures are NPC's published averages,** not raw listings.
 
 ## 5. Data vintages
 
@@ -90,9 +93,12 @@ The snapshot versions (v1 and v2) from the earlier plan are withdrawn. The windo
 | Prices | **"Median sold price"** |
 | Rents | "Average rent, all current tenancies". Never "market rent" or "new-let rent" |
 | Yields | **"Gross yield (conservative)"**, with the note: before service charge, repairs, agency fees, empty months and tax |
-| Interest cover | Say whether rent is **gross** (voids and management at 0) or **net** (after them) |
+| Net yield | **"Net yield"**, with the note: after voids, management and a flat service charge; before ground rent, repairs, insurance, mortgage interest and tax |
+| Interest cover | "On net rent" |
+| Flats | Two warnings: the service charge is one national assumption; prices fell in real terms in most affordable flat markets |
 | Real growth | "Real, after CPIH inflation". Prices are not adjusted for a change in the mix of homes sold |
-| Naira figures | "CBN official rate, monthly median" and **"price only: no rent, tax, fees or mortgage"** |
+| Naira figures | "CBN official rate, monthly median, June 2026", **"price only: no rent, tax, fees or mortgage"** and "not adjusted for inflation in Nigeria" |
+| Naira headline | "8.7×, of which 5.96× is the exchange rate alone" |
 | Naira gains | Never call a naira multiple a real gain. It is not adjusted for inflation in Nigeria |
 | Small samples | 100-199 sales: "small sample, use with care" |
 | Lagos card | "Asking prices, 3-month snapshot, 12 areas, not comparable" |
@@ -107,6 +113,7 @@ The snapshot versions (v1 and v2) from the earlier plan are withdrawn. The windo
 | HM Land Registry Price Paid Data | OGL v3.0, with limits on address fields | Contains HM Land Registry data © Crown copyright and database right 2021. This data is licensed under the Open Government Licence v3.0. |
 | UK House Price Index | OGL v3.0 | Contains HM Land Registry data © Crown copyright and database right 2020. This data is licensed under the Open Government Licence v3.0. |
 | ONS (PIPR, earnings ratios, CPIH, postcode lookup) | OGL v3.0 | Source: Office for National Statistics licensed under the Open Government Licence v.3.0. Contains OS data © Crown copyright and database right 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026. |
+| English Housing Survey (Ministry of Housing, Communities and Local Government) | OGL v3.0 | Contains public sector information licensed under the Open Government Licence v3.0. |
 | Nigeria Property Centre | CC BY 4.0 | Series name, month, "Nigeria Property Centre", link to the page used, link to the [licence](https://creativecommons.org/licenses/by/4.0/), and a note that figures were converted or averaged |
 | Central Bank of Nigeria | No reuse terms found | "Exchange rates: Central Bank of Nigeria; monthly medians calculated by this project". The daily series is not republished |
 
@@ -127,7 +134,7 @@ The years 2020 and 2021 are those in HM Land Registry's own wording.
 - Investment, tax, legal or mortgage advice, and any "buy" or "avoid" label
 - Scotland and Northern Ireland
 - Addresses, postcodes or single sales in any output
-- Net yields after all costs, income tax, capital gains tax, and price forecasts
+- Yields after every cost (repairs, insurance, ground rent), income tax, capital gains tax, and price forecasts
 - Lagos yields, trends or growth rates in the dashboard; NPC listings; short-lets
 - Parallel-market exchange rates
 
@@ -145,13 +152,14 @@ The years 2020 and 2021 are those in HM Land Registry's own wording.
 
 | Setting | Default | Meaning |
 |---|---:|---|
-| Budget | £180,000 | Highest purchase **price**. Stamp duty and fees are extra |
-| Gross yield threshold | 6% | After any rent uplift |
+| Budget | £180,000 | Highest purchase **price**. Stamp duty and cash needed are shown beside it. The count with stamp duty inside the budget is a sensitivity figure |
+| Net yield threshold | 6% | After uplift, voids, management and the flat service charge |
 | Mortgage rate | 5.5% | Interest-only. The reader's assumption, not a quote |
 | Loan to value (LTV) | 75% | The rest is the deposit |
 | Interest cover | 1.25 | Lenders set their own |
 | Rent uplift | 0% | Moves the ONS average towards rent on a new let |
-| Voids and management | 0% | Taken off rent for the interest cover test |
+| Voids and management | 20% | An assumption. Taken off rent for net yield and interest cover |
+| Service charge, flats | £1,500 a year | National median, England 2023-24. The same in every area |
 | Minimum sample | 100 / 200 | Hide below, flag below |
 
 ## 11. Backlog
@@ -167,6 +175,8 @@ The years 2020 and 2021 are those in HM Land Registry's own wording.
 | Question | Decision |
 |---|---|
 | Subject | Screener for England & Wales local authorities, not a comparison with Lagos (pivot, 25 December 2026) |
+| Headline | At least one single home type passes every screen, including real growth (Phase 5a review) |
+| Defaults | 20% for voids and management, net yield of 6%, service charge for flats (Phase 5a review) |
 | Window | Fixed cut-off of 30 June 2026 |
 | Minimum sample | 100 sales, flagged to 199, as a setting |
 | Lagos | One card. Yields and rankings removed from the dashboard |

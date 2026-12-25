@@ -2,85 +2,138 @@
 
 **Your Pounds, Measured in Naira: Which UK Local Authorities Still Work for a Diaspora Buy-to-Let Investor? (2015–Jun 2026)**
 
-25 December 2026. **Status: for review.** The views, calculations and tests are ready. No report pages have been built. Figures cover England & Wales. **Not investment, tax or mortgage advice.**
+25 December 2026, updated after the Phase 5a review. **Status: for review.** The views, calculations and tests are ready. No report pages have been built. Figures cover England & Wales. **Not investment, tax or mortgage advice.**
 
-## 1. Headlines at the default settings
+## 1. Headline
 
-Budget £180,000, gross yield 6% or more, mortgage rate 5.5%, 75% loan, 1.25 interest cover, no rent uplift, nothing taken off for voids and management. Period: 12 months to June 2026.
+> **0 of 318 England & Wales local authorities** have a home type that passes every screen on a £180,000 budget: a 6% net yield, 1.25 times interest cover at a 5.5% mortgage rate, and prices that beat inflation since 2015.
 
-| Question | Answer |
+**The nearest misses are terraced homes in Mansfield (5.88% net yield), Burnley (5.86%) and Stoke-on-Trent (5.69%).** They pass everything except the yield.
+
+An authority counts only if **one single home type** passes **all** of these:
+
+| Screen | Default |
 |---|---|
-| **Q1** How many local authorities pass every screen? | **119 of 318**, counting an authority if at least one home type passes |
-| The same, with all home types mixed together | **0 of 318** |
-| **Q2** Does the rent cover the mortgage? | In 36 of 316 for all types; 219 of 237 for flats; 152 of 316 for terraced homes |
-| **Q3** Which pass and also grew faster than inflation since 2015? | **46 of 318**: mostly terraced homes in the North West and Midlands |
-| **Q4** What did a 2015 purchase become in naira? | About **8.7 times** its naira cost in a typical area. The exchange rate alone gives 5.96 times |
-| £180,000 in naira, June 2026 | **₦327,959,100** (₦1,821.995 to £1) |
+| Price and rent available | 100 or more sales in the 12 months to June 2026, and an ONS rent |
+| Price | Median £180,000 or less, before stamp duty |
+| Net yield | 6% or more, after 20% for voids and management, and £1,500 a year service charge for flats |
+| Interest cover | Net rent at least 1.25 times the interest, on a 75% loan at 5.5%, with no rent uplift |
+| Real growth | Median price rose faster than CPIH from 2015 to the 12 months to June 2026 |
 
-**Home type decides the answer:**
+### Why the answer is 0
 
-| Home type | Areas with price and rent | Within budget | Yield 6%+ | Cover met | **Pass all** | Of which small sample | Pass and real growth above 0 |
+| Home type | Price and rent | Within budget | Net yield 6%+ | Cover met | Real growth above 0 | **Pass all** |
+|---|---:|---:|---:|---:|---:|---:|
+| Terraced | 316 | 90 | 3 | 29 | 186 | **0** |
+| Flat or maisonette | 237 | 121 | 1 | 5 | 32 | **0** |
+| Semi-detached | 308 | 21 | 0 | 2 | 218 | **0** |
+| Detached | 291 | 0 | 0 | 0 | 202 | **0** |
+
+- **Net yield is the hard screen.** After 20% off, a house needs a gross yield of 7.5% to reach 6% net. A flat needs more, because of the service charge.
+- **The few that reach 6% net have lost value in real terms.** Only four do, at any price:
+
+| Local authority | Home type | Median price | Net yield | Real growth since 2015 | Fails on |
+|---|---|---:|---:|---:|---|
+| Middlesbrough | Terraced | £95,000 | 7.07% | -1.7% | Growth |
+| Newcastle upon Tyne | Terraced | £188,000 | 6.37% | -7.7% | Price and growth |
+| Sunderland | Flat | £66,500 | 6.35% | -32.2% | Growth |
+| County Durham | Terraced | £100,000 | 6.28% | -3.6% | Growth |
+
+### Areas that pass everything except the yield
+
+**16 authorities, all through terraced homes.**
+
+| Local authority | Sales | Median price | Net yield | Cover | Real growth | Non-resident stamp duty | Total cash needed |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Flat or maisonette | 237 | 121 | 134 | 219 | **94** | 32 | 16 |
-| Terraced | 316 | 90 | 52 | 152 | **43** | 1 | 31 |
-| Semi-detached | 308 | 21 | 3 | 31 | **1** | 0 | 0 |
-| Detached | 291 | 0 | 0 | 2 | **0** | 0 | 0 |
-| All types | 316 | 24 | 5 | 36 | **0** | 0 | 0 |
+| Mansfield | 263 | £125,500 | 5.88% | 1.43 | +16.3% | £8,795 | £40,170 |
+| Burnley | 681 | £100,000 | 5.86% | 1.42 | +29.8% | £7,000 | £32,000 |
+| Stoke-on-Trent | 897 | £118,500 | 5.69% | 1.38 | +17.5% | £8,295 | £37,920 |
+| Preston | 556 | £135,000 | 5.49% | 1.33 | +5.9% | £9,650 | £43,400 |
+| North East Lincolnshire | 733 | £107,000 | 5.46% | 1.32 | +1.8% | £7,490 | £34,240 |
+| Lincoln | 461 | £165,000 | 5.40% | 1.31 | +2.4% | £12,350 | £53,600 |
+| Newcastle-under-Lyme | 364 | £145,000 | 5.33% | 1.29 | +8.9% | £10,550 | £46,800 |
+| Blackburn with Darwen | 789 | £128,000 | 5.29% | 1.28 | +21.8% | £9,020 | £41,020 |
+| Darlington | 436 | £120,000 | 5.28% | 1.28 | +8.4% | £8,400 | £38,400 |
+| Bolsover | 299 | £122,000 | 5.28% | 1.28 | +22.6% | £8,540 | £39,040 |
+| Hyndburn | 615 | £115,000 | 5.27% | 1.28 | +18.9% | £8,050 | £36,800 |
+| Nottingham | 954 | £179,000 | 5.26% | 1.27 | +37.4% | £13,610 | £58,360 |
+| St. Helens | 737 | £140,000 | 5.21% | 1.26 | +21.3% | £10,100 | £45,100 |
+| Doncaster | 817 | £125,000 | 5.20% | 1.26 | +7.5% | £8,750 | £40,000 |
+| Knowsley | 465 | £150,000 | 5.16% | 1.25 | +29.8% | £11,000 | £48,500 |
+| Merthyr Tydfil (Wales) | 337 | £128,000 | 5.16% | 1.25 | +26.9% | £6,400 | £38,400 |
 
-- **Why "all types" gives 0:** cheap areas have yields just under 6% (Blackpool is highest, 5.89%), and the five areas above 6% cost more than £180,000 (Nottingham, Bristol, Portsmouth, Manchester, Newcastle upon Tyne). The mix also differs: homes sold include many family houses, while homes for rent include more flats.
-- **Flats pass on yield but have lost value.** Among the 94 passing flat markets, the typical real price change since 2015 is **-10.3%**. Among the 43 passing terraced markets it is **+9.0%**.
-- **The flat yields are flattering.** They are before service charge and ground rent, which most flats have and most houses do not.
+**Total cash needed** is the 25% deposit plus non-resident stamp duty. Legal fees, survey and repairs are extra. `screener_default` holds these figures for every authority and home type with enough sales.
 
-### Areas that pass and grew most in real terms
+**This is not a list of places to buy.** Growth is not adjusted for a change in the mix of homes sold.
 
-| Local authority | Home type | Sales | Median price | Gross yield | Cover | Real growth since 2015 | Cash needed, non-resident |
-|---|---|---:|---:|---:|---:|---:|---:|
-| Nottingham | Terraced | 954 | £179,000 | 6.57% | 1.59 | +37.4% | £58,360 |
-| Bolton | Terraced | 1,126 | £162,000 | 6.09% | 1.48 | +36.0% | £52,580 |
-| Rossendale | Terraced | 526 | £155,000 | 6.01% | 1.46 | +31.7% | £50,200 |
-| Burnley | Terraced | 681 | £100,000 | 7.32% | 1.78 | +29.8% | £32,000 |
-| Knowsley | Terraced | 465 | £150,000 | 6.45% | 1.56 | +29.8% | £48,500 |
-| Rhondda Cynon Taf (Wales) | Terraced | 1,641 | £135,000 | 6.42% | 1.56 | +28.5% | £40,500 |
-| Rochdale | Flat | 144, small sample | £125,000 | 6.40% | 1.55 | +28.4% | £40,000 |
-| Liverpool | Terraced | 1,847 | £165,000 | 6.43% | 1.56 | +28.0% | £53,600 |
+### Flats: two warnings
 
-This is a list of what passed the screens, not a list of places to buy. Several sit very close to the 6% line. Growth is not adjusted for a change in the mix of homes sold.
+- **Prices fell in real terms in most affordable flat markets.** Of the 121 within budget, 98 fell and 2 have too few sales in 2015 to tell. The typical change is -10.4%.
+- **The service charge is one national assumption, £1,500 a year.** It is not local, and real charges vary widely. Check the actual charge, ground rent and lease length for any flat.
 
 ## 2. How much the settings matter
 
-Local authorities that pass, one change at a time:
+Local authorities where at least one home type passes, one change at a time:
 
-| Change | At least one home type | All types |
-|---|---:|---:|
-| **Defaults** | **119** | **0** |
-| Mortgage rate 4.5% | 119 | 0 |
-| Mortgage rate 6.5% | 110 | 0 |
-| Mortgage rate 7% | 79 | 0 |
-| Voids and management 10% | 119 | 0 |
-| Voids and management 20% | 88 | 0 |
-| Voids and management 25% | 57 | 0 |
-| Rent uplift 10% | 156 | 5 |
-| Rent uplift 10%, voids and management 20% | 132 | 2 |
-| Budget £150,000 | 88 | 0 |
-| Budget £200,000 | 133 | 1 |
-| Budget £250,000 | 151 | 2 |
-| Budget £180,000 including non-resident stamp duty | 102 | 0 |
-| Yield threshold 5% | 165 | 10 |
-| Yield threshold 7% | 51 | 0 |
+| Change | **Pass all** | If the budget must also cover non-resident stamp duty | Without the real growth screen |
+|---|---:|---:|---:|
+| **Defaults** | **0** | 0 | 3 |
+| Voids and management 15% | 3 | 3 | 8 |
+| Voids and management 10% | 6 | 6 | 16 |
+| Voids and management 0% | 36 | 34 | 73 |
+| Voids and management 0%, no service charge | 46 | 43 | 119 |
+| Service charge £0 | 1 | 1 | 17 |
+| Service charge £1,857 (the mean) | 0 | 0 | 2 |
+| Net yield 5.5% | 3 | 3 | 11 |
+| Net yield 5% | 16 | 15 | 28 |
+| Net yield 4.5% | 16 | 15 | 28 |
+| Rent uplift 10% | 5 | 5 | 13 |
+| Rent uplift 20% | 21 | 19 | 44 |
+| Budget £250,000 | 0 | 0 | 4 |
+| Mortgage rate 4.5% | 0 | 0 | 3 |
+| Mortgage rate 6.5% | 0 | 0 | 3 |
+| Mortgage rate 7% | 0 | 0 | 1 |
+| Net yield 5%, mortgage rate 5% | 20 | 18 | 34 |
 
-**At the defaults, the interest cover screen never decides anything.** With a 75% loan and 1.25 cover, a rate of 5.5% needs a gross yield of only 5.16%, so every area that reaches 6% already passes. Cover starts to matter above a rate of **6.4%**, or once voids and management pass about 14%.
+- **Budget including stamp duty: 0 at the defaults,** so it does not change the headline.
+- **The result turns on net yield, voids and rent, not on budget or mortgage rate.** At 15% voids or a 5.5% net yield, the same three areas pass: Mansfield, Burnley and Stoke-on-Trent.
+- **Interest cover does not change the result at 5.5%.** It needs a net yield of 5.16%, below the 6% already asked for. It starts to matter above a rate of about **6.4%**, or when the yield threshold is set below 5.16%.
+- **The rent used is cautious.** It is the ONS average for all current tenancies, usually below rent on a new let. This pushes the count down.
 
 ## 3. How each figure is calculated
 
 | Calculation | Rule |
 |---|---|
-| **Gross yield** | 12 months of ONS average rent / median sold price, same area, months and home type. Labelled "conservative" because the rent is for all current tenancies, not new lets |
+| **Net rent** | 12 months of ONS average rent x (1 + uplift) x (1 - voids and management) - service charge (flats only) |
+| **Net yield** | Net rent / median sold price, same area, months and home type. **Not after all costs:** ground rent, repairs, insurance, mortgage interest and tax are not taken off |
 | **Minimum sample** | Under 100 sales in the period: hidden. 100-199: shown with a warning. Both limits are settings |
-| **Interest cover** | Passes if rent >= 1.25 x LTV x price x rate, interest-only. **The default uses gross rent.** When voids and management are set above 0, it uses **net** rent, after them |
-| **Real growth** | Price growth divided by CPIH growth, from 2015 to the 12 months to June 2026. Average CPIH rose 40.1% |
+| **Interest cover** | Passes if **net rent** >= 1.25 x LTV x price x rate, interest-only |
+| **Real growth** | Price growth divided by CPIH growth, from 2015 to the 12 months to June 2026. Average CPIH rose 40.1%. No result, so no pass, if 2015 had under 100 sales |
 | **Naira multiple** | £ price multiple x exchange-rate multiple. **Price only: rent is not included,** nor are tax, fees or a mortgage |
 
 Definitions and warnings are in the [metric dictionary](metric_dictionary.md).
+
+**Methods note on "all types".** A row with all home types mixed is kept for context and never counted in the headline. It compares one mix of homes sold with a different mix of homes rented, and has no service charge taken off. At the defaults, no authority passes on it.
+
+### Service charge assumption
+
+| Item | Detail |
+|---|---|
+| **Default** | **£1,500 a year, flats only, same in every area.** A reader can change it from £0 to £6,000 |
+| Source | [English Housing Survey 2023 to 2024: leasehold experience fact sheet](https://www.gov.uk/government/statistics/english-housing-survey-2023-to-2024-leasehold-experience-fact-sheet/english-housing-survey-2023-to-2024-leasehold-experience-fact-sheet), published 17 July 2025, updated 7 July 2026, read 25 December 2026 |
+| Figure used | Median for flats, among leaseholders who pay a charge. The mean is £1,857 |
+| London and the rest of England | Medians £1,865 and £1,300 |
+| **Limits** | England only, so it is an assumption for Wales. Reported by people living in the homes they own, not by landlords. No local figures |
+
+No reliable figure for landlords, for Wales or for each authority was found. The headline is also 0 at the mean.
+
+## 4. Naira view (not used in the headline)
+
+**A 2015 purchase in a typical area is worth 8.7×, of which 5.96× is the exchange rate alone.** The rest is a 1.46 times rise in the price in pounds.
+
+- **Price only:** no rent, tax, fees or mortgage.
+- **Not adjusted for inflation in Nigeria.** Prices there rose too, so this is not a real gain. Nigeria's statistics office rebased its CPI to 2024 and says the new series is [not directly comparable](https://microdata.nigerianstat.gov.ng/index.php/catalog/154/download/1156/Highlights%20of%20CPI%20Rebasing%20Result.pdf) with the old one. We found no official linked series for 2015 to 2026, so no adjustment is offered.
+- **Exchange-rate date:** CBN official rate, monthly median for **June 2026**, ₦1,821.995 to £1. The budget of £180,000 is **₦327,959,100**.
 
 ### Naira example: Lincoln, the middle area
 
@@ -92,11 +145,10 @@ Definitions and warnings are in the [metric dictionary](metric_dictionary.md).
 
 - **Property explains 17.5% of the gain and the exchange rate 82.5%.** The logs add up exactly (0.379 + 1.785 = 2.165, rounded), so nothing is counted twice.
 - **Range across 317 areas:** 5.7 times (Kensington and Chelsea) to 11.0 times (Manchester). In four areas the price fell in pounds, so the whole naira gain came from the exchange rate. Their share is left blank.
-- **This is not a real gain.** Prices in Nigeria rose too, and that is not taken off.
 - **The purchase month matters.** The default is June 2015, the middle of the year. The exchange-rate multiple is 7.18 for January 2015 and 5.94 for August 2015.
 - The June 2026 value uses the median for the 12 months to June 2026, because single months have too few sales in most areas.
 
-## 4. Stamp duty
+## 5. Stamp duty
 
 **Assumption:** the buyer already owns another home, in the UK or abroad. Checked on 25 December 2026.
 
@@ -125,21 +177,22 @@ Definitions and warnings are in the [metric dictionary](metric_dictionary.md).
 | England, 2% non-resident surcharge; none in Wales | [GOV.UK, SDLT for non-UK residents](https://www.gov.uk/guidance/rates-of-stamp-duty-land-tax-for-non-uk-residents) | In force from 1 April 2021; page updated 1 April 2025 |
 | Wales, higher rates | [legislation.gov.uk, WSI 2018/128, Schedule, Table 2](https://www.legislation.gov.uk/wsi/2018/128/schedule) | In force from 11 December 2024; no outstanding changes listed |
 | No higher rates below £40,000, Wales | [legislation.gov.uk, 2017 Act, Schedule 5](https://www.legislation.gov.uk/anaw/2017/1/schedule/5) | Current version |
+| Wales, higher rates up to £750,000 | [gov.wales, LTT rates and bands](https://www.gov.wales/land-transaction-tax-rates-and-bands), **confirmed by the project owner's manual check, 25 December 2026** | Effective on or after 11 December 2024 |
 
-**The Welsh Revenue Authority's own page could not be read.** gov.wales refuses automated requests, and we did not try to get round that. The Welsh rates come from the law itself. Please open the [Welsh rates page](https://www.gov.wales/land-transaction-tax-rates-and-bands) once to confirm.
+gov.wales refuses automated requests, so that page was checked by hand. It matches the law on legislation.gov.uk.
 
-## 5. The cut-off
+## 6. The cut-off
 
 - **One date, 30 June 2026, controls every dashboard view.** A test reads every date column in every view, and another moves the date and checks that the views follow.
 - **Yearly rows stop at 2025.** The last row is "12 months to Jun 2026".
-- **January to June 2026 and all of 2025 are labelled "Provisional".**
+- **January to June 2026 and all of 2025 are labelled "Provisional",** and 2025 stays so until a later release settles it.
 - **Later dates remain in four views only:** `trust_month`, two UK HPI validation views, and `lagos_card`.
 
-## 6. What changed in the warehouse
+## 7. What changed in the warehouse
 
 | Change | Detail |
 |---|---|
-| New for the screener | `la_yield` (19,080 rows: 318 areas x 12 periods x 5 home types), `screener_default`, `dim_period`, `parameter`, `stamp_duty_band` |
+| New for the screener | `la_yield` (19,080 rows: 318 areas x 12 periods x 5 home types), `screener_default`, `headline_default`, `dim_period`, `parameter`, `stamp_duty_band` |
 | New for the Naira page | `naira_lens`, `naira_headline`, `lagos_card` |
 | New for the trust page | `trust_month`, with the labels that move with each release |
 | Validation page only | `pbi.hpi` is now `pbi.validation_hpi_price` |
@@ -148,25 +201,24 @@ Definitions and warnings are in the [metric dictionary](metric_dictionary.md).
 - **Settings, cut-off and tax bands** are in one file, [dashboard_settings.json](dashboard_settings.json).
 - **Lagos card:** ₦94.3 million (lowest area), ₦321.4 million (middle) and ₦1,658.2 million (highest). Average asking prices, all homes and sizes.
 
-## 7. How far to trust these figures
+## 8. How far to trust these figures
 
 - **Rent is the weakest input.** ONS estimates local rents with a model and labels them "in development". The average covers all tenancies, not what a new tenant would pay.
+- **20% for voids and management is an assumption,** not a measured figure.
 - **Price and rent are for different homes:** those sold and those rented. An average rent is set against a median price.
 - **The latest 12 months are provisional.** Few new builds from 2026 are registered, which can lower the median price and so raise the yield.
-- **32 of the 94 passing flat markets have under 200 sales.**
-- **Averages hide streets.** An authority that passes has homes that would fail, and the reverse.
+- **Averages hide streets.** An authority that fails has homes that would pass, and the reverse.
 
-## 8. Tests
+## 9. Tests
 
 `python -m pytest tests/test_calculations.py`
 
-- **Hand-worked examples:** interest cover (including exactly enough rent, and one penny short), stamp duty in England and Wales (one is HMRC's own example), and the naira split.
+- **Hand-worked examples:** net yield for a house and a flat, interest cover (including exactly enough rent, and one penny short), stamp duty in England and Wales, and the naira split.
 - **Worked out again from the source files:** every yearly rent, and every 12-month median, count and mean.
-- **Rules:** sample limits, screens at two groups of settings, the cut-off, and Lagos shown in one card only.
-- **Found and fixed:** the "highest rate" column was 100 times too small. No screen used it.
+- **Screens and headline:** worked out again in Python at three groups of settings. One home type must pass everything, and "all types" is never counted.
+- **This report:** the headline and every row of the settings table are compared with the database.
 
-## 9. Decisions for you
+## 10. Decisions for you
 
-1. **What should the headline count?** I suggest "at least one home type passes" (119), with home type as the first choice on the page. The "all types" figure (0) mixes different markets.
-2. **Does the £180,000 budget include stamp duty?** It is a purchase price for now. If it must also cover the non-resident tax, 102 areas pass instead of 119.
-3. **Should voids and management start at 0%?** At 0% the interest cover screen has no effect. At 20%, 88 authorities pass instead of 119.
+1. **Do you want to lead with 0?** It is the honest result of the agreed defaults, and I did not change them to get another number. I suggest showing the 0 with the three nearest misses beside it, and letting the reader move the settings.
+2. **Should the title change too?** It still says "UK Local Authorities". The headline now says "England & Wales local authorities".

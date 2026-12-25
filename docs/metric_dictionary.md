@@ -10,10 +10,10 @@ Version 2, 25 December 2026, after the pivot. Scope and labelling rules are in [
 |---|---|---|---|
 | **S1** | Median sold price | Q1 | Screener |
 | **S2** | Yearly rent | Q1 | Screener |
-| **S3** | Gross yield (conservative) | Q1, Q3 | Screener |
+| **S3** | Net yield, and gross yield (conservative) | Q1, Q3 | Screener |
 | **S4** | Interest cover | Q2 | Screener |
 | **S5** | Passes every screen | Q1 | Screener, headline |
-| **S6** | Real price growth | Q3 | Growth page |
+| **S6** | Real price growth | Q1, Q3 | Screener, growth page |
 | **S7** | Stamp duty and cash needed | Q1 | Screener |
 | **N1** | Naira multiple, with property and exchange-rate parts | Q4 | Naira page |
 | **N2** | Budget in naira | Q4 | Headline |
@@ -37,33 +37,37 @@ Version 2, 25 December 2026, after the pivot. Scope and labelling rules are in [
 - **Formula:** sum of the 12 monthly ONS PIPR rents for the same area, home type and months.
 - **Caveats:** the average of **all current tenancies**, so it is usually below rent on a new let. ONS estimates each local figure with a model. No figures for City of London or Isles of Scilly. See R1.
 
-### S3. Gross yield (conservative)
-- **Formula:** S2 / S1. With a rent uplift: S2 x (1 + uplift) / S1.
+### S3. Net yield, and gross yield
+- **Gross yield (conservative):** S2 x (1 + uplift) / S1. Shown for context. Not a screen.
+- **Net rent:** S2 x (1 + uplift) x (1 - voids and management) - service charge.
+- **Net yield:** net rent / S1. **This is the screen.** Passes at 6% or more.
+- **Voids and management:** 20%, an assumption.
+- **Service charge:** flats only, £1,500 a year in every area. It is the median for flats in the [English Housing Survey 2023 to 2024](https://www.gov.uk/government/statistics/english-housing-survey-2023-to-2024-leasehold-experience-fact-sheet/english-housing-survey-2023-to-2024-leasehold-experience-fact-sheet) (published 17 July 2025, updated 7 July 2026).
 - **Caveats:**
-  - **Gross:** before service charge, ground rent, repairs, agency fees, empty months and tax. This matters most for **flats**, which usually have service charges.
+  - **Not after all costs.** Ground rent, repairs, insurance, mortgage interest and tax are not taken off.
+  - **The service charge is not local.** The survey covers England only, and people living in the homes they own. Real charges vary widely.
   - An **average** rent over a **median** price, from different homes: those rented and those sold.
-  - **"All types" mixes two different markets.** Homes for rent are more often flats; homes sold are more often houses. Compare one home type at a time.
+  - **"All types" mixes two different markets,** and has no service charge taken off. Compare one home type at a time.
 
 ### S4. Interest cover
-- **Formula:** rent used / yearly interest, on an interest-only loan.
-  - Rent used = S2 x (1 + uplift) x (1 - voids and management)
-  - Yearly interest = S1 x LTV x mortgage rate
-- **Passes** when rent used is at least 1.25 x yearly interest.
-- **Gross or net:** the default for voids and management is 0%, so **the default test uses gross rent**. When the reader sets it above 0, the test uses **net** rent. Net here means after voids and management only.
+- **Formula:** net rent (S3) / yearly interest, on an interest-only loan. Yearly interest = S1 x LTV x mortgage rate.
+- **Passes** when net rent is at least 1.25 x yearly interest.
 - **Highest rate:** the mortgage rate at which cover is exactly 1.25.
-- **How it relates to S3:** at 75% LTV and 1.25 cover, the test needs a gross yield of 0.9375 x the mortgage rate. That is 5.16% at a rate of 5.5%. **So with a 6% yield threshold, interest cover only starts to matter above a rate of 6.4%,** or when voids and management are taken off.
+- **How it relates to S3:** at 75% LTV and 1.25 cover, the test needs a net yield of 0.9375 x the mortgage rate. That is 5.16% at a rate of 5.5%. **So with a 6% net yield threshold, interest cover only starts to matter above a rate of 6.4%.**
 - **Caveat:** not a lending decision. Lenders set their own rates, cover and stress tests, and terms for non-residents differ.
 
 ### S5. Passes every screen
-- **Formula:** all four are true: price and rent are available; S1 is within budget; S3 meets the threshold; S4 passes.
-- **Headline:** the number of local authorities where **at least one single home type** passes. The "all types" result is shown beside it.
-- **Budget** is a purchase price. Stamp duty, fees and repairs are extra.
+- **Formula:** all five are true for the **same home type**: price and rent are available; S1 is within budget; S3 net yield meets the threshold; S4 passes; S6 is above 0 since 2015.
+- **Headline:** the number of England & Wales local authorities where **at least one single home type** passes. "All types" is never counted.
+- **Budget** is a purchase price. Stamp duty, fees and repairs are extra. The count with non-resident stamp duty inside the budget is a sensitivity figure.
+- **No 2015 price, no pass:** growth cannot be worked out if 2015 had under 100 sales.
 
 ### S6. Real price growth
 - **Formula:** (S1 at the end / S1 at the start) / (average CPIH at the end / average CPIH at the start) - 1
 - **Default window:** 2015 to the 12 months to Jun 2026. Any two periods can be chosen: `real_price_gbp` at the end / at the start - 1.
 - **CPIH:** the ONS yearly average for a calendar year; the mean of the 12 monthly figures for the latest period.
 - **Per year:** over 10.5 years, from the middle of 2015 to the middle of the latest period.
+- **Flats:** prices fell in real terms in 98 of the 121 flat markets within the default budget. Show this warning beside flats.
 - **Caveats:** CPIH covers the whole UK. Growth is not adjusted for a change in the mix of homes sold. The latest period is provisional.
 
 ### S7. Stamp duty and cash needed
@@ -80,10 +84,11 @@ Version 2, 25 December 2026, after the pivot. Scope and labelling rules are in [
 - **Formula:** (S1, 12 months to Jun 2026 / S1, 2015) x (naira per £, June 2026 / naira per £, month of purchase)
 - **Split:** ln(naira multiple) = ln(£ price multiple) + ln(exchange-rate multiple). The two parts add up exactly.
 - **Property share:** ln(£ price multiple) / ln(naira multiple). Blank if the price in pounds fell.
+- **Wording:** "8.7×, of which 5.96× is the exchange rate alone" (typical area). Not used in the headline.
 - **Purchase month:** June 2015 by default, the middle of the year whose median is used. Other months use `fx_month`.
 - **Rent is not included.** This is **price only**: no rent, stamp duty, fees, mortgage or tax.
 - **Caveats:**
-  - **A naira multiple is not a real gain.** Most of it is the naira losing value, and prices in Nigeria rose too.
+  - **A naira multiple is not a real gain.** Most of it is the naira losing value. It is not adjusted for inflation in Nigeria: the CPI there was rebased to 2024, and no official linked series for 2015 to 2026 was found.
   - Uses the CBN official rate. The rate a buyer really paid may have been different.
   - A mortgage in pounds would change the result.
 

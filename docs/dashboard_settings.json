@@ -7,19 +7,29 @@
   {"name": "icr_required", "default": 1.25, "min": 1, "max": 2, "step": 0.05, "unit": "times", "note": "Rent must be at least this many times the interest. Lenders set their own"},
   {"name": "ltv_pct", "default": 75, "min": 40, "max": 80, "step": 5, "unit": "% of price", "note": "Loan as a share of the price. The rest is the deposit"},
   {"name": "rent_uplift_pct", "default": 0, "min": -10, "max": 40, "step": 1, "unit": "%", "note": "Raises the ONS average rent towards rent on a new let. 0 keeps the conservative figure"},
-  {"name": "voids_management_pct", "default": 0, "min": 0, "max": 40, "step": 1, "unit": "% of rent", "note": "Empty months, letting and management. Taken off rent for the interest cover test only. At 0 the test uses gross rent"},
+  {"name": "voids_management_pct", "default": 20, "min": 0, "max": 40, "step": 1, "unit": "% of rent", "note": "Empty months, letting and management. An assumption. Taken off rent for the net yield and for interest cover"},
+  {"name": "service_charge_flat_gbp", "default": 1500, "min": 0, "max": 6000, "step": 100, "unit": "GBP a year", "note": "Flats only. One national figure for every area: median paid by owner-occupiers in flats, England, 2023-24 (English Housing Survey). Real charges vary widely"},
   {"name": "budget_gbp", "default": 180000, "min": 50000, "max": 1000000, "step": 5000, "unit": "GBP", "note": "Highest purchase price. Does not include stamp duty or fees"},
-  {"name": "yield_threshold_pct", "default": 6, "min": 2, "max": 12, "step": 0.25, "unit": "%", "note": "Lowest gross yield, after any rent uplift and before voids and management"},
+  {"name": "net_yield_threshold_pct", "default": 6, "min": 2, "max": 12, "step": 0.25, "unit": "%", "note": "Lowest net yield: rent after uplift, voids, management and the flat service charge, over price"},
   {"name": "min_sales_shown", "default": 100, "min": 30, "max": 500, "step": 10, "unit": "sales", "note": "Prices based on fewer sales in the period are hidden"},
   {"name": "min_sales_unflagged", "default": 200, "min": 30, "max": 1000, "step": 10, "unit": "sales", "note": "Prices based on fewer sales are shown with a warning"}
  ],
+ "service_charge_source": {
+  "figure": "Flats: median 1,500 and mean 1,857 pounds a year, among owner-occupier leaseholders who pay a service charge. England, 2023-24",
+  "title": "English Housing Survey 2023 to 2024: leasehold experience fact sheet, Annex Table 1.4",
+  "published": "2025-07-17", "updated": "2026-07-07", "checked_on": "2026-12-25",
+  "url": "https://www.gov.uk/government/statistics/english-housing-survey-2023-to-2024-leasehold-experience-fact-sheet/english-housing-survey-2023-to-2024-leasehold-experience-fact-sheet",
+  "limits": "Reported by residents, England only, not landlords, and not local. Ground rent and repairs inside the flat are not included"
+ },
  "stamp_duty": {
   "assumption": "The buyer already owns another home, in the UK or abroad, and is an individual buying one freehold or long-leasehold home.",
   "England": {"tax": "Stamp Duty Land Tax", "valid_from": "2025-04-01", "checked_on": "2026-12-25", "non_resident_extra_pct": 2,
    "source_url": "https://www.gov.uk/guidance/stamp-duty-land-tax-buying-an-additional-residential-property",
+   "confirmation": "Read on GOV.UK, 25 December 2026",
    "bands": [[0, 125000, 5], [125000, 250000, 7], [250000, 925000, 10], [925000, 1500000, 15], [1500000, null, 17]]},
   "Wales": {"tax": "Land Transaction Tax", "valid_from": "2024-12-11", "checked_on": "2026-12-25", "non_resident_extra_pct": 0,
    "source_url": "https://www.legislation.gov.uk/wsi/2018/128/schedule",
+   "confirmation": "Bands up to 750,000 pounds confirmed on gov.wales by the project owner, manual check, 25 December 2026",
    "bands": [[0, 180000, 5], [180000, 250000, 8.5], [250000, 400000, 10], [400000, 750000, 12.5], [750000, 1500000, 15], [1500000, null, 17]]}
  }
 }

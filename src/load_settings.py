@@ -20,8 +20,8 @@ def load(c) -> None:
     for country in ("England", "Wales"):
         t = SETTINGS["stamp_duty"][country]
         for low, high, rate in t["bands"]:
-            run(c, "INSERT dw.stamp_duty_band VALUES (?,?,?,?,?,?,?,?,?)", country, low, high, rate, t["non_resident_extra_pct"], t["tax"],
-                t["valid_from"], t["source_url"], t["checked_on"])
+            run(c, "INSERT dw.stamp_duty_band VALUES (?,?,?,?,?,?,?,?,?,?)", country, low, high, rate, t["non_resident_extra_pct"], t["tax"],
+                t["valid_from"], t["source_url"], t["checked_on"], t["confirmation"])
 
 
 if __name__ == "__main__":

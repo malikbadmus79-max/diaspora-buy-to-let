@@ -43,26 +43,47 @@ def rows(c, sql: str, *args) -> list[tuple]:
     return [tuple(r) for r in c.execute(sql, *args).fetchall()]
 
 
-# Interest cover: rent x (1 + uplift) x (1 - voids) >= 1.25 x LTV x price x rate
+# Net rent = rent x (1 + uplift) x (1 - voids and management) - service charge. Net yield and interest cover both use it
 
-@pytest.mark.parametrize("rent, price, rate, ltv, uplift, voids, interest, used, passes", [
+@pytest.mark.parametrize("rent, price, rate, ltv, uplift, voids, charge, interest, net, covered", [
     # 75% of 160,000 = 120,000; at 5.5% the interest is 6,600; 1.25 times that is 8,250
-    (8250.00, 160000, 5.5, 75, 0, 0, 6600, 8250.00, True),     # exactly enough
-    (8249.99, 160000, 5.5, 75, 0, 0, 6600, 8249.99, False),    # one penny short
-    (8250.00, 160000, 5.5, 75, 0, 10, 6600, 7425.00, False),   # 10% off for voids and management: net rent decides
-    (8250.00, 160000, 5.5, 75, 20, 10, 6600, 8910.00, True),   # 8,250 x 1.2 x 0.9
-    (8250.00, 160000, 5.5, 50, 0, 40, 4400, 4950.00, False),   # needs 5,500
-    (8250.00, 160000, 4.0, 50, 0, 40, 3200, 4950.00, True)])   # needs 4,000
-def test_interest_cover(db, rent, price, rate, ltv, uplift, voids, interest, used, passes):
-    r = rows(db, "SELECT rent_used_gbp, annual_interest_gbp, cover_ratio, highest_rate_pct, passes FROM agg.interest_cover(?,?,?,?,?,?,1.25)",
-             rent, price, rate, ltv, uplift, voids)[0]
-    assert (float(r[0]), float(r[1]), r[4]) == (used, interest, passes)
-    assert float(r[2]) == pytest.approx(used / interest, abs=1e-4)
-    assert float(r[3]) == pytest.approx(100 * used / (1.25 * ltv / 100 * price), abs=1e-4)  # at this rate, cover is exactly 1.25
+    (8250.00, 160000, 5.5, 75, 0, 0, 0, 6600, 8250.00, True),      # exactly enough
+    (8249.99, 160000, 5.5, 75, 0, 0, 0, 6600, 8249.99, False),     # one penny short
+    (8250.00, 160000, 5.5, 75, 0, 10, 0, 6600, 7425.00, False),    # 10% off for voids and management
+    (8250.00, 160000, 5.5, 75, 20, 10, 0, 6600, 8910.00, True),    # 8,250 x 1.2 x 0.9
+    (12187.50, 160000, 5.5, 75, 0, 20, 1500, 6600, 8250.00, True), # a flat: 9,750 - 1,500, exactly enough
+    (12187.50, 160000, 5.5, 75, 0, 20, 1501, 6600, 8249.00, False),
+    (8250.00, 160000, 5.5, 50, 0, 40, 0, 4400, 4950.00, False),    # needs 5,500
+    (8250.00, 160000, 4.0, 50, 0, 40, 0, 3200, 4950.00, True)])    # needs 4,000
+def test_interest_cover(db, rent, price, rate, ltv, uplift, voids, charge, interest, net, covered):
+    r = rows(db, "SELECT net_rent_gbp, annual_interest_gbp, cover_ratio, highest_rate_pct, meets_cover FROM agg.net_return(?,?,?,?,?,?,?,1.25,6)",
+             rent, price, rate, ltv, uplift, voids, charge)[0]
+    assert (float(r[0]), float(r[1]), r[4]) == (net, interest, covered)
+    assert float(r[2]) == pytest.approx(net / interest, abs=1e-4)
+    assert float(r[3]) == pytest.approx(100 * net / (1.25 * ltv / 100 * price), abs=1e-4)  # at this rate, cover is exactly 1.25
 
 
-def test_interest_cover_without_rent_does_not_pass(db):
-    assert rows(db, "SELECT cover_ratio, passes FROM agg.interest_cover(NULL, 160000, 5.5, 75, 0, 0, 1.25)") == [(None, False)]
+@pytest.mark.parametrize("rent, charge, net_yield, passes", [
+    (7500.00, 0, 6.0, True),        # a house at 100,000: 7,500 x 0.8 = 6,000
+    (7499.99, 0, 5.999992, False),
+    (7500.00, 1500, 4.5, False),    # the same rent for a flat: 6,000 - 1,500
+    (9375.00, 1500, 6.0, True),     # a flat needs 9,375
+    (9374.99, 1500, 5.999992, False)])
+def test_net_yield(db, rent, charge, net_yield, passes):
+    r = rows(db, "SELECT net_yield_pct, meets_yield FROM agg.net_return(?, 100000, 5.5, 75, 0, 20, ?, 1.25, 6)", rent, charge)[0]
+    assert float(r[0]) == pytest.approx(net_yield, abs=1e-4) and r[1] is passes
+
+
+def test_without_rent_nothing_passes(db):
+    assert rows(db, "SELECT net_yield_pct, cover_ratio, meets_yield, meets_cover FROM agg.net_return(NULL, 160000, 5.5, 75, 0, 0, 0, 1.25, 6)") == [(None, None, False, False)]
+
+
+def test_service_charge_is_for_flats_only(db):
+    assert {(r[0], float(r[1])) for r in rows(db, "SELECT DISTINCT property_type_key, service_charge_gbp FROM pbi.screener_default")} == {(1, 0), (2, 0), (3, 0), (4, 1500), (6, 0)}
+    assert one(db, "SELECT property_type_name FROM dw.dim_property_type WHERE property_type_key = 4").startswith("Flat")
+    # The warning is on every flat row, and says so where prices fell
+    flats = rows(db, "SELECT real_growth_pct, warning FROM pbi.screener_default WHERE property_type_key = 4")
+    assert all("service charge is one national assumption" in w and ("fell in real terms" in w) == (g is not None and g < 0) for g, w in flats)
 
 
 # Stamp duty for a buyer who already owns a home
@@ -154,7 +175,7 @@ def test_sample_rule(db):
     assert got["Shown with care: small sample"][:2] == (100, 199) and got["Shown"][0] == 200
     assert all(v[2] == v[3] for k, v in got.items() if not k.startswith("Hidden"))
     # Nothing worked out from a hidden price, in the screener or in naira
-    assert one(db, "SELECT COUNT(*) FROM pbi.screener_default WHERE sale_count < 100 AND (passes_all = 1 OR gross_yield_pct IS NOT NULL OR cover_ratio IS NOT NULL OR stamp_duty_non_resident_gbp IS NOT NULL)") == 0
+    assert one(db, "SELECT COUNT(*) FROM pbi.screener_default WHERE sale_count < 100 AND (passes_all = 1 OR gross_yield_pct IS NOT NULL OR net_yield_pct IS NOT NULL OR cover_ratio IS NOT NULL OR stamp_duty_non_resident_gbp IS NOT NULL)") == 0
     assert one(db, "SELECT COUNT(*) FROM pbi.naira_lens WHERE sample_status LIKE 'Hidden%' AND naira_multiple IS NOT NULL") == 0
 
 
@@ -179,26 +200,85 @@ def test_real_growth(db):
         assert float(r1) / float(r0) == pytest.approx(multiple, abs=1e-5) and r1 == p1
 
 
+SCREEN = "agg.screen(?,?,?,?,?,1.25,?,?,2015)"
+AGREED = {"rate": 5.5, "uplift": 0, "voids": 20, "charge": 1500, "ltv": 75, "budget": 180000, "threshold": 6}
+
+
+def passing(c, rule: str = "passes_all = 1", **change) -> int:
+    """Local authorities where at least one single home type meets the rule."""
+    return one(c, f"SELECT COUNT(DISTINCT geography_key) FROM {SCREEN} WHERE property_type_key <> 6 AND {rule}", *{**AGREED, **change}.values())
+
+
 def test_screens(db):
-    """Each screen worked out again in Python, at the defaults and at other settings."""
-    for rate, uplift, voids, ltv, budget, threshold in ((5.5, 0, 0, 75, 180000, 6), (6.5, 10, 20, 60, 250000, 5)):
-        got = rows(db, "SELECT median_price_gbp, annual_rent_gbp, has_data, within_budget, meets_yield, meets_cover, passes_all FROM agg.screen(?,?,?,?,1.25,?,?,2015)",
-                   rate, uplift, voids, ltv, budget, threshold)
+    """Each screen worked out again in Python from prices, rents and CPIH, at the defaults and at other settings."""
+    start = dict(((r[0], r[1]), r[2]) for r in rows(db, "SELECT geography_key, property_type_key, median_price_gbp FROM pbi.la_yield WHERE period_key = 20150101"))
+    for change in ({}, {"rate": 6.5, "uplift": 10, "voids": 10, "charge": 1000, "ltv": 60, "budget": 250000, "threshold": 5}, {"voids": 0, "charge": 0}):
+        k = {**AGREED, **change}
+        got = rows(db, "SELECT geography_key, property_type_key, median_price_gbp, annual_rent_gbp, has_data, within_budget, meets_yield, meets_cover, meets_growth, passes_all "
+                       f"FROM {SCREEN}", *k.values())
         assert len(got) == 318 * 5
-        for price, rent, *flags in got:
+        areas = set()
+        for area, kind, price, rent, *flags in got:
             if price is None or rent is None:
-                assert flags[0] == 0 and flags[4] is False
+                assert flags[0] == 0 and flags[5] is False
                 continue
-            price, rent = float(price), float(rent) * (1 + uplift / 100)
-            want = [1, int(price <= budget), int(100 * rent / price >= threshold - 1e-9), int(rent * (1 - voids / 100) >= 1.25 * ltv / 100 * price * rate / 100 - 1e-6)]
+            price, first = float(price), start[(area, kind)]
+            net = float(rent) * (1 + k["uplift"] / 100) * (1 - k["voids"] / 100) - (k["charge"] if kind == 4 else 0)
+            want = [1, int(price <= k["budget"]), int(100 * net / price >= k["threshold"] - 1e-9), int(net >= 1.25 * k["ltv"] / 100 * price * k["rate"] / 100 - 1e-6),
+                    int(first is not None and price / float(first) > 1.40125)]  # CPIH: 140.125 against 100 in 2015
             assert flags == [*want, all(want)]
+            if all(want) and kind != 6:
+                areas.add(area)
+        assert len(areas) == passing(db, **change)
+
+
+def test_one_home_type_must_pass_everything(db):
+    """With voids and charges at 0, some areas meet every screen only by mixing home types. They are not counted."""
+    each = " INTERSECT ".join(f"SELECT geography_key FROM {SCREEN} WHERE property_type_key <> 6 AND has_data = 1 AND {f} = 1"
+                              for f in ("within_budget", "meets_yield", "meets_cover", "meets_growth"))
+    loose = {**AGREED, "voids": 0, "charge": 0}
+    mixed = len(rows(db, each, *(list(loose.values()) * 4)))
+    assert mixed > passing(db, voids=0, charge=0) > 0
+
+
+def test_headline_view(db):
+    got = rows(db, "SELECT local_authorities, passing, passing_budget_includes_duty, passing_without_growth_screen, passing_without_yield_screen FROM pbi.headline_default")
+    others = "has_data * within_budget * meets_cover"
+    assert got == [(318, passing(db), passing(db, "passes_all = 1 AND within_budget_with_duty = 1"), passing(db, f"{others} * meets_yield = 1"), passing(db, f"{others} * meets_growth = 1"))]
+
+
+def test_headline_leaves_out_all_types(rolled_back):
+    """Settings under which 'all types' rows pass: the headline still counts single home types only."""
+    c = rolled_back
+    run(c, "UPDATE dw.parameter SET default_value = 3 WHERE parameter_name = 'net_yield_threshold_pct'; UPDATE dw.parameter SET default_value = 3 WHERE parameter_name = 'mortgage_rate_pct'")
+    single, all_types = rows(c, "SELECT COUNT(DISTINCT IIF(property_type_key <> 6, geography_key, NULL)), COUNT(DISTINCT IIF(property_type_key = 6, geography_key, NULL)) FROM pbi.screener_default WHERE passes_all = 1")[0]
+    assert all_types > 0 and one(c, "SELECT passing FROM pbi.headline_default") == single
+
+
+def test_interest_cover_only_matters_above_6_4(db):
+    """6% / (1.25 x 75%) = 6.4%: up to that rate, every home type that meets the yield screen also meets cover."""
+    lost = f"SELECT COUNT(*) FROM {SCREEN} WHERE meets_yield = 1 AND meets_cover = 0"
+    assert [one(db, lost, *{**AGREED, "rate": r}.values()) for r in (5.5, 6.4)] == [0, 0]
+    assert one(db, lost, *{**AGREED, "rate": 7}.values()) > 0
+    assert rows(db, "SELECT meets_yield, meets_cover FROM agg.net_return(7500, 100000, 6.4, 75, 0, 20, 0, 1.25, 6)") == [(True, True)]
+    assert rows(db, "SELECT meets_yield, meets_cover FROM agg.net_return(7500, 100000, 6.41, 75, 0, 20, 0, 1.25, 6)") == [(True, False)]
+
+
+def test_cash_needed(db):
+    """Deposit plus stamp duty for every area, and whether the budget would cover price plus duty."""
+    got = rows(db, "SELECT median_price_gbp, stamp_duty_non_resident_gbp, deposit_gbp, cash_needed_non_resident_gbp, within_budget_with_duty FROM pbi.screener_default WHERE median_price_gbp IS NOT NULL")
+    assert len(got) > 1200
+    for price, duty, deposit, cash, fits in got:
+        assert float(deposit) == pytest.approx(0.25 * float(price), abs=0.01) and cash == deposit + duty and fits == (price + duty <= 180000)
 
 
 def test_defaults_are_the_agreed_ones(db):
     assert {r[0]: float(r[1]) for r in rows(db, "SELECT parameter_name, default_value FROM pbi.parameter")} == {
-        "mortgage_rate_pct": 5.5, "icr_required": 1.25, "ltv_pct": 75, "rent_uplift_pct": 0, "voids_management_pct": 0, "budget_gbp": 180000,
-        "yield_threshold_pct": 6, "min_sales_shown": 100, "min_sales_unflagged": 200}
-    assert json.loads((ROOT / "docs" / "dashboard_settings.json").read_text(encoding="utf-8"))["cutoff_date"] == "2026-06-30"
+        "mortgage_rate_pct": 5.5, "icr_required": 1.25, "ltv_pct": 75, "rent_uplift_pct": 0, "voids_management_pct": 20, "service_charge_flat_gbp": 1500, "budget_gbp": 180000,
+        "net_yield_threshold_pct": 6, "min_sales_shown": 100, "min_sales_unflagged": 200}
+    settings = json.loads((ROOT / "docs" / "dashboard_settings.json").read_text(encoding="utf-8"))
+    assert settings["cutoff_date"] == "2026-06-30" and settings["service_charge_source"]["url"].startswith("https://www.gov.uk/")
+    assert "gov.wales" in one(db, "SELECT MAX(confirmation) FROM pbi.stamp_duty_band WHERE country_name = 'Wales'")
 
 
 # The cut-off
@@ -230,9 +310,18 @@ def test_lagos_is_one_labelled_card(db):
 
 
 def test_headlines_in_the_report(db):
-    """The main figures quoted in docs/phase5a_result.md."""
+    """The main figures and the whole settings table in docs/phase5a_result.md."""
     text = (ROOT / "docs" / "phase5a_result.md").read_text(encoding="utf-8")
-    areas = one(db, "SELECT COUNT(DISTINCT geography_key) FROM pbi.screener_default WHERE passes_all = 1 AND property_type_key <> 6")
-    all_types = one(db, "SELECT COUNT(*) FROM pbi.screener_default WHERE passes_all = 1 AND property_type_key = 6")
-    grew = one(db, "SELECT COUNT(DISTINCT geography_key) FROM pbi.screener_default WHERE passes_all = 1 AND property_type_key <> 6 AND real_growth_pct > 0")
-    assert f"**{areas} of 318**" in text and f"**{all_types} of 318**" in text and f"**{grew} of 318**" in text
+    assert f"**{passing(db)} of 318 England & Wales local authorities**" in text
+    assert one(db, "SELECT headline_text FROM pbi.naira_headline") in text
+    changes = {
+        "**Defaults**": {}, "Voids and management 15%": {"voids": 15}, "Voids and management 10%": {"voids": 10}, "Voids and management 0%": {"voids": 0},
+        "Voids and management 0%, no service charge": {"voids": 0, "charge": 0},
+        "Service charge £0": {"charge": 0}, "Service charge £1,857 (the mean)": {"charge": 1857}, "Net yield 5.5%": {"threshold": 5.5}, "Net yield 5%": {"threshold": 5},
+        "Net yield 4.5%": {"threshold": 4.5}, "Rent uplift 10%": {"uplift": 10}, "Rent uplift 20%": {"uplift": 20}, "Budget £250,000": {"budget": 250000},
+        "Mortgage rate 4.5%": {"rate": 4.5}, "Mortgage rate 6.5%": {"rate": 6.5}, "Mortgage rate 7%": {"rate": 7}, "Net yield 5%, mortgage rate 5%": {"threshold": 5, "rate": 5}}
+    for label, change in changes.items():
+        every, duty = passing(db, **change), passing(db, "passes_all = 1 AND within_budget_with_duty = 1", **change)
+        no_growth = passing(db, "has_data * within_budget * meets_yield * meets_cover = 1", **change)
+        row = next(line for line in text.splitlines() if line.startswith(f"| {label} |"))
+        assert [int(x.strip(" *")) for x in row.split("|")[2:5]] == [every, duty, no_growth], label

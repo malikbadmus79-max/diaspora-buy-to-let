@@ -14,7 +14,8 @@ Rules the dashboard must follow, and how to connect. Metric definitions are in [
 | **Everything stops at 30 June 2026** | The views apply one cut-off date. Only the trust and validation views and the Lagos card hold later months. Label the latest row "12 months to Jun 2026", never "2026" |
 | **Show `data_status` with every figure from 2025 on** | 2025 and January to June 2026 are "Provisional". New builds have no 2026 figures |
 | **Show `sample_status` in every screener tooltip** | 100-199 sales: "Shown with care". Under 100: hidden |
-| **Filter to one home type** | "All types" (key 6) is a separate row, not a total. Never add types together |
+| **Home type is the first selector** | Pick one. "All types" (key 6) is a separate row, not a total, and never counts in the headline |
+| **Show `warning` beside every flat** | The service charge is one national assumption, and most affordable flat markets lost value in real terms |
 | **Say "conservative" beside every yield** | Rents are for all current tenancies. `rent_note` holds the wording |
 | **Do not describe 2026 as a fall in sales or prices** | Sales are still being registered, and new builds, which usually cost more, are mostly missing |
 | **Use our own sales counts** | UK HPI volumes are in `validation_hpi_volume`, for the validation page only |
@@ -35,6 +36,7 @@ Rules the dashboard must follow, and how to connect. Metric definitions are in [
 | `dim_period` | 2015 to 2025 and "12 months to Jun 2026". Sort by `sort_order` |
 | `parameter` | Every setting: default, lowest, highest, step |
 | `stamp_duty_band` | Tax bands for England and Wales, with source and date checked |
+| `headline_default` | The headline count at the defaults, and the count with stamp duty inside the budget |
 | `screener_default` | The full result at the default settings. **Use it to check the measures** |
 | `naira_lens`, `naira_headline`, `fx_month` | Naira page |
 | `lagos_card` | The one Lagos card |
@@ -45,16 +47,19 @@ Rules the dashboard must follow, and how to connect. Metric definitions are in [
 | Measure | Formula |
 |---|---|
 | Gross yield | `annual_rent_gbp` x (1 + uplift) / `median_price_gbp` |
-| Rent used for cover | `annual_rent_gbp` x (1 + uplift) x (1 - voids and management) |
+| Net rent | `annual_rent_gbp` x (1 + uplift) x (1 - voids and management) - service charge (flats only, key 4) |
+| Net yield | Net rent / `median_price_gbp` |
 | Yearly interest | `median_price_gbp` x LTV x rate |
-| Interest cover passes | Rent used >= 1.25 x yearly interest |
-| Passes every screen | Price and rent not blank, price <= budget, yield >= threshold, and cover passes |
+| Interest cover passes | Net rent >= 1.25 x yearly interest |
+| Passes every screen | For one home type: price and rent not blank, price <= budget, **net** yield >= threshold, cover passes, and real growth since 2015 above 0 |
+| **Headline** | Count of local authorities where at least one home type, leaving out key 6, passes every screen. It ignores the home type selector |
+| Cash needed | Price x (1 - LTV) + stamp duty |
 | Real growth | `real_price_gbp` at the end / at the start - 1 |
 | Stamp duty | For each band below the price: (lower of price and `band_to_gbp`, minus `band_from_gbp`) x (`additional_home_pct` + `non_resident_extra_pct` for a non-resident). Use the area's own `country_name` |
 | Naira multiple | Price now / price then x June 2026 rate / purchase-month rate |
 
 - **The minimum sample is applied in the database.** To change it, edit `docs/dashboard_settings.json` and run `python src/load_settings.py`. Power BI can hide more rows, but it cannot show hidden prices.
-- **Voids and management do not change the gross yield,** only the interest cover.
+- **Naira wording:** use `headline_text` and `note` from `naira_headline`. Not part of the headline.
 
 ## 3. How Power BI connects
 
@@ -72,7 +77,7 @@ All rights belong to the database role **`pbi_read_role`**, not to any one login
 
 | Attempt by a member of the role | Result |
 |---|---|
-| Read any of the 24 `pbi` views | Allowed |
+| Read any of the 25 `pbi` views | Allowed |
 | Read any table or view in `dw`, `agg`, `etl` or `stg` | **Denied** |
 | Change or delete data, create a table, run a load procedure | **Denied** |
 | Open the other databases on this server | **Denied** |

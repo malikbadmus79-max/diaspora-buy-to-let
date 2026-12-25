@@ -147,7 +147,8 @@ SELECT MAX(IIF(parameter_name = 'mortgage_rate_pct', default_value, NULL)) AS mo
        MAX(IIF(parameter_name = 'ltv_pct', default_value, NULL)) AS ltv_pct,
        MAX(IIF(parameter_name = 'icr_required', default_value, NULL)) AS icr_required,
        MAX(IIF(parameter_name = 'budget_gbp', default_value, NULL)) AS budget_gbp,
-       MAX(IIF(parameter_name = 'yield_threshold_pct', default_value, NULL)) AS yield_threshold_pct,
+       MAX(IIF(parameter_name = 'net_yield_threshold_pct', default_value, NULL)) AS net_yield_threshold_pct,
+       MAX(IIF(parameter_name = 'service_charge_flat_gbp', default_value, NULL)) AS service_charge_flat_gbp,
        MAX(IIF(parameter_name = 'min_sales_shown', default_value, NULL)) AS min_sales_shown,
        MAX(IIF(parameter_name = 'min_sales_unflagged', default_value, NULL)) AS min_sales_unflagged
 FROM dw.parameter;
@@ -156,7 +157,7 @@ CREATE OR ALTER VIEW pbi.parameter AS
 SELECT parameter_name, default_value, min_value, max_value, step_value, unit, note FROM dw.parameter;
 GO
 CREATE OR ALTER VIEW pbi.stamp_duty_band AS
-SELECT country_name, band_from_gbp, band_to_gbp, additional_home_pct, non_resident_extra_pct, tax_name, valid_from, source_url, checked_on
+SELECT country_name, band_from_gbp, band_to_gbp, additional_home_pct, non_resident_extra_pct, tax_name, valid_from, source_url, checked_on, confirmation
 FROM dw.stamp_duty_band;
 GO
 /* Local authority x period x property type: one row for every combination, so an area with no sales or no rent still shows a reason.
@@ -199,16 +200,22 @@ JOIN agg.period_cpih c ON c.period_key = a.period_key
 CROSS JOIN (SELECT x.cpih_average FROM agg.period_cpih x JOIN agg.report_period p ON p.period_key = x.period_key AND p.is_latest_12_months = 1) latest;
 GO
 
-/* Interest cover on an interest-only loan. The rent used is after the uplift and after voids and management, so it is gross rent
-   only while both are 0. Passes when rent >= required cover x LTV x price x rate. Percentages are whole numbers: 5.5 means 5.5%. */
-CREATE OR ALTER FUNCTION agg.interest_cover (@annual_rent decimal(12,2), @price decimal(12,1), @rate_pct decimal(7,4), @ltv_pct decimal(7,4),
-    @uplift_pct decimal(7,4), @voids_pct decimal(7,4), @required decimal(5,3))
+/* Net rent, net yield and interest cover on an interest-only loan.
+   Net rent = rent x (1 + uplift) x (1 - voids and management) - service charge (flats only; the caller passes 0 for houses).
+   Net yield and interest cover both use it. Cover passes when net rent >= required cover x LTV x price x rate.
+   Percentages are whole numbers: 5.5 means 5.5%. Everything is kept in ten-thousandths until the end, so the tests are exact. */
+DROP FUNCTION IF EXISTS agg.interest_cover;   -- earlier name
+GO
+CREATE OR ALTER FUNCTION agg.net_return (@annual_rent decimal(12,2), @price decimal(12,1), @rate_pct decimal(7,4), @ltv_pct decimal(7,4),
+    @uplift_pct decimal(7,4), @voids_pct decimal(7,4), @service_charge decimal(9,2), @required decimal(5,3), @net_yield_pct decimal(7,4))
 RETURNS TABLE AS RETURN
-SELECT CONVERT(decimal(12,2), @annual_rent * (100 + @uplift_pct) * (100 - @voids_pct) / 10000) AS rent_used_gbp,
+SELECT CONVERT(decimal(12,2), n.net / 10000) AS net_rent_gbp, CONVERT(decimal(9,4), n.net / 100 / NULLIF(@price, 0)) AS net_yield_pct,
        CONVERT(decimal(12,2), @price * @ltv_pct * @rate_pct / 10000) AS annual_interest_gbp,
-       CONVERT(decimal(9,4), @annual_rent * (100 + @uplift_pct) * (100 - @voids_pct) / NULLIF(@price * @ltv_pct * @rate_pct, 0)) AS cover_ratio,
-       CONVERT(decimal(9,4), @annual_rent * (100 + @uplift_pct) * (100 - @voids_pct) / NULLIF(@required * @ltv_pct * @price, 0)) AS highest_rate_pct,
-       CONVERT(bit, IIF(@annual_rent * (100 + @uplift_pct) * (100 - @voids_pct) >= @required * @ltv_pct * @price * @rate_pct, 1, 0)) AS passes;
+       CONVERT(decimal(9,4), n.net / NULLIF(@price * @ltv_pct * @rate_pct, 0)) AS cover_ratio,
+       CONVERT(decimal(9,4), n.net / NULLIF(@required * @ltv_pct * @price, 0)) AS highest_rate_pct,
+       CONVERT(bit, IIF(n.net >= @net_yield_pct * 100 * @price, 1, 0)) AS meets_yield,
+       CONVERT(bit, IIF(n.net >= @required * @ltv_pct * @price * @rate_pct, 1, 0)) AS meets_cover
+FROM (SELECT @annual_rent * (100 + @uplift_pct) * (100 - @voids_pct) - @service_charge * 10000 AS net) n;
 GO
 /* Purchase tax for a buyer who already owns another home, anywhere in the world: SDLT in England, LTT in Wales.
    @non_resident = 1 adds the 2% surcharge, which exists in England only. Below 40,000 pounds no higher rates apply. */
@@ -219,37 +226,55 @@ SELECT CONVERT(decimal(12,2), CASE WHEN @price IS NULL THEN NULL WHEN @price < 4
 FROM dw.stamp_duty_band WHERE country_name = @country AND band_from_gbp < ISNULL(@price, 1);
 GO
 /* Every screen for the latest 12 months. Power BI repeats the same steps as measures, so that a reader can move the settings.
-   Screens: enough sales and a rent figure; price within budget; gross yield (after any rent uplift) at or above the threshold; interest cover. */
-CREATE OR ALTER FUNCTION agg.screen (@rate_pct decimal(7,4), @uplift_pct decimal(7,4), @voids_pct decimal(7,4), @ltv_pct decimal(7,4),
-    @required decimal(5,3), @budget decimal(12,1), @yield_pct decimal(7,4), @start_year int)
+   One row is one area and one home type, so passes_all means the SAME home type passes every screen:
+     enough sales and a rent figure; price within budget; net yield; interest cover; real price growth above 0 since the start year.
+   Real growth is blank, and not passed, if the start year had too few sales. */
+CREATE OR ALTER FUNCTION agg.screen (@rate_pct decimal(7,4), @uplift_pct decimal(7,4), @voids_pct decimal(7,4), @service_charge_flat decimal(9,2),
+    @ltv_pct decimal(7,4), @required decimal(5,3), @budget decimal(12,1), @net_yield_pct decimal(7,4), @start_year int)
 RETURNS TABLE AS RETURN
 SELECT a.geography_key, a.property_type_key, a.sale_count, a.sample_status, a.data_status, a.median_price_gbp, a.annual_rent_gbp,
-       y.gross_yield_pct, i.rent_used_gbp, i.annual_interest_gbp, i.cover_ratio, i.highest_rate_pct,
-       s.has_data, s.within_budget, s.meets_yield, s.meets_cover,
-       CONVERT(bit, s.has_data * s.within_budget * s.meets_yield * s.meets_cover) AS passes_all,
+       CONVERT(decimal(9,4), a.gross_yield_pct * (100 + @uplift_pct) / 100) AS gross_yield_pct, c.service_charge_gbp,
+       i.net_rent_gbp, i.net_yield_pct, i.annual_interest_gbp, i.cover_ratio, i.highest_rate_pct,
        CONVERT(decimal(9,4), 100 * (a.median_price_gbp / b.median_price_gbp - 1)) AS price_growth_pct,
        CONVERT(decimal(9,4), 100 * (g.real_multiple - 1)) AS real_growth_pct,
        CONVERT(decimal(9,4), 100 * (POWER(CONVERT(float, g.real_multiple), 1.0 / (a.mid_point_year - b.mid_point_year)) - 1)) AS real_growth_per_year_pct,
+       s.has_data, s.within_budget, s.meets_yield, s.meets_cover, s.meets_growth,
+       CONVERT(bit, s.has_data * s.within_budget * s.meets_yield * s.meets_cover * s.meets_growth) AS passes_all,
        nr.tax_gbp AS stamp_duty_non_resident_gbp, uk.tax_gbp AS stamp_duty_uk_resident_gbp,
-       CONVERT(decimal(12,2), a.median_price_gbp * (100 - @ltv_pct) / 100 + nr.tax_gbp) AS cash_needed_non_resident_gbp
+       CONVERT(decimal(12,2), a.median_price_gbp * (100 - @ltv_pct) / 100) AS deposit_gbp,
+       CONVERT(decimal(12,2), a.median_price_gbp * (100 - @ltv_pct) / 100 + nr.tax_gbp) AS cash_needed_non_resident_gbp,
+       CONVERT(bit, IIF(a.median_price_gbp + nr.tax_gbp <= @budget, 1, 0)) AS within_budget_with_duty,
+       CASE WHEN a.property_type_key = 4 AND g.real_multiple < 1 THEN 'Flat prices here fell in real terms since the start year. The service charge is one national assumption: check the real one'
+            WHEN a.property_type_key = 4 THEN 'The service charge is one national assumption: check the real one'
+            WHEN a.property_type_key = 6 THEN 'Mixes home types. Not used in the headline, and no service charge is taken off'
+            WHEN g.real_multiple < 1 THEN 'Prices here fell in real terms since the start year' ELSE '' END AS warning
 FROM agg.la_period a
 JOIN agg.la_period b ON b.geography_key = a.geography_key AND b.property_type_key = a.property_type_key AND b.period_key = @start_year * 10000 + 101
 JOIN agg.period_cpih ca ON ca.period_key = a.period_key
 JOIN agg.period_cpih cb ON cb.period_key = b.period_key
-CROSS APPLY (SELECT CONVERT(decimal(9,4), a.gross_yield_pct * (100 + @uplift_pct) / 100) AS gross_yield_pct) y
-CROSS APPLY agg.interest_cover(a.annual_rent_gbp, a.median_price_gbp, @rate_pct, @ltv_pct, @uplift_pct, @voids_pct, @required) i
+CROSS APPLY (SELECT IIF(a.property_type_key = 4, @service_charge_flat, 0) AS service_charge_gbp) c
+CROSS APPLY agg.net_return(a.annual_rent_gbp, a.median_price_gbp, @rate_pct, @ltv_pct, @uplift_pct, @voids_pct, c.service_charge_gbp, @required, @net_yield_pct) i
 CROSS APPLY agg.stamp_duty(a.median_price_gbp, a.country_name, 1) nr
 CROSS APPLY agg.stamp_duty(a.median_price_gbp, a.country_name, 0) uk
 CROSS APPLY (SELECT (CONVERT(float, a.median_price_gbp) / b.median_price_gbp) / (CONVERT(float, ca.cpih_average) / cb.cpih_average) AS real_multiple) g
 CROSS APPLY (SELECT IIF(a.gross_yield_pct IS NULL, 0, 1) AS has_data, IIF(a.median_price_gbp <= @budget, 1, 0) AS within_budget,
-                    IIF(a.annual_rent_gbp * (100 + @uplift_pct) >= @yield_pct * a.median_price_gbp, 1, 0) AS meets_yield,
-                    IIF(i.passes = 1, 1, 0) AS meets_cover) s
+                    IIF(i.meets_yield = 1, 1, 0) AS meets_yield, IIF(i.meets_cover = 1, 1, 0) AS meets_cover, IIF(g.real_multiple > 1, 1, 0) AS meets_growth) s
 WHERE a.is_latest_12_months = 1;
 GO
 -- The screener at the default settings
 CREATE OR ALTER VIEW pbi.screener_default AS
 SELECT s.* FROM agg.default_setting d CROSS JOIN dw.report_window w
-CROSS APPLY agg.screen(d.mortgage_rate_pct, d.rent_uplift_pct, d.voids_management_pct, d.ltv_pct, d.icr_required, d.budget_gbp, d.yield_threshold_pct, w.first_year) s;
+CROSS APPLY agg.screen(d.mortgage_rate_pct, d.rent_uplift_pct, d.voids_management_pct, d.service_charge_flat_gbp, d.ltv_pct, d.icr_required, d.budget_gbp,
+                       d.net_yield_threshold_pct, w.first_year) s;
+GO
+-- The headline at the default settings: areas where at least one single home type passes every screen. "All types" is never counted
+CREATE OR ALTER VIEW pbi.headline_default AS
+SELECT (SELECT COUNT(*) FROM dw.dim_geography WHERE geography_level = 'local authority') AS local_authorities,
+       COUNT(DISTINCT IIF(passes_all = 1, geography_key, NULL)) AS passing,
+       COUNT(DISTINCT IIF(passes_all = 1 AND within_budget_with_duty = 1, geography_key, NULL)) AS passing_budget_includes_duty,
+       COUNT(DISTINCT IIF(has_data * within_budget * meets_yield * meets_cover = 1, geography_key, NULL)) AS passing_without_growth_screen,
+       COUNT(DISTINCT IIF(has_data * within_budget * meets_growth * meets_cover = 1, geography_key, NULL)) AS passing_without_yield_screen
+FROM pbi.screener_default WHERE property_type_key <> 6;
 GO
 
 /* ---------- Naira page ---------- */
@@ -283,11 +308,17 @@ GO
 CREATE OR ALTER VIEW pbi.naira_lens AS
 SELECT n.* FROM dw.report_window w CROSS APPLY agg.naira_lens(DATEFROMPARTS(w.first_year, 6, 1)) n;
 GO
--- The headline: the budget in naira at the rate of the cut-off month
+-- Naira page: the budget at the rate of the cut-off month, and the typical (middle) area's 2015 purchase, all home types
 CREATE OR ALTER VIEW pbi.naira_headline AS
-SELECT f.date_key AS month_key, f.ngn_per_unit AS ngn_per_gbp, d.budget_gbp, CONVERT(decimal(19,0), d.budget_gbp * f.ngn_per_unit) AS budget_ngn
+SELECT f.date_key AS month_key, f.ngn_per_unit AS ngn_per_gbp, d.budget_gbp, CONVERT(decimal(19,0), d.budget_gbp * f.ngn_per_unit) AS budget_ngn,
+       t.naira_multiple AS typical_naira_multiple, t.price_multiple AS typical_price_multiple, t.fx_multiple,
+       CONCAT(FORMAT(t.naira_multiple, 'N1'), NCHAR(215), ', of which ', FORMAT(t.fx_multiple, 'N2'), NCHAR(215), ' is the exchange rate alone') AS headline_text,
+       'Price only. Not adjusted for inflation in Nigeria. CBN official rate, monthly median' AS note
 FROM dw.report_window w JOIN dw.fact_fx_monthly f ON f.currency_code = 'GBP' AND f.date_key = YEAR(w.cutoff_date) * 10000 + MONTH(w.cutoff_date) * 100 + 1
-CROSS JOIN agg.default_setting d;
+CROSS JOIN agg.default_setting d
+LEFT JOIN (SELECT TOP 1 PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY naira_multiple) OVER () AS naira_multiple,
+                   PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY price_multiple) OVER () AS price_multiple, fx_multiple
+            FROM pbi.naira_lens WHERE property_type_key = 6 AND naira_multiple IS NOT NULL) t ON 1 = 1;
 GO
 /* The only Lagos figures in the dashboard: one card. Average asking price over the three snapshot months, all homes and sizes, for the
    12 areas with at least 100 listings for sale and for rent (agg.lagos_yield). No yield, no ranking, no comparison with England and Wales. */

@@ -195,6 +195,7 @@ CREATE TABLE dw.stamp_duty_band (
     valid_from            date          NOT NULL,
     source_url            varchar(200)  NOT NULL,
     checked_on            date          NOT NULL,
+    confirmation          varchar(200)  NOT NULL,
     CONSTRAINT pk_stamp_duty_band PRIMARY KEY (country_name, band_from_gbp));
 
 -- Phase 4 results and the sources used only for them. Loaded from docs/ by src/load_validation.py
