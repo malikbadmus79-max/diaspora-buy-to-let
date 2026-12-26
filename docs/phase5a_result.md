@@ -6,7 +6,9 @@
 
 ## 1. Headline
 
-> **After costs (20% voids and management, £1,500 service charge for flats), no area in England & Wales reaches a 6% net yield with real price growth, at any budget or mortgage rate. Closest miss: Mansfield terraced, at 5.88%.**
+> **On realistic costs, no area clears a 6% net yield on a median-priced home.** 318 local authorities, 2015 to Jun 2026. The closest is Mansfield terraced at 5.88%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to see which assumption changes the answer.
+
+The count also needs real price growth. Terraced homes in County Durham, Middlesbrough and Newcastle upon Tyne, and flats in Sunderland, reach 6%, but real prices there fell since 2015, so they do not pass. "Closest" is among areas with real price growth. The range of 2 to 34 is explained under [lower-quartile price](#buying-below-the-median-lower-quartile-price).
 
 # 0
 
@@ -32,11 +34,11 @@ Each setting is changed on its own, with the rest at the defaults:
 |---|---:|---:|---|---:|
 | Voids and management | 20% | **18.41%** or less | Mansfield, terraced | 12.01% |
 | Net yield threshold | 6% | **5.88%** or less | Mansfield, terraced | 5.45% |
-| Rent uplift | 0% | **1.98%** or more | Mansfield, terraced | 9.98% |
+| New-let rent uplift | 0% | **1.98%** or more | Mansfield, terraced | 9.98% |
 | Mortgage rate | 5.5% | **No rate is enough** | | |
 | Budget | £180,000 | **No budget is enough** | | |
 
-**Two settings together:** voids and management at 19% **and** a rent uplift of 1% gives **1** (Mansfield). Neither change is enough alone.
+**Two settings together:** voids and management at 19% **and** a new-let rent uplift of 1% gives **1** (Mansfield). Neither change is enough alone.
 
 - **Mortgage rate and budget are not what stops an area passing.** The net yield is worked out before mortgage interest, so a lower rate cannot raise it. At any price, the only four areas with a 6% net yield have falling real prices.
 - **The service charge matters little here.** It would have to fall from £1,500 to £182 before a flat market passed (Sandwell).
@@ -54,7 +56,7 @@ An authority counts only if **one single home type** passes **all** of these:
 | Price and rent available | 100 or more sales in the 12 months to June 2026, and an ONS rent |
 | Price | Median £180,000 or less, before stamp duty |
 | Net yield | 6% or more, after 20% for voids and management, and £1,500 a year service charge for flats |
-| Interest cover | Net rent at least 1.25 times the interest, on a 75% loan at 5.5%, with no rent uplift |
+| Interest cover | Net rent at least 1.25 times the interest, on a 75% loan at 5.5%, with no new-let rent uplift |
 | Real growth | Median price rose faster than CPIH from 2015 to the 12 months to June 2026 |
 
 ### Why the answer is 0
@@ -124,8 +126,8 @@ Local authorities where at least one home type passes, one change at a time:
 | Net yield 5.5% | 3 | 3 | 11 |
 | Net yield 5% | 16 | 15 | 28 |
 | Net yield 4.5% | 16 | 15 | 28 |
-| Rent uplift 10% | 5 | 5 | 13 |
-| Voids and management 19%, rent uplift 1% | 1 | 1 | 5 |
+| New-let rent uplift 10% | 5 | 5 | 13 |
+| Voids and management 19%, new-let rent uplift 1% | 1 | 1 | 5 |
 | Budget £250,000 | 0 | 0 | 4 |
 | Mortgage rate 4.5% | 0 | 0 | 3 |
 | Mortgage rate 6.5% | 0 | 0 | 3 |
@@ -137,14 +139,15 @@ Local authorities where at least one home type passes, one change at a time:
 - **Interest cover does not change the result at 5.5%.** It needs a net yield of 5.16%, below the 6% already asked for. It starts to matter above a rate of about **6.4%**, or when the yield threshold is set below 5.16%.
 - **The rent used is cautious.** It is the ONS average for all current tenancies, usually below rent on a new let. This pushes the count down.
 
-### Rent uplift: what if a new let earns more than the ONS average?
+### New-let rent uplift: what if a new let earns more than the ONS average?
 
-| Rent uplift | 0% | 1% | 2% | 3% | 4% | 5% | 6% | 7% | 8% | 9% | 10% |
+| New-let rent uplift | 0% | 1% | 2% | 3% | 4% | 5% | 6% | 7% | 8% | 9% | 10% |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | **Authorities passing** | 0 | 0 | 1 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 5 |
 
 - **0 becomes 1 at an uplift of 1.98%, and 5 at 9.98%.**
 - **Why an uplift may be fair:** ONS says its index covers [new, renewal and existing tenancies](https://www.ons.gov.uk/peoplepopulationandcommunity/housing/methodologies/priceindexofprivaterentsqmi) (revised 20 May 2026), and treats a rent as unchanged for up to 14 months if there is no update. In England & Wales the data are [mostly existing rents](https://blog.ons.gov.uk/2025/04/01/how-we-measure-rental-price-inflation/) (1 April 2025). So it follows rents on new lets with a delay.
+- **An earlier ONS comparison says the same** of the previous rent index: "it takes time for changes in the new lets rental market to influence the overall stock". See [Private rental growth measures, a UK comparison: January to December 2022](https://www.ons.gov.uk/economy/inflationandpriceindices/articles/comparingmeasuresofprivaterentalgrowthintheuk/januarytodecember2022) (25 January 2023).
 - **Why the default stays at 0:** ONS cannot separate new lets in its data, so it publishes no uplift to use. **0-10% is our test range, not an ONS estimate.** If new-let rents fall, the gap could go the other way.
 
 ### Buying below the median: lower-quartile price

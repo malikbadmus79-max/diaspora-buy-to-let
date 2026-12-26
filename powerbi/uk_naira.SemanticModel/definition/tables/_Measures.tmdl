@@ -10,11 +10,11 @@ table _Measures
 		lineageTag: 97672079-625c-5d1a-a3d7-434f7864dfce
 
 	/// Value of the slider, or the default (0) when nothing is chosen.
-	measure 'Set rent uplift' =
-				SELECTEDVALUE ( 'Rent uplift (%)'[Rent uplift (%)], 0 )
+	measure 'Set new-let rent uplift' =
+				SELECTEDVALUE ( 'New-let rent uplift (%)'[New-let rent uplift (%)], 0 )
 		formatString: 0.00
 		displayFolder: 1 Settings
-		lineageTag: 36a12f5f-af03-5dff-84e9-b6e6df155b3b
+		lineageTag: 5685dc13-47f4-507b-aed9-a9b9ba6afb67
 
 	/// Value of the slider, or the default (6) when nothing is chosen.
 	measure 'Set net yield threshold' =
@@ -68,7 +68,7 @@ table _Measures
 	/// The yield settings now in force.
 	measure 'Settings used, costs' =
 				"Settings: voids and management " & [Set voids and management] & "%, net yield " & [Set net yield threshold]
-				    & "%, rent uplift " & [Set rent uplift] & "%, flat service charge £" & FORMAT ( [Set flat service charge], "#,0" )
+				    & "%, new-let rent uplift " & [Set new-let rent uplift] & "%, flat service charge £" & FORMAT ( [Set flat service charge], "#,0" )
 		displayFolder: 1 Settings
 		lineageTag: adaf2067-4ab2-5dd2-bb1c-dec802734296
 
@@ -87,7 +87,7 @@ table _Measures
 
 	/// Local authorities where at least one single home type passes every screen at the chosen settings.
 	measure 'Authorities passing' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -100,7 +100,7 @@ table _Measures
 
 	/// Authorities within budget and with real growth that do not pass.
 	measure 'Authorities failing only on yield or cover' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -125,9 +125,16 @@ table _Measures
 		displayFolder: 2 Screens
 		lineageTag: ea3d3b1f-3323-5c4c-8e1d-f8a962302e07
 
+	/// ONS rent over median price, before any costs. No slider moves it, and it is not a screen.
+	measure 'Gross yield' =
+				DIVIDE ( [Yearly rent], [Median price] )
+		formatString: 0.00%
+		displayFolder: 2 Screens
+		lineageTag: a2aa9a4e-8320-5dbb-99f5-ee8083c0d5e3
+
 	/// Rent after uplift, voids, management and the flat service charge.
 	measure 'Net rent' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -215,7 +222,7 @@ table _Measures
 
 	/// Pass, or the screens that fail.
 	measure Result =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -231,7 +238,7 @@ table _Measures
 
 	/// Order by net yield among home types within budget and with real growth. 1 is closest to passing, or best.
 	measure 'Shortlist rank' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -245,9 +252,22 @@ table _Measures
 		displayFolder: 2 Screens
 		lineageTag: ef11af3d-5450-5344-896f-9cf20fb515dd
 
+	/// Net yield of the home types within budget and with real growth, and blank for all others. Picks the 14 rows of the table first, so that its columns are worked out for those rows only.
+	measure 'Shortlist order' =
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				RETURN
+				    IF ( COUNTROWS ( 'Screener' ) = 1 && MAX ( 'Screener'[has_data] ) = 1 && MAX ( 'Screener'[meets_growth] ) = 1 && MAX ( 'Screener'[median_price_gbp] ) <= _budget, DIVIDE ( SUMX ( 'Screener', ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ) ), MAX ( 'Screener'[median_price_gbp] ) ) )
+		formatString: 0.00%
+		displayFolder: 2 Screens
+		lineageTag: e92eaac1-14d3-5a4e-af99-dd5b2483a75b
+
 	/// Highest net yield of any single home type in the area, whatever its price or growth.
 	measure 'Best net yield' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -269,7 +289,7 @@ table _Measures
 
 	/// Home type with the highest net yield in the area, and the result of its screens.
 	measure 'Best home type' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -283,7 +303,7 @@ table _Measures
 
 	/// Gap to pass of the closest home type that meets every other screen.
 	measure 'Closest gap' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -302,7 +322,7 @@ table _Measures
 
 	/// Closest gap, or the best margin when an area passes.
 	measure 'Gap or margin card' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -326,7 +346,7 @@ table _Measures
 
 	/// Colour band of the gap between the threshold and the best net yield in the area. Orange: a yield trap, where the threshold is met but real prices fell. Same values as the legend on the Answer page.
 	measure 'Map colour' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -341,7 +361,7 @@ table _Measures
 
 	/// Finding for the Screener page.
 	measure 'Screener title' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -387,7 +407,7 @@ table _Measures
 
 	/// The area's name if it is worth a label: a yield trap (the 10 highest), one of the 8 highest yields, or Westminster, Salford or Middlesbrough. Otherwise blank.
 	measure 'Area label' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -442,7 +462,7 @@ table _Measures
 
 	/// Label and number of areas in the Winners quadrant.
 	measure 'Winners count' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -456,7 +476,7 @@ table _Measures
 
 	/// Label and number of areas in the Yield traps quadrant.
 	measure 'Yield traps count' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -470,7 +490,7 @@ table _Measures
 
 	/// Label and number of areas in the Growth plays quadrant.
 	measure 'Growth plays count' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -484,7 +504,7 @@ table _Measures
 
 	/// Label and number of areas in the Avoid quadrant.
 	measure 'Avoid count' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -498,7 +518,7 @@ table _Measures
 
 	/// Finding for the Trade-offs page.
 	measure 'Trade-offs title' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -525,19 +545,16 @@ table _Measures
 
 	/// The headline sentence, built from the default settings and the SQL near-miss list.
 	measure Headline =
-				VAR _voids = LOOKUPVALUE ( 'Default setting'[default_value], 'Default setting'[parameter_name], "voids_management_pct" )
-				VAR _charge = LOOKUPVALUE ( 'Default setting'[default_value], 'Default setting'[parameter_name], "service_charge_flat_gbp" )
 				VAR _yield = LOOKUPVALUE ( 'Default setting'[default_value], 'Default setting'[parameter_name], "net_yield_threshold_pct" )
 				VAR _first = CALCULATETABLE ( 'Near miss default', ALL ( 'Near miss default' ), 'Near miss default'[Rank] = 1 )
 				VAR _area = LOOKUPVALUE ( 'Local authority'[Local authority], 'Local authority'[geography_key], MAXX ( _first, 'Near miss default'[geography_key] ) )
 				VAR _type = LOWER ( LOOKUPVALUE ( 'Home type'[Home type], 'Home type'[property_type_key], MAXX ( _first, 'Near miss default'[property_type_key] ) ) )
-				VAR _costs = "After costs (" & _voids & "% voids and management, £" & FORMAT ( _charge, "#,0" ) & " service charge for flats), "
 				RETURN
 				    IF (
 				        [Areas passing at the defaults] = 0,
-				        _costs & "no area in England & Wales reaches a " & _yield & "% net yield with real price growth, at any budget or mortgage rate. Closest miss: " & _area & " " & _type
-				            & ", at " & FORMAT ( MAXX ( _first, 'Near miss default'[Net yield] ), "0.00" ) & "%.",
-				        _costs & [Areas passing at the defaults] & " areas in England & Wales pass every screen."
+				        "On realistic costs, no area clears a " & _yield & "% net yield on a median-priced home. " & [Local authorities] & " local authorities, 2015 to Jun 2026. The closest is " & _area & " " & _type
+				            & " at " & FORMAT ( MAXX ( _first, 'Near miss default'[Net yield] ), "0.00" ) & "%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to see which assumption changes the answer.",
+				        "On realistic costs, " & [Areas passing at the defaults] & " areas pass every screen. " & [Local authorities] & " local authorities, 2015 to Jun 2026."
 				    )
 		displayFolder: 4 Answer
 		lineageTag: 5c72564a-48ef-55a1-b44e-32deab9078b9
@@ -748,7 +765,7 @@ table _Measures
 				VAR _g = DIVIDE ( [Area price index, latest], [Area CPIH index, latest] ) - 1
 				RETURN
 				    IF (
-				        ISBLANK ( _area ), "Area deep dive",
+				        ISBLANK ( _area ), [Deep dive message],
 				        _area & ", " & _type & ": "
 				            & IF ( ISBLANK ( _g ), "too few sales to compare 2015 with today", "real prices are " & IF ( _g >= 0, "up ", "down " ) & FORMAT ( ABS ( _g ), "0.0%" ) & " since 2015" )
 				            & IF ( _kind <> 6, " (" & [Result] & ")" )
@@ -944,27 +961,27 @@ table _Measures
 		displayFolder: 6 Deep dive
 		lineageTag: 5a3aabad-da3b-5869-a0af-e0a2f77f5974
 
-	/// Card heading, shown only when an area is chosen.
+	/// Card heading. A space when no area is chosen: without a text the card would show the name of the measure.
 	measure 'Median price heading' =
-				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Median price" )
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Median price", " " )
 		displayFolder: 6 Deep dive
 		lineageTag: 1bfbccbf-bb49-58e5-a522-c0e393da6fbd
 
-	/// Card heading, shown only when an area is chosen.
+	/// Card heading. A space when no area is chosen: without a text the card would show the name of the measure.
 	measure 'Yearly rent heading' =
-				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Yearly rent" )
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Yearly rent", " " )
 		displayFolder: 6 Deep dive
 		lineageTag: 5e68b8e7-b2c2-51c3-a447-4dc8f576dbfc
 
-	/// Card heading, shown only when an area is chosen.
+	/// Card heading. A space when no area is chosen: without a text the card would show the name of the measure.
 	measure 'Net yield heading' =
-				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Net yield" & IF ( NOT HASONEVALUE ( 'Home type'[property_type_key] ), " (needs one home type)" ) )
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Net yield" & IF ( NOT HASONEVALUE ( 'Home type'[property_type_key] ), " (needs one home type)" ), " " )
 		displayFolder: 6 Deep dive
 		lineageTag: cb36e7df-1694-5890-9cd4-2cb4ee090c65
 
-	/// Card heading, shown only when an area is chosen.
+	/// Card heading. A space when no area is chosen: without a text the card would show the name of the measure.
 	measure 'Cash needed heading' =
-				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Cash needed" & IF ( NOT HASONEVALUE ( 'Home type'[property_type_key] ), " (needs one home type)" ) )
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Cash needed" & IF ( NOT HASONEVALUE ( 'Home type'[property_type_key] ), " (needs one home type)" ), " " )
 		displayFolder: 6 Deep dive
 		lineageTag: a7b93e5d-16f9-5403-bb00-afb47d44faee
 
@@ -1059,41 +1076,31 @@ table _Measures
 		displayFolder: 6 Deep dive
 		lineageTag: e089166a-61b3-5201-a1a0-73b0e1321415
 
-	/// The home type drilled into.
-	measure 'Area home type' =
-				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Home type: " & SELECTEDVALUE ( 'Home type'[Home type], "all types" ) )
+	/// The whole left panel in one text, so that the page has one visual there. The lines about the area are left out when none is chosen.
+	measure 'Area panel' =
+				VAR _nl = UNICHAR ( 10 )
+				VAR _area = HASONEVALUE ( 'Local authority'[geography_key] )
+				VAR _type = SELECTEDVALUE ( 'Home type'[Home type] )
+				VAR _y = IF ( _area && NOT ISBLANK ( _type ), [Net yield] )
+				VAR _need = [Net yield needed]
+				VAR _gap = ROUND ( 100 * ( _need - _y ), 6 )
+				VAR _size = IF ( ROUND ( ABS ( _gap ), 2 ) = 0, "<0.01pp", FORMAT ( ABS ( _gap ), "0.00" ) & "pp" )
+				VAR _cover = DIVIDE ( _y, [Set loan to value] / 100 * [Set mortgage rate] / 100 )
+				VAR _home = IF ( _area, "Home type: " & COALESCE ( _type, "all types" ) & _nl & "Region: " & SELECTEDVALUE ( 'Local authority'[Region] ) & _nl & _nl )
+				VAR _figures =
+				    IF (
+				        NOT ISBLANK ( _y ),
+				        "Net yield needed: " & FORMAT ( _need, "0.00%" ) & _nl & IF ( _gap > 0, "Gap to pass: ", "Clears by " ) & _size & _nl
+				            & "Interest cover: " & FORMAT ( _cover, "0.00" ) & IF ( _cover >= [Required cover] - 0.0000001, " pass", " fail" ) & _nl
+				            & "Stamp duty, non-resident: £" & FORMAT ( [Stamp duty], "#,0" ) & _nl & _nl
+				    )
+				RETURN
+				    _home & _figures & [Settings used, costs] & "." & _nl & [Settings used, loan] & "." & _nl & _nl
+				        & "Prices are hidden under 100 sales, and flagged at 100 to 199." & _nl
+				        & "Rent is the ONS average for all current tenancies, not new lets." & _nl
+				        & "Stamp duty and cash are for a non-resident who already owns a home."
 		displayFolder: 6 Deep dive
-		lineageTag: 48cae6a4-a43a-506d-aa34-e54fd3914f9b
-
-	/// Region of the area.
-	measure 'Area region' =
-				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Region: " & SELECTEDVALUE ( 'Local authority'[Region] ) )
-		displayFolder: 6 Deep dive
-		lineageTag: 1fda6100-0fd9-5d53-bce6-fad1b1f3d61d
-
-	/// One line in the left panel. Needs one home type.
-	measure 'Area cover' =
-				IF ( HASONEVALUE ( 'Local authority'[geography_key] ) && HASONEVALUE ( 'Home type'[property_type_key] ) && NOT ISBLANK ( [Net yield] ), "Interest cover: " & [Interest cover result] )
-		displayFolder: 6 Deep dive
-		lineageTag: f6f830f7-e482-5896-8597-08a825f09077
-
-	/// One line in the left panel. Needs one home type.
-	measure 'Area gap' =
-				IF ( HASONEVALUE ( 'Local authority'[geography_key] ) && HASONEVALUE ( 'Home type'[property_type_key] ) && NOT ISBLANK ( [Net yield] ), VAR _g = [Gap or margin] RETURN IF ( LEFT ( _g, 6 ) = "Clears", _g, "Gap to pass: " & _g ) )
-		displayFolder: 6 Deep dive
-		lineageTag: 3200bf0d-ba20-5f5d-b110-0edee49b8c97
-
-	/// One line in the left panel. Needs one home type.
-	measure 'Area duty' =
-				IF ( HASONEVALUE ( 'Local authority'[geography_key] ) && HASONEVALUE ( 'Home type'[property_type_key] ) && NOT ISBLANK ( [Net yield] ), "Stamp duty, non-resident: £" & FORMAT ( [Stamp duty], "#,0" ) )
-		displayFolder: 6 Deep dive
-		lineageTag: 580502e7-4b1b-55aa-9c19-783c8b2b7ab5
-
-	/// One line in the left panel. Needs one home type.
-	measure 'Area needed' =
-				IF ( HASONEVALUE ( 'Local authority'[geography_key] ) && HASONEVALUE ( 'Home type'[property_type_key] ) && NOT ISBLANK ( [Net yield] ), "Net yield needed: " & FORMAT ( [Net yield needed], "0.00%" ) )
-		displayFolder: 6 Deep dive
-		lineageTag: e81b42ff-a105-5a5b-911b-b64332c5bb5a
+		lineageTag: e871c6dd-722d-58dd-a103-ab435270a10f
 
 	/// Sample setting, from SQL.
 	measure 'Hide below (sales)' =
@@ -1232,23 +1239,19 @@ table _Measures
 		displayFolder: 5 Naira
 		lineageTag: f682522f-c73a-5754-a0cf-4dec0441e83c
 
-	/// The finding, in the words of the headline.
+	/// The finding: the first sentence of the headline.
 	measure 'Headline, line 1' =
 				VAR _t = [Headline]
-				VAR _from = SEARCH ( "), ", _t, 1, 0 )
-				VAR _to = SEARCH ( ". Closest miss", _t, 1, LEN ( _t ) )
-				VAR _s = MID ( _t, _from + 3, _to - _from - 3 )
 				RETURN
-				    UPPER ( LEFT ( _s, 1 ) ) & MID ( _s, 2, 300 )
+				    LEFT ( _t, SEARCH ( ". ", _t ) - 1 )
 		displayFolder: 4 Answer
 		lineageTag: 488d3855-47da-5ff3-869f-1a0520c0c3ea
 
-	/// The costs and the closest miss, in the words of the headline.
+	/// The rest of the headline.
 	measure 'Headline, line 2' =
 				VAR _t = [Headline]
-				VAR _to = SEARCH ( ". Closest miss", _t, 1, 0 )
 				RETURN
-				    LEFT ( _t, SEARCH ( "), ", _t, 1, 0 ) ) & IF ( _to > 0, MID ( _t, _to, 300 ) )
+				    MID ( _t, SEARCH ( ". ", _t ) + 2, 400 )
 		displayFolder: 4 Answer
 		lineageTag: 4722ac99-b5c7-5319-b368-7e946fc02593
 
@@ -1310,7 +1313,7 @@ table _Measures
 
 	/// Percentage points short on net yield plus percentage points short on real growth. Blank for winners.
 	measure 'Short of the winners box' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -1328,7 +1331,7 @@ table _Measures
 
 	/// Order by distance to the winners box, out of the areas within budget. 1 is nearest.
 	measure 'Winners box rank' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -1345,28 +1348,16 @@ table _Measures
 		displayFolder: 3 Trade-offs
 		lineageTag: c51f4c6a-36d0-51b8-bb2b-afac13b584cc
 
-	/// 1 for the eight areas nearest to the winners box, out of those within budget and with enough sales. Picks the bars, and is faster than the full order.
-	measure 'Among the nearest' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
-				VAR _charge = [Set flat service charge]
-				VAR _yield = [Set net yield threshold] / 100
-				VAR _need = [Net yield needed]
-				VAR _budget = [Set budget]
-				VAR _rows =
-				    ADDCOLUMNS (
-				        FILTER ( ALLSELECTED ( 'Screener' ), 'Screener'[has_data] = 1 && 'Screener'[median_price_gbp] <= _budget && NOT ISBLANK ( 'Screener'[real_growth_pct] ) ),
-				        "@short", 100 * MAX ( 0, _yield - DIVIDE ( ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ), 'Screener'[median_price_gbp] ) ) + MAX ( 0, - 'Screener'[real_growth_pct] )
-				    )
-				VAR _last = MAXX ( TOPN ( 8, FILTER ( _rows, [@short] > 0.0000001 ), [@short], ASC ), [@short] )
-				RETURN
-				    IF ( MAX ( 'Screener'[has_data] ) = 1 && MAX ( 'Screener'[median_price_gbp] ) <= _budget, VAR _mine = [Short of the winners box] RETURN IF ( NOT ISBLANK ( _mine ) && _mine <= _last + 0.0000001, 1 ) )
-		formatString: 0
+	/// Distance to the winners box, for areas within budget only. Picks the eight bars first, so that their labels and colours are worked out for those eight only.
+	measure 'Nearest order' =
+				IF ( MAX ( 'Screener'[median_price_gbp] ) <= [Set budget], [Short of the winners box] )
+		formatString: 0.00"pp"
 		displayFolder: 3 Trade-offs
-		lineageTag: dd25e438-e7bb-5980-8a82-dfc19750f0ff
+		lineageTag: a197e7bc-b55a-5e90-9f57-cd3d1f5283eb
 
 	/// End of the axis of the ranked bars. Leaves room for the labels.
 	measure 'Winners bar end' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -1393,7 +1384,7 @@ table _Measures
 
 	/// Orange for a yield trap.
 	measure 'Winners bar colour' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -1411,7 +1402,7 @@ table _Measures
 
 	/// Median price for the tooltip, as text.
 	measure 'Tip home type' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -1425,7 +1416,7 @@ table _Measures
 
 	/// Median price for the tooltip, as text.
 	measure 'Tip price' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -1437,9 +1428,23 @@ table _Measures
 		displayFolder: 8 Tooltip
 		lineageTag: 57eaf295-bebf-53da-91d9-8c303132d90d
 
+	/// Gross yield for the tooltip, as text.
+	measure 'Tip gross yield' =
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				VAR _t = IF ( COUNTROWS ( 'Screener' ) = 1, MAX ( 'Screener'[property_type_key] ), MAXX ( TOPN ( 1, FILTER ( 'Screener', 'Screener'[has_data] = 1 ), DIVIDE ( ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ), 'Screener'[median_price_gbp] ), DESC, 'Screener'[property_type_key], ASC ), 'Screener'[property_type_key] ) )
+				VAR _v = CALCULATE ( [Gross yield], 'Home type'[property_type_key] = _t )
+				RETURN
+				    IF ( ISBLANK ( _t ) || ISBLANK ( _v ), "No figure", FORMAT ( _v, "0.00%" ) )
+		displayFolder: 8 Tooltip
+		lineageTag: 2041a2ab-a8d7-5ee3-a811-d67a73192845
+
 	/// Net yield for the tooltip, as text.
 	measure 'Tip net yield' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -1453,7 +1458,7 @@ table _Measures
 
 	/// Real growth for the tooltip, as text.
 	measure 'Tip real growth' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
@@ -1467,7 +1472,7 @@ table _Measures
 
 	/// Result, shown for the tooltip, as text.
 	measure 'Tip result' =
-				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]

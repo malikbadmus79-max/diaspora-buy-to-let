@@ -18,10 +18,12 @@ from pbip_model import BANDS, SETTINGS, SLIDERS, STATUS, TABLES, literal, table_
 from warehouse import connect, duck  # noqa: E402
 
 VOIDS, UPLIFT, YIELD, CHARGE, BUDGET, RATE, LTV = SLIDERS
-STRESS = {"A": ("Voids and management 19%, rent uplift 1%", {VOIDS: 19, UPLIFT: 1}), "B": ("Voids and management 12%", {VOIDS: 12})}
+STRESS = {"A": ("Voids and management 19%, new-let rent uplift 1%", {VOIDS: 19, UPLIFT: 1}), "B": ("Voids and management 12%", {VOIDS: 12})}
 MIXED = [{VOIDS: 10, UPLIFT: 5, YIELD: 5, RATE: 4.25, BUDGET: 250000}, {VOIDS: 25, CHARGE: 800, LTV: 60, RATE: 7}, {VOIDS: 0, UPLIFT: 10, YIELD: 4, LTV: 80, RATE: 3, CHARGE: 0, BUDGET: 1000000}]
-HEADLINE = ("After costs (20% voids and management, £1,500 service charge for flats), no area in England & Wales reaches a 6% net yield with real price growth, "
-            "at any budget or mortgage rate. Closest miss: Mansfield terraced, at 5.88%.")
+HEADLINE = ("On realistic costs, no area clears a 6% net yield on a median-priced home",
+            "318 local authorities, 2015 to Jun 2026. The closest is Mansfield terraced at 5.88%. Buying below the median brings back 2 to 34 areas. "
+            "Use the Screener sliders to see which assumption changes the answer.")
+GROSS = (("Mansfield", 3), ("Burnley", 3), ("Leeds", 4))  # gross yield by name: two terraced markets and one flat market
 ROWS = """FILTER ( ADDCOLUMNS ( SUMMARIZE ( 'Screener', 'Local authority'[LAD23CD], 'Home type'[property_type_key] ), "y", [Net yield], "c", [Interest cover], "k", [Cash needed],
     "g", [Gap to pass], "r", [Result], "s", [Sample], "d", [Real growth] ), TRUE () )"""
 
@@ -118,9 +120,9 @@ def main() -> int:
     ask("round 2", f"EVALUATE {row('Yield trap names', 'Headline, line 1', 'Headline, line 2', 'Naira title, line 1', 'Naira title, line 2', 'Screener title, line 1', 'Screener title, line 2')}")
     ask("long", f"EVALUATE CALCULATETABLE ( {row('Naira title, line 1', 'Naira title, line 2')}, 'Local authority'[Local authority] = \"St. Helens\", 'Naira lens'[Naira home type] = \"Semi-detached\" )")
     ask("nearest", "EVALUATE CALCULATETABLE ( FILTER ( ADDCOLUMNS ( VALUES ( 'Local authority'[Local authority] ), \"s\", [Short of the winners box], \"k\", [Winners box rank] ), [k] >= 1 && [k] <= 8 ), 'Home type'[Home type] = \"Terraced\" ) ORDER BY [k]")
-    ask("nearest pick", "EVALUATE CALCULATETABLE ( FILTER ( ADDCOLUMNS ( VALUES ( 'Local authority'[Local authority] ), \"s\", [Short of the winners box], \"p\", [Among the nearest] ), [p] = 1 ), 'Home type'[Home type] = \"Terraced\" ) ORDER BY [s]")
+    ask("nearest pick", "EVALUATE CALCULATETABLE ( TOPN ( 8, FILTER ( ADDCOLUMNS ( VALUES ( 'Local authority'[Local authority] ), \"s\", [Nearest order] ), NOT ISBLANK ( [s] ) ), [s], ASC ), 'Home type'[Home type] = \"Terraced\" ) ORDER BY [s]")
     ask("tiles", f"EVALUATE {row('Checks: Pass', 'Checks: Fail-explained', 'Checks: Fail-partly explained', 'Checks: Fail-unexplained', 'Hide below (sales)', 'Flag below (sales)')}")
-    tip = row("Tip area", "Tip home type", "Tip price", "Tip net yield", "Tip real growth", "Tip result")
+    tip = row("Tip area", "Tip home type", "Tip price", "Tip gross yield", "Tip net yield", "Tip real growth", "Tip result")
     ask("tip", f"EVALUATE CALCULATETABLE ( {tip}, 'Local authority'[Local authority] = \"Burnley\", 'Home type'[Home type] = \"Terraced\" )")
     ask("tip map", f"EVALUATE CALCULATETABLE ( {tip}, 'Local authority'[Local authority] = \"Middlesbrough\" )")
     ask("tip none", f"EVALUATE CALCULATETABLE ( {tip}, 'Local authority'[Local authority] = \"City of London\" )")
@@ -130,13 +132,17 @@ def main() -> int:
         + " ), 'Period'[is_latest_12_months] = TRUE () )")
     ask("colours", "EVALUATE ADDCOLUMNS ( VALUES ( 'Local authority'[Local authority] ), \"r\", CALCULATE ( MAX ( 'Local authority'[Region] ) ), \"c\", [Map colour] )")
     deep = ", 'Local authority'[Local authority] = \"Burnley\", 'Home type'[Home type] = \"Terraced\" )"
-    ask("burnley", moved({VOIDS: 12}, row("Settings used, costs", "Area net yield", "Deep dive title", "Area home type", "Area gap")).removesuffix(" )") + deep)
-    ask("no area", f"EVALUATE {row('Deep dive message', 'Index title', 'Area price, shown', 'Area home type', 'Deep dive box')}")
+    ask("burnley", moved({VOIDS: 12}, row("Settings used, costs", "Area net yield", "Deep dive title", "Gap or margin", "Interest cover result", "Stamp duty")).removesuffix(" )") + deep)
+    ask("no area", f"EVALUATE {row('Deep dive message', 'Index title', 'Area price, shown', 'Net yield heading', 'Deep dive box')}")
     ask("naira area", f"EVALUATE CALCULATETABLE ( {row('Naira title', 'Total in naira, shown', 'Price in pounds, shown')}, 'Local authority'[Local authority] = \"Burnley\", 'Naira lens'[Naira home type] = \"Terraced\" )")
     ask("naira all", f"EVALUATE {row('Typical naira multiple', 'Typical price multiple in pounds', 'Lagos note')}")
     ask("map", "EVALUATE FILTER ( ADDCOLUMNS ( VALUES ( 'Local authority'[LAD23CD] ), \"g\", [Gap to net yield threshold] ), NOT ISBLANK ( [g] ) )")
+    ask("gross", """EVALUATE FILTER ( ADDCOLUMNS ( SUMMARIZE ( 'Screener', 'Local authority'[Local authority], 'Home type'[property_type_key] ), "y", [Gross yield] ), TRUE () )""")
+    ask("gross moved", moved({VOIDS: 10, UPLIFT: 5, CHARGE: 0}, """FILTER ( ADDCOLUMNS ( SUMMARIZE ( 'Screener', 'Local authority'[Local authority], 'Home type'[property_type_key] ), "y", [Gross yield] ), TRUE () )"""))
+    ask("panel", moved({VOIDS: 12}, row("Area panel")).removesuffix(" )") + deep)
+    ask("panel empty", f"EVALUATE {row('Area panel', 'Deep dive title')}")
     for i, values in enumerate([{}, *MIXED]):
-        ask(f"short {i}", moved(values, """FILTER ( ADDCOLUMNS ( SUMMARIZE ( 'Screener', 'Local authority'[LAD23CD], 'Home type'[property_type_key] ), "k", [Shortlist rank], "r", [Result], "s", [Shortlist result], "c", [Shortlist colour] ), [k] >= 1 )"""))
+        ask(f"short {i}", moved(values, """FILTER ( ADDCOLUMNS ( SUMMARIZE ( 'Screener', 'Local authority'[LAD23CD], 'Home type'[property_type_key] ), "k", [Shortlist rank], "r", [Result], "s", [Shortlist result], "c", [Shortlist colour], "p", [Shortlist order] ), [k] >= 1 || NOT ISBLANK ( [p] ) )"""))
         ask(f"rows {i}", moved(values, ROWS), exact_queries)
         ask(f"count {i}", moved(values, count), exact_queries)
 
@@ -171,7 +177,7 @@ def main() -> int:
     check(g, "Areas passing: Screener measure", 0, one("defaults"))
     check(g, "Areas passing with every slider placed on its default", 0, one("default sliders"))
     check(g, "Closest miss", "Mansfield, Terraced, 5.88%", "{}, {}, {:.2f}%".format(*got["near"][0][1:3], got["near"][0][3]))
-    check(g, "Headline sentence is exactly as approved", True, got["page 1"][0][1] == HEADLINE)
+    check(g, "Headline sentence is exactly as approved", True, got["page 1"][0][1] == ". ".join(HEADLINE))
     check(g, "Screener title", "No local authority passes at these settings. Closest: Mansfield terraced, 0.12pp short of the net yield needed", got["page 1"][0][5])
     check(g, "Areas with a colour on the map (two have no ONS rent)", 316, len(got["map"]))
     g = "One setting at a time: areas passing"
@@ -183,7 +189,7 @@ def main() -> int:
                       ("Both at once", "rate 0.01%, budget 100m")):
         check(g, name, 0, one(key))
     g = "Two settings, and cheaper homes: areas passing"
-    check(g, "Voids 19% and rent uplift 1% (sliders)", 1, one("stress A"))
+    check(g, "Voids 19% and new-let rent uplift 1% (sliders)", 1, one("stress A"))
     check(g, "Lower-quartile prices, rent cut by the same share", 2, one("lower quartile, rent cut too"))
     check(g, "Lower-quartile prices, average rent kept", 34, one("lower quartile, average rent"))
     g = "DAX equals SQL"
@@ -193,18 +199,18 @@ def main() -> int:
         check(g, f"Areas passing: {label}", len({k[0] for k, r in sql.items() if r.passes_all}), one(f"count {i}"))
         short = got[f"short {i}"]
         check(g, f"Faster shortlist result that differs from the full one, {len(short)} rows: {label}", 0, sum(r[4][2:] != r[3] or (r[5] == STATUS["Pass"][0]) != (r[3] == "Pass") for r in short) if short else "no rows")
+        check(g, f"The filter of the shortlist picks the rows ranked 1 to 14: {label}", sorted(r[:2] for r in short if r[2] is not None and r[2] <= 14), sorted(r[:2] for r in sorted((r for r in short if r[6] is not None), key=lambda r: -r[6])[:14]))
     check(g, "Near misses where the measure differs from the SQL view", 0, sum(abs(r[3] - 100 * r[5]) > 0.0001 for r in got["near"]))
     words = {r[0]: r[1:] for r in got["break"]}
-    for (name, key), text in zip((("Voids and management", "voids_management_pct"), ("Net yield threshold", "net_yield_threshold_pct"), ("Rent uplift", "rent_uplift_pct")), ("%",) * 3):
+    for (name, key), text in zip((("Voids and management", "voids_management_pct"), ("Net yield threshold", "net_yield_threshold_pct"), ("New-let rent uplift", "rent_uplift_pct")), ("%",) * 3):
         r = c.execute("SELECT first_area_value, fifth_area_value FROM pbi.break_even_default WHERE parameter_name = ?", key).fetchone()
         check(g, f"Break-even shown: {name}", f"{float(r[0]):g}{text}, {float(r[1]):g}{text}", f"{words[name][1]}, {words[name][3]}")
     check(g, "Break-even shown: rate and budget", "No value", " / ".join({words["Mortgage rate"][1], words["Budget (price)"][1]}))
     colours = got["colours"]
     falling = sorted(r[0] for r in colours if r[2] == BANDS["falling"])
     g = "Round 1 changes"
-    check(g, "Settings text after drilling into Burnley terraced with voids 12%", "Settings: voids and management 12%, net yield 6%, rent uplift 0%, flat service charge £1,500", got["burnley"][0][0])
-    check(g, "Deep dive shows the home type and the margin", "Home type: Terraced / Clears by 0.44pp", f"{got['burnley'][0][3]} / {got['burnley'][0][4]}")
-    check(g, "Deep dive without an area: message only", ["Open from the Screener: right-click an area, then Drill through", None, "", None], got["no area"][0][:4])
+    check(g, "Settings text after drilling into Burnley terraced with voids 12%", "Settings: voids and management 12%, net yield 6%, new-let rent uplift 0%, flat service charge £1,500", got["burnley"][0][0])
+    check(g, "Deep dive without an area: message only", ["Open from the Screener: right-click an area, then Drill through", None, "", " "], got["no area"][0][:4])
     check(g, "Trade-offs title changes with the home type (3 types, 3 titles)", 3, len({got[k][0][0] for k in ("trade default", "trade Flat or maisonette", "trade Detached")}))
     check(g, "Trade-offs title for flats names flats", True, "flat or maisonette market" in got["trade Flat or maisonette"][0][0])
     named = [r[0] for r in got["labels"]]
@@ -236,20 +242,21 @@ def main() -> int:
     check(g, "Areas at 6% or above that are not orange, from SQL", 0, sum(r.net_yield_pct >= 6 and bool(r.meets_growth) for r in best_of.values()))
     check(g, "Names on the map", "Yield traps: " + ", ".join(falling), got["round 2"][0][0])
     both = got["round 2"][0][1:]
-    check(g, "Two-line headline uses the approved words", HEADLINE, both[1].split(". Closest")[0] + ", " + both[0][0].lower() + both[0][1:] + ". Closest" + both[1].split(". Closest")[1])
+    check(g, "Headline, then its second line, exactly as approved", " / ".join(HEADLINE), " / ".join(both[:2]))
+    check(g, "The range in the headline equals the two lower-quartile runs", f"{one('lower quartile, rent cut too')} to {one('lower quartile, average rent')} areas", re.search(r"\d+ to \d+ areas", both[1])[0])
     for name, whole, line in (("Naira", got["page 1"][0][4], 2), ("Screener", got["page 1"][0][5], 4)):
         check(g, f"{name} title: two lines equal the full sentence", whole, ". ".join(both[line:line + 2]))
     long = got["long"][0]
     check(g, "Long Naira title breaks before the exchange rate, and keeps St. Helens whole", True, len(long[0]) <= 125 and "St. Helens" in long[0] and long[1].startswith("Of which 5.96×") and long[1].endswith("not a real return"))
     short = {k: max(0, 6 - float(r.net_yield_pct)) + max(0, -float(r.real_growth_pct)) for k, r in trade.items()}
     nearest = sorted((k for k in short if short[k] > 0 and float(trade[k].median_price_gbp) <= SETTINGS["budget_gbp"]["default"]), key=lambda k: short[k])[:8]
-    check(g, "The quick pick of the nearest eight gives the same areas as the full order", [r[0] for r in got["nearest"]], [r[0] for r in got["nearest pick"]])
+    check(g, "The filter of the nearest eight gives the same areas as the full order", [r[0] for r in got["nearest"]], [r[0] for r in got["nearest pick"]])
     check(g, "Nearest the winners box, Terraced, against SQL", ", ".join(f"{area[k[0]]} {short[k]:.2f}" for k in nearest), ", ".join(f"{a} {v:.2f}" for a, v, _ in got["nearest"]))
     check(g, "Nearest the winners box, Terraced, is the same list as on the Answer page", [r[1] for r in got["near"][:8]], [r[0] for r in got["nearest pick"]])
     check(g, "Status tiles", [7, 6, 1, 1], got["tiles"][0][:4])
     check(g, "Sales limits on the Trust page", ["Hide below (sales): 100", "Flag below (sales): 200"], got["tiles"][0][4:])
-    check(g, "Tooltip, Burnley terraced", ["Burnley", "Terraced", "£100,000", "5.86%", "+29.8%", "✕ Fails: yield"], got["tip"][0])
-    check(g, "Tooltip on the map uses the best home type, Middlesbrough", ["Middlesbrough", "Terraced", f"{float(next(r for k, r in best_of.items() if area[k] == 'Middlesbrough').net_yield_pct):.2f}%", "✕ Fails: growth"], [got["tip map"][0][i] for i in (0, 1, 3, 5)])
+    check(g, "Tooltip, Burnley terraced", ["Burnley", "Terraced", "£100,000", "7.32%", "5.86%", "+29.8%", "✕ Fails: yield"], got["tip"][0])
+    check(g, "Tooltip on the map uses the best home type, Middlesbrough", ["Middlesbrough", "Terraced", f"{float(next(r for k, r in best_of.items() if area[k] == 'Middlesbrough').net_yield_pct):.2f}%", "✕ Fails: growth"], [got["tip map"][0][i] for i in (0, 1, 4, 6)])
     check(g, "Tooltip without a rent, City of London", ["City of London", "No figure"], got["tip none"][0][:2])
     check(g, "Line labels in Burnley: 2015, 2020 and the last point", [[None] * 3, [None] * 3, ["Price 182", "Rent 142", "CPIH 140"]], [r[:3] for r in got["ends"]])
     lines_, apart = [r[2:] for r in got["spread"]], []
@@ -259,6 +266,21 @@ def main() -> int:
         near, order = sorted(place), sorted(range(len(real)), key=lambda i: (real[i], -i))
         apart.append(len(real) == len(place) and order == sorted(range(len(place)), key=lambda i: place[i]) and all(b - a > 0.199 * height for a, b in zip(near, near[1:])))
     check(g, f"Names at the line ends keep their order and stay apart, in {len(lines_):,} area and home type pairs", len(lines_), sum(apart))
+    g = "Round 4 changes"
+    sql = {(r[0], r[1]): (None if r[2] is None else float(r[2]), None if r[3] is None or r[4] is None else 100 * float(r[3]) / float(r[4])) for r in c.execute("""SELECT g.geography_name, y.property_type_key, y.gross_yield_pct, y.annual_rent_gbp, y.median_price_gbp
+        FROM pbi.la_yield y JOIN pbi.dim_geography g ON g.geography_key = y.geography_key WHERE y.period_key = 20260630 AND y.property_type_key <= 4""").fetchall()}
+    dax = {(r[0], r[1]): None if r[2] is None else 100 * r[2] for r in got["gross"]}
+    for name, kind in GROSS:
+        check(g, f"Gross yield, {name} {'flats' if kind == 4 else 'terraced'}: SQL view, then DAX", f"{sql[name, kind][0]:.2f}%", f"{dax[name, kind]:.2f}%")
+        check(g, f"Gross yield, {name} {'flats' if kind == 4 else 'terraced'}: rent over price from SQL, then DAX", f"{sql[name, kind][1]:.4f}%", f"{dax[name, kind]:.4f}%")
+    wrong = sum((sql[k][0] is None) != (dax.get(k) is None) or (sql[k][0] is not None and abs(sql[k][0] - dax[k]) > 0.0001) for k in sql)
+    check(g, f"Gross yield, different rows out of {len(sql):,}", 0, wrong if len(sql) == len(dax) else "row count differs")
+    check(g, "Gross yield does not move with voids, uplift or service charge", True, sorted(got["gross"], key=str) == sorted(got["gross moved"], key=str))
+    lines_ = got["panel"][0][0].split("\n")
+    check(g, "Left panel of the deep dive, Burnley terraced with voids 12%", ["Home type: Terraced", "Region: North West", "", "Net yield needed: 6.00%", "Clears by 0.44pp", "Interest cover: 1.56 pass", "Stamp duty, non-resident: £7,000"], lines_[:7])
+    check(g, "The same figures in the measures of the Screener", ["Clears by 0.44pp", "1.56 pass", "£7,000"], [got["burnley"][0][3], got["burnley"][0][4], f"£{got['burnley'][0][5]:,.0f}"])
+    check(g, "Deep dive without an area: the title is the message, and the panel starts with the settings", [True, "Open from the Screener: right-click an area, then Drill through"],
+          [got["panel empty"][0][0].startswith("Settings: "), got["panel empty"][0][1]])
     g = "Small samples"
     sql, dax = sql_screen(c, {}), {(r[0], r[1]): r for r in got["rows 0"]}
     small = [k for k, r in sql.items() if r.sale_count < 100]

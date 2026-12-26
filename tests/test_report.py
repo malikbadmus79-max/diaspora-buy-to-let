@@ -88,17 +88,17 @@ def test_the_answer_page_has_no_sliders_and_uses_the_sql_defaults():
 
 def test_the_pop_up_page():
     page = json.loads(read(PAGES / "tip/page.json"))
-    assert (page["width"], page["height"], page["visibility"]) == (320, 200, "HiddenInViewMode")
-    for measure in ("Tip area", "Tip home type", "Tip price", "Tip net yield", "Tip real growth", "Tip result"):
+    assert (page["width"], page["height"], page["visibility"]) == (320, 230, "HiddenInViewMode")
+    for measure in ("Tip area", "Tip home type", "Tip price", "Tip gross yield", "Tip net yield", "Tip real growth", "Tip result"):
         assert f'"{measure}"' in json.dumps(VISUALS["tip"])
     linked = {v["name"] for name in SHOWN for v in VISUALS[name] if "'tip'" in json.dumps(v["visual"].get("visualContainerObjects", {}).get("visualTooltip", []))}
     assert {"answer_near_misses", "tradeoffs_scatter", "tradeoffs_nearest"} <= linked
 
 
-def test_the_map_has_a_normal_tooltip_with_five_fields():
+def test_the_map_has_a_normal_tooltip_with_six_fields():
     v = next(v["visual"] for v in VISUALS["answer"] if v["name"] == "answer_map")
     shown = {p["displayName"] for role in ("Value", "Tooltips") for p in v["query"]["queryState"][role]["projections"]}
-    assert shown == {"Local authority", "Best home type", "Best net yield", "Gap to 6%", "Real growth"}
+    assert shown == {"Local authority", "Best home type", "Best net yield", "Gross yield", "Gap to 6%", "Real growth"}
     tip = v["visualContainerObjects"]["visualTooltip"][0]["properties"]
     assert tip["show"]["expr"]["Literal"]["Value"] == "true" and tip["type"]["expr"]["Literal"]["Value"] == "'Default'"
 
@@ -130,7 +130,7 @@ def test_text_colours_are_readable():
 
 def test_no_marketplace_visuals_or_web_images():
     kinds = {v["visual"]["visualType"] for vs in VISUALS.values() for v in vs}
-    assert kinds <= FRAME | {"card", "tableEx", "shapeMap", "scatterChart", "lineChart", "clusteredBarChart", "clusteredColumnChart", "columnChart"}
+    assert kinds <= FRAME | {"card", "cardVisual", "tableEx", "shapeMap", "scatterChart", "lineChart", "clusteredBarChart", "clusteredColumnChart", "columnChart"}
     assert "http" not in re.sub(r'"\$schema": "[^"]+"', "", REPORT_TEXT) and "publicCustomVisuals" not in read(REPORT / "definition/report.json")
     svg = read(REPORT / "StaticResources/RegisteredResources/monogram.svg")
     assert "<image" not in svg and "href" not in svg
@@ -147,7 +147,7 @@ def test_every_field_in_the_report_exists():
     for entity, name in re.findall(r'"Measure": \{"Expression": \{"SourceRef": \{"Entity": "([^"]+)"\}\}, "Property": "([^"]+)"', REPORT_TEXT):
         assert entity == "_Measures" and name in measures, name
     for entity, name in re.findall(r'"Column": \{"Expression": \{"SourceRef": \{"Entity": "([^"]+)"\}\}, "Property": "([^"]+)"', REPORT_TEXT):
-        assert re.search(rf"^\tcolumn '?{re.escape(name)}'?\s*$", TMDL[entity.replace("/", "-")], re.M), (entity, name)
+        assert re.search(rf"^\tcolumn '?{re.escape(name)}'?( =)?\s*$", TMDL[entity.replace("/", "-")], re.M), (entity, name)
 
 
 def test_build_stops_on_marks_the_brief_rules_out(monkeypatch):
@@ -163,7 +163,18 @@ def test_build_stops_on_marks_the_brief_rules_out(monkeypatch):
 
 def test_deep_dive_shows_the_home_type_as_text():
     assert not [v for v in VISUALS["deepdive"] if v["visual"]["visualType"] == "slicer"]
-    assert '"Area home type"' in json.dumps(VISUALS["deepdive"]) and "Open from the Screener: right-click an area, then Drill through" in MODEL_TEXT.replace('""', '"')
+    assert '"Area panel"' in json.dumps(VISUALS["deepdive"]) and '"Home type: "' in TMDL["_Measures"] and "Open from the Screener: right-click an area, then Drill through" in MODEL_TEXT.replace('""', '"')
+
+
+def test_the_deep_dive_stays_light():
+    """Every visual waits for the others, so this page keeps to 12, header and footer included."""
+    assert len(VISUALS["deepdive"]) <= 12
+
+
+def test_the_screener_shows_gross_beside_net_yield_without_bars():
+    v = next(v["visual"] for v in VISUALS["screener"] if v["name"] == "screener_shortlist")
+    shown = [p["nativeQueryRef"] for p in v["query"]["queryState"]["Values"]["projections"]]
+    assert shown.index("Net yield") == shown.index("Gross yield") + 1 and "dataBars" not in json.dumps(v)
 
 
 def test_reset_bookmarks_cover_every_slicer():

@@ -1,11 +1,11 @@
 /// What-if slider. Default 0. Not related to any table.
-table 'Rent uplift (%)'
-	lineageTag: 2b5ca9a0-e1cb-5110-924f-e26b4906bb0c
+table 'New-let rent uplift (%)'
+	lineageTag: 50fd351f-8175-5490-ab08-9be3f9622f04
 
-	column 'Rent uplift (%)'
+	column 'New-let rent uplift (%)'
 		dataType: decimal
 		formatString: 0.00
-		lineageTag: 2c5a5f93-b939-5908-9cf2-8a4022171d9b
+		lineageTag: af5108f8-6804-5353-80a0-336b1f3a08d4
 		summarizeBy: none
 		sourceColumn: [Value]
 
@@ -17,7 +17,7 @@ table 'Rent uplift (%)'
 		annotation SummarizationSetBy = User
 
 
-	partition 'Rent uplift (%)' = calculated
+	partition 'New-let rent uplift (%)' = calculated
 		mode: import
 		source =
 				GENERATESERIES ( CURRENCY ( 0 ), CURRENCY ( 10 ), CURRENCY ( 0.01 ) )

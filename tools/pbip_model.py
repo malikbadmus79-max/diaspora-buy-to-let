@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SETTINGS = {p["name"]: p for p in json.loads((ROOT / "docs" / "dashboard_settings.json").read_text(encoding="utf-8"))["parameters"]}
 LABELS = {"mortgage_rate_pct": "Mortgage rate", "ltv_pct": "Loan to value", "budget_gbp": "Budget (price)", "voids_management_pct": "Voids and management",
-          "service_charge_flat_gbp": "Flat service charge", "net_yield_threshold_pct": "Net yield threshold", "rent_uplift_pct": "Rent uplift", "icr_required": "Interest cover",
+          "service_charge_flat_gbp": "Flat service charge", "net_yield_threshold_pct": "Net yield threshold", "rent_uplift_pct": "New-let rent uplift", "icr_required": "Interest cover",
           "min_sales_shown": "Hide below (sales)", "min_sales_unflagged": "Flag below (sales)"}
 ORDER = ["voids_management_pct", "net_yield_threshold_pct", "rent_uplift_pct", "service_charge_flat_gbp", "mortgage_rate_pct", "budget_gbp", "ltv_pct", "icr_required", "min_sales_shown",
          "min_sales_unflagged"]
@@ -85,7 +85,7 @@ TABLES = {
 # Disconnected what-if tables: table and slider name -> (setting, format, step, measure). Steps come from dashboard_settings.json
 SLIDERS = {
     "Voids and management (%)": ("voids_management_pct", "0.00", "Set voids and management"),
-    "Rent uplift (%)": ("rent_uplift_pct", "0.00", "Set rent uplift"),
+    "New-let rent uplift (%)": ("rent_uplift_pct", "0.00", "Set new-let rent uplift"),
     "Net yield threshold (%)": ("net_yield_threshold_pct", "0.00", "Set net yield threshold"),
     "Flat service charge (£ a year)": ("service_charge_flat_gbp", "#,0", "Set flat service charge"),
     "Budget, purchase price (£)": ("budget_gbp", "#,0", "Set budget"),
@@ -101,7 +101,7 @@ RELATIONSHIPS = [("Screener", "geography_key", "Local authority"), ("Screener", 
 BANDS = {"low": "#D6E4F3", "near": "#6E9FD3", "clear": "#1D4F91", "falling": "#C2410C", "none": "#9AA3AF"}  # map: over 1pp short, 0.5 to 1pp, within 0.5pp or above, yield trap, no figure
 STATUS = {"Pass": ("#2E7D32", "✓"), "Fail-explained": ("#475569", "◆"), "Fail-partly explained": ("#96600F", "▲"), "Fail-unexplained": ("#B42318", "✕")}  # colour and icon, always with the word
 S = "'Screener'"
-VARS = """VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+VARS = """VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 VAR _charge = [Set flat service charge]
 VAR _yield = [Set net yield threshold] / 100
 VAR _need = [Net yield needed]
@@ -184,7 +184,8 @@ def end_column(me: str, text: bool) -> str:
 
 
 # Worked out once at refresh, because no slider moves them. table -> (name, type, DAX)
-CALCULATED = {"Area history": [(f"{me.lower()}_end_{part}", kind, end_column(me, part == "label")) for me in ("Price", "Rent", "CPIH") for part, kind in (("height", "double"), ("label", "string"))]}
+CALCULATED = {"Area history": [(f"{me.lower()}_end_{part}", kind, end_column(me, part == "label")) for me in ("Price", "Rent", "CPIH") for part, kind in (("height", "double"), ("label", "string"))],
+              "Screener": [("Row", "int64", "'Screener'[geography_key] * 10 + 'Screener'[property_type_key]")]}  # Row: one number for each area and home type
 MEASURES = []
 
 
@@ -200,7 +201,7 @@ m("Net yield needed", "1 Settings", "0.00%", "The net yield that meets both the 
   "MAX ( [Set net yield threshold] / 100, [Required cover] * [Set loan to value] / 100 * [Set mortgage rate] / 100 )")
 m("Settings used, costs", "1 Settings", None, "The yield settings now in force.",
   """"Settings: voids and management " & [Set voids and management] & "%, net yield " & [Set net yield threshold]
-    & "%, rent uplift " & [Set rent uplift] & "%, flat service charge £" & FORMAT ( [Set flat service charge], "#,0" )""")
+    & "%, new-let rent uplift " & [Set new-let rent uplift] & "%, flat service charge £" & FORMAT ( [Set flat service charge], "#,0" )""")
 m("Settings used, loan", "1 Settings", None, "The budget and loan settings now in force.",
   """"Budget £" & FORMAT ( [Set budget], "#,0" ) & ", mortgage rate " & [Set mortgage rate] & "%, LTV " & FORMAT ( [Set loan to value], "0" ) & "%\"""")
 
@@ -210,6 +211,7 @@ m("Authorities failing only on yield or cover", "2 Screens", INT, "Authorities w
   VARS + "RETURN\n    " + AREAS % OTHERS + " - [Authorities passing]")
 m("Median price", "2 Screens", GBP, "Median sold price, 12 months to June 2026. One home type at a time.", f"IF ( COUNTROWS ( {S} ) = 1, MAX ( {PRICE} ) )")
 m("Yearly rent", "2 Screens", GBP, "ONS average rent for all current tenancies, 12 months to June 2026.", f"IF ( {ONE}, MAX ( {S}[annual_rent_gbp] ) )")
+m("Gross yield", "2 Screens", "0.00%", "ONS rent over median price, before any costs. No slider moves it, and it is not a screen.", "DIVIDE ( [Yearly rent], [Median price] )")
 m("Net rent", "2 Screens", GBP, "Rent after uplift, voids, management and the flat service charge.", VARS + f"RETURN\n    IF ( {ONE}, SUMX ( {S}, {NET} ) )")
 m("Net yield", "2 Screens", "0.00%", "Net rent over median price, at the chosen settings.", "DIVIDE ( [Net rent], [Median price] )")
 m("Interest cover", "2 Screens", "0.00", "Net rent over yearly interest at the chosen mortgage rate, not a stressed rate.",
@@ -249,6 +251,8 @@ VAR _in = MAX ( {S}[meets_growth] ) = 1 && [Median price] <= _budget
 VAR _rows = FILTER ( ALLSELECTED ( {S} ), {OTHERS} )
 RETURN
     IF ( {ONE} && _in, COUNTROWS ( FILTER ( _rows, DIVIDE ( {NET}, {PRICE} ) > _mine + 0.0000000001 ) ) + 1 )""")
+m("Shortlist order", "2 Screens", "0.00%", "Net yield of the home types within budget and with real growth, and blank for all others. Picks the 14 rows of the table first, so that its columns are worked out for those rows only.",
+  VARS + f"RETURN\n    IF ( {ONE} && MAX ( {S}[meets_growth] ) = 1 && MAX ( {PRICE} ) <= _budget, DIVIDE ( SUMX ( {S}, {NET} ), MAX ( {PRICE} ) ) )")
 m("Best net yield", "2 Screens", "0.00%", "Highest net yield of any single home type in the area, whatever its price or growth.",
   VARS + f"RETURN\n    MAXX ( FILTER ( {S}, {S}[has_data] = 1 ), DIVIDE ( {NET}, {PRICE} ) )")
 m("Gap to net yield threshold", "2 Screens", '0.00"pp";"met by "0.00"pp"', "Threshold minus the best net yield in the area. Used to colour the map.",
@@ -326,19 +330,16 @@ RETURN
 
 m("Areas passing at the defaults", "4 Answer", "0", "From SQL (pbi.headline_default). Does not move with the sliders.", "MAX ( 'Headline default'[passing] )")
 m("Headline", "4 Answer", None, "The headline sentence, built from the default settings and the SQL near-miss list.",
-  """VAR _voids = LOOKUPVALUE ( 'Default setting'[default_value], 'Default setting'[parameter_name], "voids_management_pct" )
-VAR _charge = LOOKUPVALUE ( 'Default setting'[default_value], 'Default setting'[parameter_name], "service_charge_flat_gbp" )
-VAR _yield = LOOKUPVALUE ( 'Default setting'[default_value], 'Default setting'[parameter_name], "net_yield_threshold_pct" )
+  """VAR _yield = LOOKUPVALUE ( 'Default setting'[default_value], 'Default setting'[parameter_name], "net_yield_threshold_pct" )
 VAR _first = CALCULATETABLE ( 'Near miss default', ALL ( 'Near miss default' ), 'Near miss default'[Rank] = 1 )
 VAR _area = LOOKUPVALUE ( 'Local authority'[Local authority], 'Local authority'[geography_key], MAXX ( _first, 'Near miss default'[geography_key] ) )
 VAR _type = LOWER ( LOOKUPVALUE ( 'Home type'[Home type], 'Home type'[property_type_key], MAXX ( _first, 'Near miss default'[property_type_key] ) ) )
-VAR _costs = "After costs (" & _voids & "% voids and management, £" & FORMAT ( _charge, "#,0" ) & " service charge for flats), "
 RETURN
     IF (
         [Areas passing at the defaults] = 0,
-        _costs & "no area in England & Wales reaches a " & _yield & "% net yield with real price growth, at any budget or mortgage rate. Closest miss: " & _area & " " & _type
-            & ", at " & FORMAT ( MAXX ( _first, 'Near miss default'[Net yield] ), "0.00" ) & "%.",
-        _costs & [Areas passing at the defaults] & " areas in England & Wales pass every screen."
+        "On realistic costs, no area clears a " & _yield & "% net yield on a median-priced home. " & [Local authorities] & " local authorities, 2015 to Jun 2026. The closest is " & _area & " " & _type
+            & " at " & FORMAT ( MAXX ( _first, 'Near miss default'[Net yield] ), "0.00" ) & "%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to see which assumption changes the answer.",
+        "On realistic costs, " & [Areas passing at the defaults] & " areas pass every screen. " & [Local authorities] & " local authorities, 2015 to Jun 2026."
     )""")
 m("Default value", "4 Answer", None, "Default setting as text.",
   "VAR _p = SELECTEDVALUE ( 'Default setting'[parameter_name] )\nVAR _v = SELECTEDVALUE ( 'Default setting'[default_value] )\nRETURN\n    " + FMT_SETTING)
@@ -396,7 +397,7 @@ VAR _type = IF ( _kind = 6, "all home types", LOWER ( SELECTEDVALUE ( 'Home type
 VAR _g = DIVIDE ( [Area price index, latest], [Area CPIH index, latest] ) - 1
 RETURN
     IF (
-        ISBLANK ( _area ), "Area deep dive",
+        ISBLANK ( _area ), [Deep dive message],
         _area & ", " & _type & ": "
             & IF ( ISBLANK ( _g ), "too few sales to compare 2015 with today", "real prices are " & IF ( _g >= 0, "up ", "down " ) & FORMAT ( ABS ( _g ), "0.0%" ) & " since 2015" )
             & IF ( _kind <> 6, " (" & [Result] & ")" )
@@ -442,7 +443,7 @@ one_type("Area cash needed", "Deposit plus stamp duty.", 'IF ( ISBLANK ( [Cash n
 for name, base in (("Area price, shown", "Area price, latest"), ("Area rent, shown", "Area rent, latest")):
     m(name, "6 Deep dive", None, f"{base}, as text. Empty when no area is chosen.", f'IF ( {ONE_AREA}, IF ( ISBLANK ( [{base}] ), "No data", "£" & FORMAT ( [{base}], "#,0" ) ), "" )')
 for name in ("Median price", "Yearly rent", "Net yield", "Cash needed"):
-    m(f"{name} heading", "6 Deep dive", None, "Card heading, shown only when an area is chosen.", f'IF ( {ONE_AREA}, "{name}"' + (""" & IF ( NOT HASONEVALUE ( 'Home type'[property_type_key] ), " (needs one home type)" )""" if name in ("Net yield", "Cash needed") else "") + " )")
+    m(f"{name} heading", "6 Deep dive", None, "Card heading. A space when no area is chosen: without a text the card would show the name of the measure.", f'IF ( {ONE_AREA}, "{name}"' + (""" & IF ( NOT HASONEVALUE ( 'Home type'[property_type_key] ), " (needs one home type)" )""" if name in ("Net yield", "Cash needed") else "") + ', " " )')
 m("Deep dive message", "6 Deep dive", None, "Shown when the page is opened without an area.", f'IF ( NOT {ONE_AREA}, "Open from the Screener: right-click an area, then Drill through" )')
 m("Deep dive box", "6 Deep dive", None, "Box colour. See-through when no area is chosen.", f'IF ( {ONE_AREA}, "#FFFFFF", "#FFFFFF00" )')
 m("Deep dive line", "6 Deep dive", None, "Box border colour. The page colour when no area is chosen.", f'IF ( {ONE_AREA}, "#E3E7ED", "#F3F5F8" )')
@@ -457,12 +458,28 @@ for name, text in (("Index title", '"Price, rent and inflation, 2015 = 100"'), (
                    ("History title", '"Every period, with its flags"'),
                    ("Index subtitle", 'IF ( ISBLANK ( [Area price index, latest] ), "Price hidden: too few sales. ", "" ) & "Price above CPIH means real growth"')):
     m(name, "6 Deep dive", None, "Text shown only when an area is chosen.", f"IF ( {ONE_AREA}, {text} )")
-m("Area home type", "6 Deep dive", None, "The home type drilled into.", f"IF ( {ONE_AREA}, \"Home type: \" & SELECTEDVALUE ( 'Home type'[Home type], \"all types\" ) )")
-m("Area region", "6 Deep dive", None, "Region of the area.", f"IF ( {ONE_AREA}, \"Region: \" & SELECTEDVALUE ( 'Local authority'[Region] ) )")
-ONE_HOME = f"{ONE_AREA} && HASONEVALUE ( 'Home type'[property_type_key] ) && NOT ISBLANK ( [Net yield] )"
-for name, text in (("Area cover", '"Interest cover: " & [Interest cover result]'), ("Area gap", 'VAR _g = [Gap or margin] RETURN IF ( LEFT ( _g, 6 ) = "Clears", _g, "Gap to pass: " & _g )'),
-                   ("Area duty", '"Stamp duty, non-resident: £" & FORMAT ( [Stamp duty], "#,0" )'), ("Area needed", '"Net yield needed: " & FORMAT ( [Net yield needed], "0.00%" )')):
-    m(name, "6 Deep dive", None, "One line in the left panel. Needs one home type.", f"IF ( {ONE_HOME}, {text} )")
+m("Area panel", "6 Deep dive", None, "The whole left panel in one text, so that the page has one visual there. The lines about the area are left out when none is chosen.",
+  f"""VAR _nl = UNICHAR ( 10 )
+VAR _area = {ONE_AREA}
+VAR _type = SELECTEDVALUE ( 'Home type'[Home type] )
+VAR _y = IF ( _area && NOT ISBLANK ( _type ), [Net yield] )
+VAR _need = [Net yield needed]
+VAR _gap = ROUND ( 100 * ( _need - _y ), 6 )
+VAR _size = IF ( ROUND ( ABS ( _gap ), 2 ) = 0, "<0.01pp", FORMAT ( ABS ( _gap ), "0.00" ) & "pp" )
+VAR _cover = DIVIDE ( _y, [Set loan to value] / 100 * [Set mortgage rate] / 100 )
+VAR _home = IF ( _area, "Home type: " & COALESCE ( _type, "all types" ) & _nl & "Region: " & SELECTEDVALUE ( 'Local authority'[Region] ) & _nl & _nl )
+VAR _figures =
+    IF (
+        NOT ISBLANK ( _y ),
+        "Net yield needed: " & FORMAT ( _need, "0.00%" ) & _nl & IF ( _gap > 0, "Gap to pass: ", "Clears by " ) & _size & _nl
+            & "Interest cover: " & FORMAT ( _cover, "0.00" ) & IF ( _cover >= [Required cover] - 0.0000001, " pass", " fail" ) & _nl
+            & "Stamp duty, non-resident: £" & FORMAT ( [Stamp duty], "#,0" ) & _nl & _nl
+    )
+RETURN
+    _home & _figures & [Settings used, costs] & "." & _nl & [Settings used, loan] & "." & _nl & _nl
+        & "Prices are hidden under 100 sales, and flagged at 100 to 199." & _nl
+        & "Rent is the ONS average for all current tenancies, not new lets." & _nl
+        & "Stamp duty and cash are for a non-resident who already owns a home.\"""")
 
 for key in ("min_sales_shown", "min_sales_unflagged"):
     m(LABELS[key], "7 Trust", None, "Sample setting, from SQL.", f"\"{LABELS[key]}: \" & LOOKUPVALUE ( 'Default setting'[default_value], 'Default setting'[parameter_name], \"{key}\" )")
@@ -490,16 +507,8 @@ VAR _at = IF ( _stop > 125 || _stop = 0, SEARCH ( ", of which ", _t, 1, _stop ),
 """
     m(f"{name}, line 1", folder, None, f"First part of {name}.", cut + 'RETURN\n    SUBSTITUTE ( IF ( _at = 0, _t, LEFT ( _t, _at - 1 ) ), "St.~", "St. " )')
     m(f"{name}, line 2", folder, None, f"The rest of {name}.", cut + 'VAR _rest = MID ( _t, _at + 2, 300 )\nRETURN\n    IF ( _at > 0, SUBSTITUTE ( UPPER ( LEFT ( _rest, 1 ) ) & MID ( _rest, 2, 300 ), "St.~", "St. " ) )')
-for line, desc, dax in ((1, "The finding, in the words of the headline.", """VAR _t = [Headline]
-VAR _from = SEARCH ( "), ", _t, 1, 0 )
-VAR _to = SEARCH ( ". Closest miss", _t, 1, LEN ( _t ) )
-VAR _s = MID ( _t, _from + 3, _to - _from - 3 )
-RETURN
-    UPPER ( LEFT ( _s, 1 ) ) & MID ( _s, 2, 300 )"""), (2, "The costs and the closest miss, in the words of the headline.", """VAR _t = [Headline]
-VAR _to = SEARCH ( ". Closest miss", _t, 1, 0 )
-RETURN
-    LEFT ( _t, SEARCH ( "), ", _t, 1, 0 ) ) & IF ( _to > 0, MID ( _t, _to, 300 ) )""")):
-    m(f"Headline, line {line}", "4 Answer", None, desc, dax)
+m("Headline, line 1", "4 Answer", None, "The finding: the first sentence of the headline.", 'VAR _t = [Headline]\nRETURN\n    LEFT ( _t, SEARCH ( ". ", _t ) - 1 )')
+m("Headline, line 2", "4 Answer", None, "The rest of the headline.", 'VAR _t = [Headline]\nRETURN\n    MID ( _t, SEARCH ( ". ", _t ) + 2, 400 )')
 
 # Answer: the bar chart of near misses, and the names on the map
 m("Near miss yield", "4 Answer", "0.00%", "Net yield of a near miss at the defaults. From SQL.", "DIVIDE ( MAX ( 'Near miss default'[Net yield] ), 100 )")
@@ -547,9 +556,8 @@ NEAREST = VARS + f"""VAR _rows =
     )
 VAR _last = MAXX ( TOPN ( 8, FILTER ( _rows, [@short] > 0.0000001 ), [@short], ASC ), [@short] )
 """
-m("Among the nearest", "3 Trade-offs", "0", "1 for the eight areas nearest to the winners box, out of those within budget and with enough sales. Picks the bars, and is faster than the full order.",
-  NEAREST + f"""RETURN
-    IF ( MAX ( {S}[has_data] ) = 1 && MAX ( {PRICE} ) <= _budget, VAR _mine = [Short of the winners box] RETURN IF ( NOT ISBLANK ( _mine ) && _mine <= _last + 0.0000001, 1 ) )""")
+m("Nearest order", "3 Trade-offs", '0.00"pp"', "Distance to the winners box, for areas within budget only. Picks the eight bars first, so that their labels and colours are worked out for those eight only.",
+  f"IF ( MAX ( {PRICE} ) <= [Set budget], [Short of the winners box] )")
 m("Winners bar end", "3 Trade-offs", "0.00", "End of the axis of the ranked bars. Leaves room for the labels.", NEAREST + "RETURN\n    5 * _last")
 m("Winners bar label", "3 Trade-offs", None, "Name and distance, written after the bar. A long name is cut, and the pop-up shows it in full.",
   '''VAR _name = SELECTEDVALUE ( 'Local authority'[Local authority] )
@@ -565,6 +573,7 @@ RETURN
     IF ( ISBLANK ( _t ) || ISBLANK ( _v ), "No figure", %s )"""
 m("Tip area", "8 Tooltip", None, "Area under the pointer.", "SELECTEDVALUE ( 'Local authority'[Local authority], \"Several areas\" )")
 for name, base, shown in (("Tip home type", "Median price", "LOOKUPVALUE ( 'Home type'[Home type], 'Home type'[property_type_key], _t )"), ("Tip price", "Median price", 'FORMAT ( _v, "£#,0" )'),
+                          ("Tip gross yield", "Gross yield", 'FORMAT ( _v, "0.00%" )'),
                           ("Tip net yield", "Net yield", 'FORMAT ( _v, "0.00%" )'), ("Tip real growth", "Real growth", 'IF ( _v >= 0, "+", "-" ) & FORMAT ( ABS ( _v ), "0.0%" )'), ("Tip result", "Result, shown", "_v")):
     m(name, "8 Tooltip", None, f"{base} for the tooltip, as text.", TIP % (base, shown))
 MEASURE_NAMES = {x[0] for x in MEASURES}

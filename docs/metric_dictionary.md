@@ -10,7 +10,7 @@ Version 2, 25 December 2026, after the pivot. Scope and labelling rules are in [
 |---|---|---|---|
 | **S1** | Median sold price | Q1 | Screener |
 | **S2** | Yearly rent | Q1 | Screener |
-| **S3** | Net yield, and gross yield (conservative) | Q1, Q3 | Screener |
+| **S3** | Net yield, and gross yield | Q1, Q3 | Screener |
 | **S4** | Interest cover | Q2 | Screener |
 | **S5** | Passes every screen | Q1 | Screener, headline |
 | **S6** | Real price growth | Q1, Q3 | Screener, growth page |
@@ -38,7 +38,7 @@ Version 2, 25 December 2026, after the pivot. Scope and labelling rules are in [
 - **Caveats:** the average of **all current tenancies**, so it is usually below rent on a new let. ONS estimates each local figure with a model. No figures for City of London or Isles of Scilly. See R1.
 
 ### S3. Net yield, and gross yield
-- **Gross yield (conservative):** S2 x (1 + uplift) / S1. Shown for context. Not a screen.
+- **Gross yield:** S2 / S1, before costs. No slider moves it, including the new-let rent uplift. Shown for context. Not a screen.
 - **Net rent:** S2 x (1 + uplift) x (1 - voids and management) - service charge.
 - **Net yield:** net rent / S1. **This is the screen.** Passes at 6% or more.
 - **Voids and management:** 20%, an assumption.
@@ -55,6 +55,7 @@ Version 2, 25 December 2026, after the pivot. Scope and labelling rules are in [
 - **Rate used:** the mortgage rate the reader chooses (5.5% by default), **not a stressed rate**.
 - **Highest rate:** the mortgage rate at which cover is exactly 1.25.
 - **How it relates to S3:** at 75% LTV and 1.25 cover, the test needs a net yield of 0.9375 x the mortgage rate. That is 5.16% at a rate of 5.5%. **So with a 6% net yield threshold, interest cover only starts to matter above a rate of 6.4%.**
+- **Stress test:** not built. A lender stress test (interest cover of 125% or 145% at a higher stressed rate) would only make the test stricter.
 - **Caveat:** not a lending decision. Lenders set their own rates, cover and stress tests, and terms for non-residents differ.
 
 ### S5. Passes every screen

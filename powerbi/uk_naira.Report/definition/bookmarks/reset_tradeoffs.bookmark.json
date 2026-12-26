@@ -161,7 +161,7 @@
                             "From": [
                               {
                                 "Name": "w",
-                                "Entity": "Rent uplift (%)",
+                                "Entity": "New-let rent uplift (%)",
                                 "Type": 0
                               }
                             ],
@@ -177,7 +177,7 @@
                                             "Source": "w"
                                           }
                                         },
-                                        "Property": "Rent uplift (%)"
+                                        "Property": "New-let rent uplift (%)"
                                       }
                                     },
                                     "Right": {

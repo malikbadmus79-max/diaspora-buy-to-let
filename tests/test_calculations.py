@@ -372,21 +372,22 @@ def test_headlines_in_the_report(db):
     assert one(db, "SELECT headline_text FROM pbi.naira_headline") in text and one(db, "SELECT label FROM pbi.naira_headline") == "Exchange-rate effect, not a real return"
     misses = rows(db, "SELECT TOP 5 n.miss_rank, g.geography_name, CONVERT(float, n.net_yield_pct), CONVERT(float, n.gap_to_pass_pp) FROM pbi.near_miss_default n "
                       "JOIN dw.dim_geography g ON g.geography_key = n.geography_key ORDER BY n.miss_rank")
-    # The headline says "at any budget or mortgage rate", so the closest miss is looked for at every price and without the cover screen
+    # The closest is looked for among areas with real price growth, at every price and without the cover screen
     area, kind, best = rows(db, "SELECT TOP 1 g.geography_name, LOWER(t.property_type_name), CONVERT(float, s.net_yield_pct) FROM pbi.screener_default s JOIN dw.dim_geography g ON g.geography_key = s.geography_key "
                                 "JOIN dw.dim_property_type t ON t.property_type_key = s.property_type_key WHERE s.property_type_key <> 6 AND s.has_data * s.meets_growth = 1 ORDER BY s.net_yield_pct DESC")[0]
-    headline = ("After costs (20% voids and management, £1,500 service charge for flats), no area in England & Wales reaches a 6% net yield with real price growth, "
-                f"at any budget or mortgage rate. Closest miss: {area} {kind}, at {best:.2f}%.")
+    headline = "On realistic costs, no area clears a 6% net yield on a median-priced home"
+    detail = (f"318 local authorities, 2015 to Jun 2026. The closest is {area} {kind} at {best:.2f}%. Buying below the median brings back 2 to 34 areas. "
+              "Use the Screener sliders to see which assumption changes the answer.")
     assert best < 6 and passing(db) == 0
     note = text.split("### How the defaults were set\n\n")[1].split("\n")[0]
     assert note.startswith("The defaults were not set in advance.")
-    readme, power_bi = ((ROOT / f).read_text(encoding="utf-8") for f in ("README.md", "docs/power_bi_notes.md"))
-    assert all(headline in t for t in (text, readme, power_bi)) and note in readme
+    readme, power_bi, requirements = ((ROOT / f).read_text(encoding="utf-8") for f in ("README.md", "docs/power_bi_notes.md", "docs/requirements.md"))
+    assert all(headline in t and detail in t for t in (text, readme, power_bi, requirements)) and note in readme
     for rank, area, net, gap in misses:
         assert f"| {rank} | {area} | {net:.2f}% | **{gap:.2f}pp** |" in text
     for name, first, fifth in rows(db, "SELECT parameter_name, first_area_value, fifth_area_value FROM pbi.break_even_default WHERE first_area_value IS NOT NULL"):
         if name != "service_charge_flat_gbp":
-            label = {"voids_management_pct": "Voids and management", "net_yield_threshold_pct": "Net yield threshold", "rent_uplift_pct": "Rent uplift"}[name]
+            label = {"voids_management_pct": "Voids and management", "net_yield_threshold_pct": "Net yield threshold", "rent_uplift_pct": "New-let rent uplift"}[name]
             row = next(line for line in text.splitlines() if line.startswith(f"| {label} | ") and "**" in line)
             assert f"**{first}%**" in row and row.endswith(f"| {fifth}% |")
     assert "| **Authorities passing** | " + " | ".join(str(passing(db, uplift=u)) for u in range(11)) + " |" in text
@@ -394,7 +395,7 @@ def test_headlines_in_the_report(db):
         "**Defaults**": {}, "Voids and management 15%": {"voids": 15}, "Voids and management 10%": {"voids": 10}, "Voids and management 0%": {"voids": 0},
         "Voids and management 0%, no service charge": {"voids": 0, "charge": 0},
         "Service charge £0": {"charge": 0}, "Service charge £1,857 (the mean)": {"charge": 1857}, "Net yield 5.5%": {"threshold": 5.5}, "Net yield 5%": {"threshold": 5},
-        "Net yield 4.5%": {"threshold": 4.5}, "Rent uplift 10%": {"uplift": 10}, "Voids and management 19%, rent uplift 1%": {"voids": 19, "uplift": 1}, "Budget £250,000": {"budget": 250000},
+        "Net yield 4.5%": {"threshold": 4.5}, "New-let rent uplift 10%": {"uplift": 10}, "Voids and management 19%, new-let rent uplift 1%": {"voids": 19, "uplift": 1}, "Budget £250,000": {"budget": 250000},
         "Mortgage rate 4.5%": {"rate": 4.5}, "Mortgage rate 6.5%": {"rate": 6.5}, "Mortgage rate 7%": {"rate": 7}, "Net yield 5%, mortgage rate 5%": {"threshold": 5, "rate": 5}}
     for label, change in changes.items():
         every, duty = passing(db, **change), passing(db, "passes_all = 1 AND within_budget_with_duty = 1", **change)

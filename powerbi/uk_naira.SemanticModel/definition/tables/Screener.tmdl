@@ -102,6 +102,15 @@ table Screener
 		annotation SummarizationSetBy = User
 
 
+	column Row =
+				'Screener'[geography_key] * 10 + 'Screener'[property_type_key]
+		dataType: int64
+		isHidden
+		lineageTag: 61d3bc27-5460-506d-a2f7-29115ec44831
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
 	partition Screener = m
 		mode: import
 		source =

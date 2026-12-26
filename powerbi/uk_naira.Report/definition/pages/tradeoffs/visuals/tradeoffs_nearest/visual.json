@@ -4,10 +4,10 @@
   "position": {
     "x": 1024,
     "y": 104,
-    "z": 24000,
+    "z": 20000,
     "height": 572,
     "width": 240,
-    "tabOrder": 24000
+    "tabOrder": 20000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -743,70 +743,99 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "top_among_the_nearest",
+        "name": "top_nearest_order",
         "field": {
-          "Measure": {
+          "Column": {
             "Expression": {
               "SourceRef": {
-                "Entity": "_Measures"
+                "Entity": "Local authority"
               }
             },
-            "Property": "Among the nearest"
+            "Property": "Local authority"
           }
         },
-        "type": "Advanced",
+        "type": "TopN",
         "howCreated": "User",
         "filter": {
           "Version": 2,
           "From": [
             {
-              "Name": "m",
-              "Entity": "_Measures",
+              "Name": "subquery",
+              "Expression": {
+                "Subquery": {
+                  "Query": {
+                    "Version": 2,
+                    "From": [
+                      {
+                        "Name": "t",
+                        "Entity": "Local authority",
+                        "Type": 0
+                      },
+                      {
+                        "Name": "m",
+                        "Entity": "_Measures",
+                        "Type": 0
+                      }
+                    ],
+                    "Select": [
+                      {
+                        "Column": {
+                          "Expression": {
+                            "SourceRef": {
+                              "Source": "t"
+                            }
+                          },
+                          "Property": "Local authority"
+                        },
+                        "Name": "field"
+                      }
+                    ],
+                    "OrderBy": [
+                      {
+                        "Direction": 1,
+                        "Expression": {
+                          "Measure": {
+                            "Expression": {
+                              "SourceRef": {
+                                "Source": "m"
+                              }
+                            },
+                            "Property": "Nearest order"
+                          }
+                        }
+                      }
+                    ],
+                    "Top": 8
+                  }
+                }
+              },
+              "Type": 2
+            },
+            {
+              "Name": "t",
+              "Entity": "Local authority",
               "Type": 0
             }
           ],
           "Where": [
             {
               "Condition": {
-                "And": {
-                  "Left": {
-                    "Comparison": {
-                      "ComparisonKind": 2,
-                      "Left": {
-                        "Measure": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Source": "m"
-                            }
-                          },
-                          "Property": "Among the nearest"
-                        }
-                      },
-                      "Right": {
-                        "Literal": {
-                          "Value": "1D"
-                        }
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "Local authority"
                       }
                     }
-                  },
-                  "Right": {
-                    "Comparison": {
-                      "ComparisonKind": 4,
-                      "Left": {
-                        "Measure": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Source": "m"
-                            }
-                          },
-                          "Property": "Among the nearest"
-                        }
-                      },
-                      "Right": {
-                        "Literal": {
-                          "Value": "1D"
-                        }
-                      }
+                  ],
+                  "Table": {
+                    "SourceRef": {
+                      "Source": "subquery"
                     }
                   }
                 }

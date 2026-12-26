@@ -4,10 +4,10 @@
   "position": {
     "x": 764,
     "y": 104,
-    "z": 16000,
+    "z": 12000,
     "height": 572,
     "width": 500,
-    "tabOrder": 16000
+    "tabOrder": 12000
   },
   "visual": {
     "visualType": "shapeMap",
@@ -83,6 +83,21 @@
               "queryRef": "_Measures.Best home type",
               "nativeQueryRef": "Best home type",
               "displayName": "Best home type"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Tip gross yield"
+                }
+              },
+              "queryRef": "_Measures.Tip gross yield",
+              "nativeQueryRef": "Tip gross yield",
+              "displayName": "Gross yield"
             },
             {
               "field": {

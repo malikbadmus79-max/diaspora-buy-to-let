@@ -4,10 +4,10 @@
   "position": {
     "x": 764,
     "y": 520,
-    "z": 36000,
+    "z": 22000,
     "height": 152,
     "width": 492,
-    "tabOrder": 36000
+    "tabOrder": 22000
   },
   "visual": {
     "visualType": "textbox",
@@ -55,7 +55,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Non-commercial portfolio project by Malik Badmus.",
+                    "value": "On rents and new lets: ONS, Private rental growth measures, a UK comparison (January 2023), and ONS blog, How we measure rental price inflation (April 2025).",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",

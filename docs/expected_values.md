@@ -2,7 +2,7 @@
 
 Written by `python tools/check_expected.py`. Do not edit by hand. The script runs the real measures of the Power BI model, outside Power BI Desktop, and compares them with the values below and with SQL.
 
-**Last run: 82 of 82 checks pass.**
+**Last run: 97 of 97 checks pass.**
 
 
 ## Defaults
@@ -52,7 +52,7 @@ Written by `python tools/check_expected.py`. Do not edit by hand. The script run
 
 | Check | Expected | Got | |
 |---|---|---|---|
-| Voids 19% and rent uplift 1% (sliders) | 1 | 1 | OK |
+| Voids 19% and new-let rent uplift 1% (sliders) | 1 | 1 | OK |
 | Lower-quartile prices, rent cut by the same share | 2 | 2 | OK |
 | Lower-quartile prices, average rent kept | 34 | 34 | OK |
 
@@ -63,28 +63,31 @@ Written by `python tools/check_expected.py`. Do not edit by hand. The script run
 | Different rows out of 1,272: defaults | 0 | 0 | OK |
 | Areas passing: defaults | 0 | 0 | OK |
 | Faster shortlist result that differs from the full one, 93 rows: defaults | 0 | 0 | OK |
-| Different rows out of 1,272: voids and management 10, rent uplift 5, net yield threshold 5, mortgage rate 4.25, budget 250,000 | 0 | 0 | OK |
-| Areas passing: voids and management 10, rent uplift 5, net yield threshold 5, mortgage rate 4.25, budget 250,000 | 96 | 96 | OK |
-| Faster shortlist result that differs from the full one, 251 rows: voids and management 10, rent uplift 5, net yield threshold 5, mortgage rate 4.25, budget 250,000 | 0 | 0 | OK |
+| The filter of the shortlist picks the rows ranked 1 to 14: defaults | [['E06000005', 3], ['E06000008', 3], ['E06000012', 3], ['E06000018', 3], ['E06000021', 3], ['E07000033', 3], ['E07000117', 3], ['E07000120', 3], ['E07000123', 3], ['E07000138', 3], ['E07000174', 3], ['E07000195', 3], ['E08000013', 3], ['E08000017', 3]] | [['E06000005', 3], ['E06000008', 3], ['E06000012', 3], ['E06000018', 3], ['E06000021', 3], ['E07000033', 3], ['E07000117', 3], ['E07000120', 3], ['E07000123', 3], ['E07000138', 3], ['E07000174', 3], ['E07000195', 3], ['E08000013', 3], ['E08000017', 3]] | OK |
+| Different rows out of 1,272: voids and management 10, new-let rent uplift 5, net yield threshold 5, mortgage rate 4.25, budget 250,000 | 0 | 0 | OK |
+| Areas passing: voids and management 10, new-let rent uplift 5, net yield threshold 5, mortgage rate 4.25, budget 250,000 | 96 | 96 | OK |
+| Faster shortlist result that differs from the full one, 251 rows: voids and management 10, new-let rent uplift 5, net yield threshold 5, mortgage rate 4.25, budget 250,000 | 0 | 0 | OK |
+| The filter of the shortlist picks the rows ranked 1 to 14: voids and management 10, new-let rent uplift 5, net yield threshold 5, mortgage rate 4.25, budget 250,000 | [['E06000005', 3], ['E06000008', 3], ['E06000012', 3], ['E06000018', 3], ['E06000021', 3], ['E07000033', 3], ['E07000117', 3], ['E07000120', 3], ['E07000123', 3], ['E07000138', 3], ['E07000174', 3], ['E07000195', 3], ['E08000013', 3], ['E08000035', 3]] | [['E06000005', 3], ['E06000008', 3], ['E06000012', 3], ['E06000018', 3], ['E06000021', 3], ['E07000033', 3], ['E07000117', 3], ['E07000120', 3], ['E07000123', 3], ['E07000138', 3], ['E07000174', 3], ['E07000195', 3], ['E08000013', 3], ['E08000035', 3]] | OK |
 | Different rows out of 1,272: voids and management 25, flat service charge 800, loan to value 60, mortgage rate 7 | 0 | 0 | OK |
 | Areas passing: voids and management 25, flat service charge 800, loan to value 60, mortgage rate 7 | 0 | 0 | OK |
 | Faster shortlist result that differs from the full one, 93 rows: voids and management 25, flat service charge 800, loan to value 60, mortgage rate 7 | 0 | 0 | OK |
-| Different rows out of 1,272: voids and management 0, rent uplift 10, net yield threshold 4, loan to value 80, mortgage rate 3, flat service charge 0, budget 1,000,000 | 0 | 0 | OK |
-| Areas passing: voids and management 0, rent uplift 10, net yield threshold 4, loan to value 80, mortgage rate 3, flat service charge 0, budget 1,000,000 | 240 | 240 | OK |
-| Faster shortlist result that differs from the full one, 635 rows: voids and management 0, rent uplift 10, net yield threshold 4, loan to value 80, mortgage rate 3, flat service charge 0, budget 1,000,000 | 0 | 0 | OK |
+| The filter of the shortlist picks the rows ranked 1 to 14: voids and management 25, flat service charge 800, loan to value 60, mortgage rate 7 | [['E06000005', 3], ['E06000008', 3], ['E06000012', 3], ['E06000018', 3], ['E06000021', 3], ['E07000033', 3], ['E07000117', 3], ['E07000120', 3], ['E07000123', 3], ['E07000138', 3], ['E07000174', 3], ['E07000195', 3], ['E08000013', 3], ['E08000028', 4]] | [['E06000005', 3], ['E06000008', 3], ['E06000012', 3], ['E06000018', 3], ['E06000021', 3], ['E07000033', 3], ['E07000117', 3], ['E07000120', 3], ['E07000123', 3], ['E07000138', 3], ['E07000174', 3], ['E07000195', 3], ['E08000013', 3], ['E08000028', 4]] | OK |
+| Different rows out of 1,272: voids and management 0, new-let rent uplift 10, net yield threshold 4, loan to value 80, mortgage rate 3, flat service charge 0, budget 1,000,000 | 0 | 0 | OK |
+| Areas passing: voids and management 0, new-let rent uplift 10, net yield threshold 4, loan to value 80, mortgage rate 3, flat service charge 0, budget 1,000,000 | 240 | 240 | OK |
+| Faster shortlist result that differs from the full one, 635 rows: voids and management 0, new-let rent uplift 10, net yield threshold 4, loan to value 80, mortgage rate 3, flat service charge 0, budget 1,000,000 | 0 | 0 | OK |
+| The filter of the shortlist picks the rows ranked 1 to 14: voids and management 0, new-let rent uplift 10, net yield threshold 4, loan to value 80, mortgage rate 3, flat service charge 0, budget 1,000,000 | [['E06000012', 3], ['E06000020', 4], ['E06000021', 3], ['E06000032', 4], ['E06000061', 4], ['E07000117', 3], ['E07000123', 3], ['E07000174', 3], ['E08000002', 4], ['E08000008', 4], ['E08000009', 4], ['E08000028', 4], ['E08000031', 4], ['W06000022', 4]] | [['E06000012', 3], ['E06000020', 4], ['E06000021', 3], ['E06000032', 4], ['E06000061', 4], ['E07000117', 3], ['E07000123', 3], ['E07000174', 3], ['E08000002', 4], ['E08000008', 4], ['E08000009', 4], ['E08000028', 4], ['E08000031', 4], ['W06000022', 4]] | OK |
 | Near misses where the measure differs from the SQL view | 0 | 0 | OK |
 | Break-even shown: Voids and management | 18.41%, 12.01% | 18.41%, 12.01% | OK |
 | Break-even shown: Net yield threshold | 5.88%, 5.45% | 5.88%, 5.45% | OK |
-| Break-even shown: Rent uplift | 1.98%, 9.98% | 1.98%, 9.98% | OK |
+| Break-even shown: New-let rent uplift | 1.98%, 9.98% | 1.98%, 9.98% | OK |
 | Break-even shown: rate and budget | No value | No value | OK |
 
 ## Round 1 changes
 
 | Check | Expected | Got | |
 |---|---|---|---|
-| Settings text after drilling into Burnley terraced with voids 12% | Settings: voids and management 12%, net yield 6%, rent uplift 0%, flat service charge £1,500 | Settings: voids and management 12%, net yield 6%, rent uplift 0%, flat service charge £1,500 | OK |
-| Deep dive shows the home type and the margin | Home type: Terraced / Clears by 0.44pp | Home type: Terraced / Clears by 0.44pp | OK |
-| Deep dive without an area: message only | ['Open from the Screener: right-click an area, then Drill through', None, '', None] | ['Open from the Screener: right-click an area, then Drill through', None, '', None] | OK |
+| Settings text after drilling into Burnley terraced with voids 12% | Settings: voids and management 12%, net yield 6%, new-let rent uplift 0%, flat service charge £1,500 | Settings: voids and management 12%, net yield 6%, new-let rent uplift 0%, flat service charge £1,500 | OK |
+| Deep dive without an area: message only | ['Open from the Screener: right-click an area, then Drill through', None, '', ' '] | ['Open from the Screener: right-click an area, then Drill through', None, '', ' '] | OK |
 | Trade-offs title changes with the home type (3 types, 3 titles) | 3 | 3 | OK |
 | Trade-offs title for flats names flats | True | True | OK |
 | Names on the Trade-offs chart, Terraced | Blackpool, Boston, Burnley, County Durham, Mansfield, Middlesbrough, Newcastle upon Tyne, Salford, Stoke-on-Trent, Westminster | Blackpool, Boston, Burnley, County Durham, Mansfield, Middlesbrough, Newcastle upon Tyne, Salford, Stoke-on-Trent, Westminster | OK |
@@ -103,20 +106,37 @@ Written by `python tools/check_expected.py`. Do not edit by hand. The script run
 | Areas in each map colour, against SQL | {'falling': 4, 'clear': 9, 'near': 29, 'low': 274, 'none': 2} | {'low': 274, 'near': 29, 'clear': 9, 'falling': 4, 'none': 2} | OK |
 | Areas at 6% or above that are not orange, from SQL | 0 | 0 | OK |
 | Names on the map | Yield traps: County Durham, Middlesbrough, Newcastle upon Tyne, Sunderland | Yield traps: County Durham, Middlesbrough, Newcastle upon Tyne, Sunderland | OK |
-| Two-line headline uses the approved words | After costs (20% voids and management, £1,500 service charge for flats), no area in England & Wales reaches a 6% net yield with real price growth, at any budget or mortgage rate. Closest miss: Mansfield terraced, at 5.88%. | After costs (20% voids and management, £1,500 service charge for flats), no area in England & Wales reaches a 6% net yield with real price growth, at any budget or mortgage rate. Closest miss: Mansfield terraced, at 5.88%. | OK |
+| Headline, then its second line, exactly as approved | On realistic costs, no area clears a 6% net yield on a median-priced home / 318 local authorities, 2015 to Jun 2026. The closest is Mansfield terraced at 5.88%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to see which assumption changes the answer. | On realistic costs, no area clears a 6% net yield on a median-priced home / 318 local authorities, 2015 to Jun 2026. The closest is Mansfield terraced at 5.88%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to see which assumption changes the answer. | OK |
+| The range in the headline equals the two lower-quartile runs | 2 to 34 areas | 2 to 34 areas | OK |
 | Naira title: two lines equal the full sentence | In naira, a typical home bought in June 2015 is worth 8.7× as much, of which 5.96× is the exchange rate alone. Exchange-rate effect, not a real return | In naira, a typical home bought in June 2015 is worth 8.7× as much, of which 5.96× is the exchange rate alone. Exchange-rate effect, not a real return | OK |
 | Screener title: two lines equal the full sentence | No local authority passes at these settings. Closest: Mansfield terraced, 0.12pp short of the net yield needed | No local authority passes at these settings. Closest: Mansfield terraced, 0.12pp short of the net yield needed | OK |
 | Long Naira title breaks before the exchange rate, and keeps St. Helens whole | True | True | OK |
-| The quick pick of the nearest eight gives the same areas as the full order | ['Mansfield', 'Burnley', 'Stoke-on-Trent', 'Preston', 'North East Lincolnshire', 'Lincoln', 'Newcastle-under-Lyme', 'Blackburn with Darwen'] | ['Mansfield', 'Burnley', 'Stoke-on-Trent', 'Preston', 'North East Lincolnshire', 'Lincoln', 'Newcastle-under-Lyme', 'Blackburn with Darwen'] | OK |
+| The filter of the nearest eight gives the same areas as the full order | ['Mansfield', 'Burnley', 'Stoke-on-Trent', 'Preston', 'North East Lincolnshire', 'Lincoln', 'Newcastle-under-Lyme', 'Blackburn with Darwen'] | ['Mansfield', 'Burnley', 'Stoke-on-Trent', 'Preston', 'North East Lincolnshire', 'Lincoln', 'Newcastle-under-Lyme', 'Blackburn with Darwen'] | OK |
 | Nearest the winners box, Terraced, against SQL | Mansfield 0.12, Burnley 0.14, Stoke-on-Trent 0.31, Preston 0.51, North East Lincolnshire 0.54, Lincoln 0.60, Newcastle-under-Lyme 0.67, Blackburn with Darwen 0.71 | Mansfield 0.12, Burnley 0.14, Stoke-on-Trent 0.31, Preston 0.51, North East Lincolnshire 0.54, Lincoln 0.60, Newcastle-under-Lyme 0.67, Blackburn with Darwen 0.71 | OK |
 | Nearest the winners box, Terraced, is the same list as on the Answer page | ['Mansfield', 'Burnley', 'Stoke-on-Trent', 'Preston', 'North East Lincolnshire', 'Lincoln', 'Newcastle-under-Lyme', 'Blackburn with Darwen'] | ['Mansfield', 'Burnley', 'Stoke-on-Trent', 'Preston', 'North East Lincolnshire', 'Lincoln', 'Newcastle-under-Lyme', 'Blackburn with Darwen'] | OK |
 | Status tiles | [7, 6, 1, 1] | [7, 6, 1, 1] | OK |
 | Sales limits on the Trust page | ['Hide below (sales): 100', 'Flag below (sales): 200'] | ['Hide below (sales): 100', 'Flag below (sales): 200'] | OK |
-| Tooltip, Burnley terraced | ['Burnley', 'Terraced', '£100,000', '5.86%', '+29.8%', '✕ Fails: yield'] | ['Burnley', 'Terraced', '£100,000', '5.86%', '+29.8%', '✕ Fails: yield'] | OK |
+| Tooltip, Burnley terraced | ['Burnley', 'Terraced', '£100,000', '7.32%', '5.86%', '+29.8%', '✕ Fails: yield'] | ['Burnley', 'Terraced', '£100,000', '7.32%', '5.86%', '+29.8%', '✕ Fails: yield'] | OK |
 | Tooltip on the map uses the best home type, Middlesbrough | ['Middlesbrough', 'Terraced', '7.07%', '✕ Fails: growth'] | ['Middlesbrough', 'Terraced', '7.07%', '✕ Fails: growth'] | OK |
 | Tooltip without a rent, City of London | ['City of London', 'No figure'] | ['City of London', 'No figure'] | OK |
 | Line labels in Burnley: 2015, 2020 and the last point | [[None, None, None], [None, None, None], ['Price 182', 'Rent 142', 'CPIH 140']] | [[None, None, None], [None, None, None], ['Price 182', 'Rent 142', 'CPIH 140']] | OK |
 | Names at the line ends keep their order and stay apart, in 1,272 area and home type pairs | 1272 | 1272 | OK |
+
+## Round 4 changes
+
+| Check | Expected | Got | |
+|---|---|---|---|
+| Gross yield, Mansfield terraced: SQL view, then DAX | 7.35% | 7.35% | OK |
+| Gross yield, Mansfield terraced: rent over price from SQL, then DAX | 7.3546% | 7.3546% | OK |
+| Gross yield, Burnley terraced: SQL view, then DAX | 7.32% | 7.32% | OK |
+| Gross yield, Burnley terraced: rent over price from SQL, then DAX | 7.3220% | 7.3220% | OK |
+| Gross yield, Leeds flats: SQL view, then DAX | 7.07% | 7.07% | OK |
+| Gross yield, Leeds flats: rent over price from SQL, then DAX | 7.0747% | 7.0747% | OK |
+| Gross yield, different rows out of 1,272 | 0 | 0 | OK |
+| Gross yield does not move with voids, uplift or service charge | True | True | OK |
+| Left panel of the deep dive, Burnley terraced with voids 12% | ['Home type: Terraced', 'Region: North West', '', 'Net yield needed: 6.00%', 'Clears by 0.44pp', 'Interest cover: 1.56 pass', 'Stamp duty, non-resident: £7,000'] | ['Home type: Terraced', 'Region: North West', '', 'Net yield needed: 6.00%', 'Clears by 0.44pp', 'Interest cover: 1.56 pass', 'Stamp duty, non-resident: £7,000'] | OK |
+| The same figures in the measures of the Screener | ['Clears by 0.44pp', '1.56 pass', '£7,000'] | ['Clears by 0.44pp', '1.56 pass', '£7,000'] | OK |
+| Deep dive without an area: the title is the message, and the panel starts with the settings | [True, 'Open from the Screener: right-click an area, then Drill through'] | [True, 'Open from the Screener: right-click an area, then Drill through'] | OK |
 
 ## Small samples
 
@@ -143,7 +163,7 @@ Compare each screenshot with these figures. Press **Reset to defaults** between 
 - **Trade-offs title, Terraced:** No terraced market combines a 6% net yield with real price growth. 186 grow without the yield, and 3 have the yield but falling real prices
 - **Trade-offs corners, Terraced:** Winners: 0, Yield traps: 3, Growth plays: 186, Avoid: 127
 
-### Stress A: Voids and management 19%, rent uplift 1%
+### Stress A: Voids and management 19%, new-let rent uplift 1%
 
 - **Screener title:** 1 of 318 local authorities passes at these settings, led by Mansfield terraced
 - **Screener cards:** 1 passing, best margin +0.02pp, 77 failing only on yield or cover, net yield needed 6.00%

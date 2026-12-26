@@ -26,6 +26,8 @@ Version 2, 25 December 2026. Status: **pivot approved**. It replaces the earlier
 
 **Headline:** the number of England & Wales local authorities where at least one single home type passes every screen. "All types" mixed together is never counted. The naira figures are not part of it.
 
+**Headline text:** "On realistic costs, no area clears a 6% net yield on a median-priced home". Second line: "318 local authorities, 2015 to Jun 2026. The closest is Mansfield terraced at 5.88%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to see which assumption changes the answer." The count also needs real price growth. Terraced homes in County Durham, Middlesbrough and Newcastle upon Tyne, and flats in Sunderland, reach 6%, but real prices there fell since 2015, so they do not pass. "Closest" is among areas with real price growth.
+
 **When the count is 0,** show the 0 as its own number, with the ranked near misses and their gap to pass directly under it, then the "what has to give" table.
 
 ## 3. Scope
@@ -94,7 +96,7 @@ The snapshot versions (v1 and v2) from the earlier plan are withdrawn. The windo
 | Place names | "England & Wales" in text and charts |
 | Prices | **"Median sold price"** |
 | Rents | "Average rent, all current tenancies". Never "market rent" or "new-let rent" |
-| Yields | **"Gross yield (conservative)"**, with the note: before service charge, repairs, agency fees, empty months and tax |
+| Yields | **"Gross yield"**, always beside net yield, with the note: before costs |
 | Net yield | **"Net yield"**, with the note: after voids, management and a flat service charge; before ground rent, repairs, insurance, mortgage interest and tax |
 | Interest cover | "On net rent, at the mortgage rate you choose, not a stressed rate" |
 | Naira page | "Exchange-rate effect, not a real return" |
@@ -160,7 +162,7 @@ The years 2020 and 2021 are those in HM Land Registry's own wording.
 | Mortgage rate | 5.5% | Interest-only. The reader's assumption, not a quote |
 | Loan to value (LTV) | 75% | The rest is the deposit |
 | Interest cover | 1.25 | Net rent over interest at the chosen mortgage rate. Lenders set their own |
-| Rent uplift | 0% | 0-10%. Moves the ONS average of all tenancies towards rent on a new let. Our assumption: ONS publishes no new-let figure |
+| New-let rent uplift | 0% | 0-10%. Moves the ONS average of all tenancies towards rent on a new let. Our assumption: ONS publishes no new-let figure. ONS rents average all current tenancies and lag new-let rents: [Private rental growth measures, a UK comparison: January to December 2022](https://www.ons.gov.uk/economy/inflationandpriceindices/articles/comparingmeasuresofprivaterentalgrowthintheuk/januarytodecember2022) (ONS, 25 January 2023) and [How we measure rental price inflation](https://blog.ons.gov.uk/2025/04/01/how-we-measure-rental-price-inflation/) (ONS blog, 1 April 2025) |
 | Voids and management | 20% | An assumption. Taken off rent for net yield and interest cover |
 | Service charge, flats | £1,500 a year | National median, England 2023-24. The same in every area |
 | Minimum sample | 100 / 200 | Hide below, flag below |
@@ -170,6 +172,7 @@ The years 2020 and 2021 are those in HM Land Registry's own wording.
 | Item | Note |
 |---|---|
 | **EPC ratings (version 2)** | Energy rules affect which homes can be let |
+| Lender stress test | Not built. A lender stress test (interest cover of 125% or 145% at a higher stressed rate) would only make the test stricter. |
 | Rent, costs and tax in the naira return | The default is price only |
 | S5 validation check | Run again on the next Price Paid release ([plan](phase4_result.md#5-known-limitations)) |
 
@@ -178,7 +181,7 @@ The years 2020 and 2021 are those in HM Land Registry's own wording.
 | Question | Decision |
 |---|---|
 | Subject | Screener for England & Wales local authorities, not a comparison with Lagos (pivot, 25 December 2026) |
-| Headline | At least one single home type passes every screen, including real growth (Phase 5a review) |
+| Headline | At least one single home type passes every screen, including real growth (Phase 5a review). Wording changed in Phase 5b round 4 |
 | Defaults | 20% for voids and management, net yield of 6%, service charge for flats (Phase 5a review) |
 | Window | Fixed cut-off of 30 June 2026 |
 | Minimum sample | 100 sales, flagged to 199, as a setting |

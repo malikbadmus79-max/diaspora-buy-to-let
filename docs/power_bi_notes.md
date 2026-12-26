@@ -48,7 +48,7 @@ Rules the dashboard must follow, and how to connect. Metric definitions are in [
 
 | Measure | Formula |
 |---|---|
-| Gross yield | `annual_rent_gbp` x (1 + uplift) / `median_price_gbp` |
+| Gross yield | `annual_rent_gbp` / `median_price_gbp`. Before costs, and without the new-let rent uplift |
 | Net rent | `annual_rent_gbp` x (1 + uplift) x (1 - voids and management) - service charge (flats only, key 4) |
 | Net yield | Net rent / `median_price_gbp` |
 | Yearly interest | `median_price_gbp` x LTV x rate |
@@ -61,7 +61,7 @@ Rules the dashboard must follow, and how to connect. Metric definitions are in [
 | Naira multiple | Price now / price then x June 2026 rate / purchase-month rate |
 
 - **The minimum sample is applied in the database.** To change it, edit `docs/dashboard_settings.json` and run `python src/load_settings.py`. Power BI can hide more rows, but it cannot show hidden prices.
-- **Headline text:** "After costs (20% voids and management, £1,500 service charge for flats), no area in England & Wales reaches a 6% net yield with real price growth, at any budget or mortgage rate. Closest miss: Mansfield terraced, at 5.88%." It describes the default settings only.
+- **Headline text:** "On realistic costs, no area clears a 6% net yield on a median-priced home". Second line: "318 local authorities, 2015 to Jun 2026. The closest is Mansfield terraced at 5.88%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to see which assumption changes the answer." It describes the default settings only. The count also needs real price growth. Terraced homes in County Durham, Middlesbrough and Newcastle upon Tyne, and flats in Sunderland, reach 6%, but real prices there fell since 2015, so they do not pass. "Closest" is among areas with real price growth.
 - **Two counts:** the Answer page always shows the default count. The Screener count follows the sliders and the home type selector.
 - **Headline layout:** the count as its own large number, then the near misses, then what has to give. If the reader moves a setting, the two default views no longer apply: hide them or label them "at the default settings".
 - **Naira page label:** `label` in `naira_headline`, "Exchange-rate effect, not a real return".

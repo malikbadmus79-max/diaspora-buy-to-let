@@ -20,4 +20,5 @@ Decisions and events about how data is handled. Files, hashes and pull dates are
 | 25 Dec 2026 | Default settings changed on review: 119 areas in `3628cac`, 0 in `3aee0ec` | How the defaults were set is explained in [phase5a_result.md](phase5a_result.md). Unchanged since |
 | 26 Dec 2026 | Local authority boundaries for the map: ONS, May 2023, ultra-generalised (BUC) | Open Government Licence v3.0. The 318 codes match ours exactly. Steps in [report_spec.md](report_spec.md#4-map) |
 | 26 Dec 2026 | A Power BI refresh stopped and waited while the PC was short of memory: some views asked SQL Server for more than it could give | The inputs of the screener are now stored in `agg.la_period_input`, rebuilt by `etl.refresh_window`. Every view returns the same rows as before |
-| 26 Dec 2026 | Finer slider steps: voids 0.05, net yield threshold and rent uplift 0.01 | So that a reader can reach the break-even values. Defaults and ranges are unchanged |
+| 26 Dec 2026 | Finer slider steps: voids 0.05, net yield threshold and new-let rent uplift 0.01 | So that a reader can reach the break-even values. Defaults and ranges are unchanged |
+| 26 Dec 2026 | Headline reworded, gross yield shown beside net yield, and "Rent uplift" renamed "New-let rent uplift" | Approved in review. No data, default or result changed |

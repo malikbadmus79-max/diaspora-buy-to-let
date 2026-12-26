@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
-  "name": "deepdive_needed",
+  "name": "trust_limit",
   "position": {
-    "x": 28,
-    "y": 220,
-    "z": 14000,
-    "height": 24,
-    "width": 204,
-    "tabOrder": 14000
+    "x": 24,
+    "y": 637,
+    "z": 9000,
+    "height": 34,
+    "width": 208,
+    "tabOrder": 9000
   },
   "visual": {
     "visualType": "shape",
@@ -58,14 +58,14 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Area needed"
+                  "Property": "Hide below (sales)"
                 }
               }
             },
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "9D"
                 }
               }
             },
@@ -81,7 +81,71 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1A2433'"
+                      "Value": "'#5F6B7A'"
+                    }
+                  }
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Flag below (sales)"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5F6B7A'"
                     }
                   }
                 }

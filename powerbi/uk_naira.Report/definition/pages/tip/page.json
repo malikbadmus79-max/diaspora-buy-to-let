@@ -3,7 +3,7 @@
   "name": "tip",
   "displayName": "Area tooltip",
   "displayOption": "ActualSize",
-  "height": 200,
+  "height": 230,
   "width": 320,
   "objects": {
     "background": [

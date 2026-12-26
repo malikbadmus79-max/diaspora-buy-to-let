@@ -4,10 +4,10 @@
   "position": {
     "x": 24,
     "y": 231,
-    "z": 13000,
+    "z": 10000,
     "height": 67,
     "width": 208,
-    "tabOrder": 13000
+    "tabOrder": 10000
   },
   "visual": {
     "visualType": "slicer",
@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Rent uplift (%)"
+                      "Entity": "New-let rent uplift (%)"
                     }
                   },
-                  "Property": "Rent uplift (%)"
+                  "Property": "New-let rent uplift (%)"
                 }
               },
-              "queryRef": "Rent uplift (%).Rent uplift (%)",
-              "nativeQueryRef": "Rent uplift (%)",
+              "queryRef": "New-let rent uplift (%).New-let rent uplift (%)",
+              "nativeQueryRef": "New-let rent uplift (%)",
               "active": true
             }
           ]
@@ -68,7 +68,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Rent uplift, 0-10%'"
+                  "Value": "'New-let rent uplift, 0-10%'"
                 }
               }
             },
@@ -239,7 +239,7 @@
                 "From": [
                   {
                     "Name": "w",
-                    "Entity": "Rent uplift (%)",
+                    "Entity": "New-let rent uplift (%)",
                     "Type": 0
                   }
                 ],
@@ -255,7 +255,7 @@
                                 "Source": "w"
                               }
                             },
-                            "Property": "Rent uplift (%)"
+                            "Property": "New-let rent uplift (%)"
                           }
                         },
                         "Right": {
@@ -379,7 +379,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Slider: Rent uplift (%). Default 0'"
+                  "Value": "'Slider: New-let rent uplift (%). Default 0'"
                 }
               }
             }
@@ -388,7 +388,7 @@
       ]
     },
     "syncGroup": {
-      "groupName": "Rent uplift (%)",
+      "groupName": "New-let rent uplift (%)",
       "fieldChanges": true,
       "filterChanges": true
     }
