@@ -2,7 +2,7 @@
 
 Usage: python src/build_warehouse.py
 Order: yearly Price Paid files, then every monthly update in docs/monthly_updates.csv, then the medians.
-Nothing is dropped until every logged monthly file has been found and its hash checked.
+Nothing is dropped until the logged monthly files are checked. A missing one is skipped if the yearly files already include it.
 Touches only the schemas dw, agg, etl, stg and pbi in the database uk_lagos. Stops if max server memory is not 1024 MB.
 """
 import csv
@@ -139,7 +139,7 @@ def main(update_log: Path = LOG) -> int:
         run(c, "ALTER DATABASE uk_lagos SET RECOVERY SIMPLE")
     con = duck()
     with connect() as c:
-        updates = checked_updates(c, ppd_release()[0], update_log)  # stops here if a file is missing
+        updates = checked_updates(c, ppd_release()[0], update_log)  # stops here if a file is changed, or missing and needed
         t = time.perf_counter()
         reset(c)
         run_file(c, "01_tables.sql")

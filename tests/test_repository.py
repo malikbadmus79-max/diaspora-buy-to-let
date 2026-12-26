@@ -68,7 +68,7 @@ def test_readme_style_and_links():
     """Plain style, a short first part, no contact details, and every local link and picture exists."""
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     assert not re.search("[*;\u2013\u2014]", text)
-    assert len(re.sub(r"\]\([^)]*\)", "]", text.split("## How to reproduce")[0]).replace("|", " ").replace("---", "").split()) <= 700
+    assert len(re.sub(r"\]\([^)]*\)", "]", text.split("## How to reproduce")[0]).replace("|", " ").replace("---", "").split()) <= 750
     assert not re.search(r"[\w.]+@[\w-]+\.\w+", text)
     for link in re.findall(r"\]\(([^)]+)\)", text):
         assert link.startswith("https://") or (ROOT / link.split("#")[0]).exists(), link

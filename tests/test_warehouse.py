@@ -425,7 +425,7 @@ def test_data_as_of_covers_every_source(db):
     for file, use in (("data_vintage.csv", "Dashboard"), ("validation_sources.csv", "Validation only")):
         with (ROOT / "docs" / file).open(encoding="utf-8", newline="") as f:
             names |= {r["dataset"]: (use, r["pull_date"]) for r in csv.DictReader(f)}
-    assert set(found) == set(names) | {"HM Land Registry Price Paid, monthly update"}
+    assert set(found) == set(names) | ({"HM Land Registry Price Paid, monthly update"} if any((ROOT / "data/raw/ppd/monthly").glob("*.csv")) else set())
     names |= {n: (use, names[n][1]) for n, use in (("NPC monthly index, Lagos", "One card, Naira page"), ("UK House Price Index", "Validation only"),
                                                    ("ONS house price to earnings", "Tooltip only"))}
     assert all((found[n][0], found[n][2]) == v for n, v in names.items())
@@ -570,18 +570,21 @@ def test_rebuild_applies_logged_updates_again(rolled_back, con, tmp_path):
     apply_all(c, con, checked_updates(c, ppd_release()[0], log))
     assert full() == updated
 
-    # Updates older than the yearly files are already in them; a missing file or an unlogged update stops the rebuild
+    # Updates older than the yearly files are already in them; a missing file with newer sales or an unlogged update stops the rebuild
     assert checked_updates(c, "2026-12-01", log) == []
     with pytest.raises(SystemExit, match="not in the log"):
         checked_updates(c, ppd_release()[0], tmp_path / "empty.csv")
     Path(update["archive"]).unlink()
-    with pytest.raises(SystemExit, match="missing or has changed"):
+    with pytest.raises(SystemExit, match="is missing, and the yearly files stop"):
         checked_updates(c, ppd_release()[0], log)
 
 
 def test_real_update_log_is_complete(db):
     from monthly_updates import read_log
-    logged = {(r["file_month"], r["sha256"]) for r in read_log()}
+    here = [r for r in read_log() if (ROOT / r["archive"]).exists()]
+    if not here:
+        pytest.skip("monthly update file not on this computer")
+    logged = {(r["file_month"], r["sha256"]) for r in here}
     loaded = {(str(r[0]), r[1]) for r in rows(db, "SELECT DISTINCT l.file_month, v.sha256 FROM etl.load_log l JOIN dw.dim_source_version v "
                                                   "ON v.source_version_key = l.source_version_key WHERE l.load_type = 'monthly'")}
     assert loaded == logged and len(logged) == 1

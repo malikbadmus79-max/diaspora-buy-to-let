@@ -56,12 +56,23 @@ def apply_update(c, con, update: dict, refresh: bool) -> int:
 
 
 def checked_updates(c, yearly_month: str, log: Path = LOG) -> list[dict]:
-    """The updates a rebuild must apply. Stops, before anything is dropped, if one is missing, altered or not in the log."""
-    updates = read_log(log)
+    """The updates a rebuild must apply. Checked before anything is dropped.
+
+    A missing file is skipped, with a message, if the yearly files already include its month: a fresh copy of the project has the log but
+    not the files. Stops if a missing file holds newer sales, if a file has changed, or if the warehouse holds an update not in the log.
+    """
+    updates, missing = read_log(log), []
     for u in updates:
         path = ROOT / u["archive"]
-        if not path.exists() or sha256(path) != u["sha256"]:
-            raise SystemExit(f"monthly update {u['file_month']}: {u['archive']} is missing or has changed; nothing was dropped")
+        month = u["file_month"][:7]
+        if not path.exists():
+            if u["file_month"] > yearly_month:
+                raise SystemExit(f"monthly update {month}: {u['archive']} is missing, and the yearly files stop at {yearly_month[:7]}. "
+                                 "Download the yearly files again; nothing was dropped")
+            print(f"  monthly update {month} skipped: {u['archive']} is not on this computer. The yearly files already include it", flush=True)
+            missing.append(u)
+        elif sha256(path) != u["sha256"]:
+            raise SystemExit(f"monthly update {month}: {u['archive']} has changed; nothing was dropped")
     if one(c, "SELECT OBJECT_ID('etl.load_log')"):
         loaded = {r[0] for r in c.execute("SELECT DISTINCT v.sha256 FROM etl.load_log l JOIN dw.dim_source_version v "
                                           "ON v.source_version_key = l.source_version_key WHERE l.load_type = 'monthly' "
@@ -69,7 +80,7 @@ def checked_updates(c, yearly_month: str, log: Path = LOG) -> list[dict]:
         if loaded - {u["sha256"] for u in updates}:
             raise SystemExit("the warehouse holds a monthly update that is not in the log; nothing was dropped")
     # Yearly files newer than an update already include it, and applying it would undo later changes
-    return [u for u in updates if u["file_month"] >= yearly_month]
+    return [u for u in updates if u["file_month"] >= yearly_month and u not in missing]
 
 
 def apply_all(c, con, updates: list[dict]) -> None:

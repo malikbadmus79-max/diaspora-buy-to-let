@@ -2,6 +2,8 @@
 
 On realistic costs, no median-priced home pairs a 6% net yield with real price growth.
 
+Skills shown: SQL Server star schema, DAX, Power BI saved as text files in git, Python and DuckDB, testing against official figures.
+
 ![Answer page: 0 of 318 local authorities pass, with the closest misses and a map](docs/screenshots/1_answer.png)
 
 ## The question
@@ -17,22 +19,20 @@ A good rental home must pay you well and keep its value. For a Nigerian investor
 
 ## Dashboard
 
-[All main pages in one PDF](docs/dashboard.pdf), or as screenshots:
+[All main pages in one PDF](docs/dashboard.pdf)
 
 | Page | What it shows |
 |---|---|
-| [Answer](docs/screenshots/1_answer.png) | The result, near misses and what has to give |
-| [Screener](docs/screenshots/2_screener.png) | Test your own costs, budget and mortgage ([example](docs/screenshots/7_screener_voids_19_uplift_1.png)) |
+| [Answer](docs/screenshots/1_answer.png) | Result, near misses, what has to give |
+| [Screener](docs/screenshots/2_screener.png) | Test your own costs and budget ([example](docs/screenshots/7_screener_voids_19_uplift_1.png)) |
 | [Trade-offs](docs/screenshots/3_tradeoffs.png) | Yield against real price growth |
 | [Naira lens](docs/screenshots/4_naira_lens.png) | Price growth and exchange rate, split |
 | [Area deep dive](docs/screenshots/5_area_deep_dive_mansfield_terraced.png) | One area over time (not in the PDF) |
 | [Trust & method](docs/screenshots/6_trust_and_method.png) | 15 data checks: 7 pass, 7 fail for a known or partly known reason, 1 is still open |
 
-Insights brief (`docs/insights_brief.pdf`): coming soon. Video walkthrough (`docs/dashboard_walkthrough.mp4`): coming soon.
-
 ## Data
 
-The dashboard stops at 30 June 2026. Files downloaded 24 December 2026 ([full log](docs/data_vintage.csv)).
+The dashboard stops at 30 June 2026. Files downloaded 24 December 2026, survey read 25 December ([full log](docs/data_vintage.csv)).
 
 | Source | Used for | Release | Licence |
 |---|---|---|---|
@@ -41,19 +41,21 @@ The dashboard stops at 30 June 2026. Files downloaded 24 December 2026 ([full lo
 | ONS CPIH | Inflation | 16 Dec 2026 | OGL v3.0 |
 | ONS postcode and area lookups | Matching sales to areas | Nov 2026 | OGL v3.0 |
 | UK House Price Index | Checks only | 16 Dec 2026 | OGL v3.0 |
+| ONS house price to earnings ratio | Checks only | 26 Mar 2026 | OGL v3.0 |
+| English Housing Survey 2023 to 2024 | Cost assumption (flat service charge) | 17 Jul 2025, updated 7 Jul 2026 | OGL v3.0 |
 | Central Bank of Nigeria | Exchange rates | 24 Dec 2026 | No reuse terms found, monthly medians only |
 | Nigeria Property Centre | One Lagos note | 11 Dec 2026 | CC BY 4.0 |
 
 ## How it was built
 
-- Python and DuckDB clean 12 million sales.
+- Python and DuckDB clean 11.8 million Price Paid records (11,766,943) into 10.0 million standard sales (9,977,127).
 - SQL Server holds a star schema, with read-only views for the report.
-- Power BI is saved as text files (TMDL and PBIR), so every change shows in git.
-- 105 expected-value checks compare the dashboard with SQL, and 173 automated tests cover the rest.
+- Power BI is saved as text files (TMDL and PBIR).
+- 105 expected-value checks compare the dashboard with SQL, and 174 automated tests cover the rest.
 
 ## How the defaults were set
 
-The defaults were not set in advance. A first run (commit 3628cac: 0% voids, no service charge, real-growth check left out) gave 119 areas. On review, we replaced the gross yield with a net yield and made real growth a required check. Those changes, with realistic costs (3aee0ec), gave 0. The defaults have not changed since. Both runs are in the repo, and the sensitivity table shows what would change the result.
+The defaults were not set in advance. A first run on gross yield (commit 3628cac: 0% voids, no service charge, real-growth check left out) gave 119 areas. On review, I replaced the gross yield with a net yield and made real growth a required check. Those changes, with realistic costs (3aee0ec), gave 0. The defaults have not changed since. Both runs are in the repo, and the sensitivity table shows what would change the result.
 
 ## Limits
 
@@ -91,7 +93,7 @@ You need Windows, Python 3.12, SQL Server Express (instance `SQLEXPRESS`, max se
    python src/ingest_npc.py
    ```
 
-3. On a fresh copy, delete the one data row in `docs/monthly_updates.csv`. It names a local file that is not in git, and the yearly files already include its sales. Then build the `uk_lagos` database (the name comes from an earlier version of the project):
+3. Build the `uk_lagos` database (the name comes from an earlier version of the project). The script says that it skips one monthly update file, which is not in git. The yearly files already include its sales.
 
    ```
    python src/build_warehouse.py
@@ -122,7 +124,7 @@ This is a non-commercial portfolio project.
 
 ## AI use
 
-Built with AI coding help (Claude Code) under my direction. I set the questions and rules, reviewed every output, and can explain each result.
+Built with AI coding help (Claude Code) under my direction. I set the questions and rules, checked the key results, and can explain how each figure is calculated.
 
 ## Author
 

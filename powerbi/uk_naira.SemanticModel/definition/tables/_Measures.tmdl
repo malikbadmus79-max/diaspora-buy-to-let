@@ -405,7 +405,7 @@ table _Measures
 		displayFolder: 3 Trade-offs
 		lineageTag: 13d60088-f9cb-5a69-98bf-610222d4c3ba
 
-	/// The area's name if it is worth a label: a yield trap (the 10 highest), Westminster or Salford. Otherwise blank.
+	/// The area's name if it is worth a label: a yield trap (the 10 highest), Westminster or Manchester. Otherwise blank.
 	measure 'Area label' =
 				VAR _kept = ( 1 + [Set new-let rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
@@ -425,20 +425,20 @@ table _Measures
 				RETURN
 				    IF (
 				        NOT ISBLANK ( _y ) && NOT ISBLANK ( _g )
-				            && ( ( _is_trap && _y >= _top_traps - 0.0000000001 ) || _area IN { "Westminster", "Salford" } ),
+				            && ( ( _is_trap && _y >= _top_traps - 0.0000000001 ) || _area IN { "Westminster", "Manchester" } ),
 				        _area
 				    )
 		displayFolder: 3 Trade-offs
 		lineageTag: 7d708132-74e0-5116-88bb-6ccad52e6f26
 
-	/// Where a name sits, left to right. Names start to the right of their dot, but keep clear of the threshold line. A name in the Avoid corner is centred under its dot.
+	/// Where a name sits, left to right. Names of yield traps start to the right of their dot. A name in the Growth plays corner ends to the left of its dot, and one in the Avoid corner is centred under it, clear of the threshold line.
 	measure 'Net yield, labelled' =
 				VAR _name = [Area label]
 				VAR _y = [Net yield]
 				VAR _line = [Set net yield threshold] / 100
 				VAR _half = 0.0018 + 0.00044 * LEN ( _name )
 				RETURN
-				    IF ( NOT ISBLANK ( _name ), IF ( _y >= _line - 0.0000000001, _y + _half, MIN ( IF ( [Real growth] > 0, _y + _half, _y ), _line - _half ) ) )
+				    IF ( NOT ISBLANK ( _name ), IF ( _y >= _line - 0.0000000001, _y + _half, IF ( [Real growth] > 0, _y - _half, MIN ( _y, _line - _half ) ) ) )
 		formatString: 0.00%
 		displayFolder: 3 Trade-offs
 		lineageTag: 5e184c69-77a9-574f-88de-ecef5986f62f

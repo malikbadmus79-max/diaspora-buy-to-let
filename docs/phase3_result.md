@@ -109,7 +109,7 @@ The other rows are category B, dated before 2015, or deletions of sales not held
 | Made-up update removed, then rebuilt again | **Identical to the original** |
 
 - The October file changes nothing, so it could not prove this alone. That is why a made-up update was used.
-- The rebuild also stops if an archived file is missing or altered. Updates older than the yearly files are skipped, because those files already include them.
+- The rebuild also stops if an archived file is altered. A missing file is skipped, with a message, if the yearly files already include its month. If it holds newer sales, the rebuild stops. Updates older than the yearly files are skipped, because those files already include them.
 - **The archived files are only on this computer** (not in git). If one is lost, download the yearly files again.
 - Medians are recalculated only for years that changed. If that is interrupted, the unfinished years stay on a list and can be completed with `EXEC etl.refresh_pending`.
 

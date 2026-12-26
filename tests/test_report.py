@@ -154,7 +154,7 @@ def test_build_stops_on_marks_the_brief_rules_out(monkeypatch):
     import gen_pbip
     gen_pbip.lint()
     clean = gen_pbip.visible_text()
-    assert len(clean) > 300 and any("yield traps and the extremes" in s for s in clean) and any("Click to apply" in s or "Reset" in s for s in clean)
+    assert len(clean) > 300 and any("the extremes for terraced homes" in s for s in clean) and any("Click to apply" in s or "Reset" in s for s in clean)
     for mark in "*;\u2014":
         monkeypatch.setattr(gen_pbip, "visible_text", lambda mark=mark: [*clean, f"2025{mark}"])
         with pytest.raises(SystemExit, match="Not built"):

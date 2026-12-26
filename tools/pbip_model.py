@@ -287,7 +287,7 @@ QV = "VAR _t = [Set net yield threshold] / 100 - 0.0000000001\n"
 for axis, base in (("Net yield, plotted", "Net yield"), ("Real growth, plotted", "Real growth")):
     m(axis, "3 Trade-offs", "0.00%" if "yield" in axis else "+0.0%;-0.0%;0.0%", f"{base}, only for areas in the quadrant shown.",
       QV + f"VAR _y = [Net yield]\nVAR _g = [Real growth]\nRETURN\n    IF ( {QUAD} = SELECTEDVALUE ( 'Quadrant'[order] ), [{base}] )")
-m("Area label", "3 Trade-offs", None, "The area's name if it is worth a label: a yield trap (the 10 highest), Westminster or Salford. Otherwise blank.",
+m("Area label", "3 Trade-offs", None, "The area's name if it is worth a label: a yield trap (the 10 highest), Westminster or Manchester. Otherwise blank.",
   VARS + f"""VAR _y = IF ( {ONE}, DIVIDE ( SUMX ( {S}, {NET} ), MAX ( {PRICE} ) ) )
 VAR _g = MAX ( {S}[real_growth_pct] )
 VAR _area = SELECTEDVALUE ( 'Local authority'[Local authority] )
@@ -301,11 +301,11 @@ VAR _is_trap = _y >= _yield - 0.0000000001 && _g <= 0
 RETURN
     IF (
         NOT ISBLANK ( _y ) && NOT ISBLANK ( _g )
-            && ( ( _is_trap && _y >= _top_traps - 0.0000000001 ) || _area IN {{ "Westminster", "Salford" }} ),
+            && ( ( _is_trap && _y >= _top_traps - 0.0000000001 ) || _area IN {{ "Westminster", "Manchester" }} ),
         _area
     )""")
-m("Net yield, labelled", "3 Trade-offs", "0.00%", "Where a name sits, left to right. Names start to the right of their dot, but keep clear of the threshold line. A name in the Avoid corner is centred under its dot.",
-  "VAR _name = [Area label]\nVAR _y = [Net yield]\nVAR _line = [Set net yield threshold] / 100\nVAR _half = 0.0018 + 0.00044 * LEN ( _name )\nRETURN\n    IF ( NOT ISBLANK ( _name ), IF ( _y >= _line - 0.0000000001, _y + _half, MIN ( IF ( [Real growth] > 0, _y + _half, _y ), _line - _half ) ) )")
+m("Net yield, labelled", "3 Trade-offs", "0.00%", "Where a name sits, left to right. Names of yield traps start to the right of their dot. A name in the Growth plays corner ends to the left of its dot, and one in the Avoid corner is centred under it, clear of the threshold line.",
+  "VAR _name = [Area label]\nVAR _y = [Net yield]\nVAR _line = [Set net yield threshold] / 100\nVAR _half = 0.0018 + 0.00044 * LEN ( _name )\nRETURN\n    IF ( NOT ISBLANK ( _name ), IF ( _y >= _line - 0.0000000001, _y + _half, IF ( [Real growth] > 0, _y - _half, MIN ( _y, _line - _half ) ) ) )")
 m("Real growth, labelled", "3 Trade-offs", "+0.0%;-0.0%;0.0%", "Where a name sits, up and down. Names are level with their dot, except in the Avoid corner, where they sit under it.",
   "VAR _g = [Real growth]\nRETURN\n    IF ( NOT ISBLANK ( [Area label] ), _g + IF ( _g > 0 || [Net yield] >= [Set net yield threshold] / 100 - 0.0000000001, 0.027, -0.02 ) )")
 m("Threshold line", "3 Trade-offs", "0.00%", "Position of the vertical line.", "[Set net yield threshold] / 100")

@@ -236,3 +236,24 @@ def test_vintage_log_is_complete():
     for r in rows:
         assert r["source_url"].startswith("http") and len(r["sha256"]) == 64
         assert int(r["rows"]) > 0 and r["pull_date"] and r["provisional"]
+
+
+def test_missing_monthly_update_is_skipped_with_a_message(tmp_path, monkeypatch, capsys):
+    """A fresh copy of the project has the log of monthly updates, but not the files."""
+    import monthly_updates as m
+    monkeypatch.setattr(m, "one", lambda *a: None)  # no warehouse yet
+    path = tmp_path / "update.csv"
+    path.write_text("x\n", encoding="utf-8")
+    update = m.archive(path, "2026-10", "2026-11-27", tmp_path / "kept")
+    m.record(update, tmp_path / "log.csv")
+    check = lambda month: m.checked_updates(None, month, tmp_path / "log.csv")
+    assert check("2026-10-01") == [update] and capsys.readouterr().out == ""
+    Path(update["archive"]).write_text("changed\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="has changed"):
+        check("2026-10-01")
+    Path(update["archive"]).unlink()
+    assert check("2026-10-01") == []
+    said = capsys.readouterr().out
+    assert "monthly update 2026-10 skipped" in said and "already include it" in said
+    with pytest.raises(SystemExit, match="yearly files stop at 2026-09"):  # newer sales would be lost, so this must not be skipped
+        check("2026-09-01")
