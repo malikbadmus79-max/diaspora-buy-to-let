@@ -3,7 +3,7 @@
   "name": "tradeoffs_panel_note",
   "position": {
     "x": 24,
-    "y": 432,
+    "y": 436,
     "z": 16000,
     "height": 196,
     "width": 208,
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Mortgage rate, LTV and budget are on the Screener. They do not move this chart.",
+                    "value": "Mortgage rate, LTV and budget are on the Screener. They do not move this page.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",

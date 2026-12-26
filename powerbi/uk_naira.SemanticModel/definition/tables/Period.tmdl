@@ -16,7 +16,7 @@ table Period
 		dataType: string
 		lineageTag: 5745613d-5b26-50a4-a28a-e9ad119018d7
 		summarizeBy: none
-		sourceColumn: period_label
+		sourceColumn: Period
 		sortByColumn: sort_order
 
 		annotation SummarizationSetBy = User
@@ -80,7 +80,8 @@ table Period
 				let
 				    Source = Sql.Database(Server, Database, [CreateNavigationProperties = false]),
 				    Data = Source{[Schema = "pbi", Item = "dim_period"]}[Data],
-				    Added2 = Table.AddColumn(Data, "Short label", each if [is_latest_12_months] then "Jun 26 (p)" else [period_label] & (if [period_key] >= 20250101 then " (p)" else ""), type text),
-				    Columns = Table.SelectColumns(Added2, {"period_key", "period_label", "Short label", "sort_order", "is_latest_12_months", "first_month", "last_day"})
+				    Added1 = Table.AddColumn(Data, "Period", each if [is_latest_12_months] then "Year to Jun 26 (p)" else [period_label], type text),
+				    Added2 = Table.AddColumn(Added1, "Short label", each if [is_latest_12_months] then "Jun 26 (p)" else [period_label] & (if [period_key] >= 20250101 then " (p)" else ""), type text),
+				    Columns = Table.SelectColumns(Added2, {"period_key", "Period", "Short label", "sort_order", "is_latest_12_months", "first_month", "last_day"})
 				in
 				    Columns

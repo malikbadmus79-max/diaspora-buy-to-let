@@ -113,11 +113,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Closeness to pass"
+                  "Property": "Gap or margin"
                 }
               },
-              "queryRef": "_Measures.Closeness to pass",
-              "nativeQueryRef": "Closeness to pass",
+              "queryRef": "_Measures.Gap or margin",
+              "nativeQueryRef": "Gap or margin",
               "displayName": "Gap to pass"
             },
             {
@@ -517,7 +517,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "96D"
+                  "Value": "88D"
                 }
               }
             }
@@ -531,13 +531,13 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "116D"
+                  "Value": "124D"
                 }
               }
             }
           },
           "selector": {
-            "metadata": "_Measures.Closeness to pass"
+            "metadata": "_Measures.Gap or margin"
           }
         },
         {
@@ -763,7 +763,7 @@
               "maxValue": {
                 "expr": {
                   "Literal": {
-                    "Value": "0.08D"
+                    "Value": "0.18D"
                   }
                 }
               }
@@ -795,73 +795,10 @@
                   "Value": "true"
                 }
               }
-            },
-            "dataBars": {
-              "positiveColor": {
-                "solid": {
-                  "color": {
-                    "expr": {
-                      "Literal": {
-                        "Value": "'#DDE1E7'"
-                      }
-                    }
-                  }
-                }
-              },
-              "negativeColor": {
-                "solid": {
-                  "color": {
-                    "expr": {
-                      "Literal": {
-                        "Value": "'#DDE1E7'"
-                      }
-                    }
-                  }
-                }
-              },
-              "axisColor": {
-                "solid": {
-                  "color": {
-                    "expr": {
-                      "Literal": {
-                        "Value": "'#FFFFFF'"
-                      }
-                    }
-                  }
-                }
-              },
-              "reverseDirection": {
-                "expr": {
-                  "Literal": {
-                    "Value": "false"
-                  }
-                }
-              },
-              "hideText": {
-                "expr": {
-                  "Literal": {
-                    "Value": "false"
-                  }
-                }
-              },
-              "minValue": {
-                "expr": {
-                  "Literal": {
-                    "Value": "0.0D"
-                  }
-                }
-              },
-              "maxValue": {
-                "expr": {
-                  "Literal": {
-                    "Value": "3.0D"
-                  }
-                }
-              }
             }
           },
           "selector": {
-            "metadata": "_Measures.Closeness to pass"
+            "metadata": "_Measures.Gap or margin"
           }
         },
         {

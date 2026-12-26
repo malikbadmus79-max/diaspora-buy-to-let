@@ -2,7 +2,7 @@
 
 Written by `python tools/check_expected.py`. Do not edit by hand. The script runs the real measures of the Power BI model, outside Power BI Desktop, and compares them with the values below and with SQL.
 
-**Last run: 80 of 80 checks pass.**
+**Last run: 82 of 82 checks pass.**
 
 
 ## Defaults
@@ -107,14 +107,16 @@ Written by `python tools/check_expected.py`. Do not edit by hand. The script run
 | Naira title: two lines equal the full sentence | In naira, a typical home bought in June 2015 is worth 8.7× as much, of which 5.96× is the exchange rate alone. Exchange-rate effect, not a real return | In naira, a typical home bought in June 2015 is worth 8.7× as much, of which 5.96× is the exchange rate alone. Exchange-rate effect, not a real return | OK |
 | Screener title: two lines equal the full sentence | No local authority passes at these settings. Closest: Mansfield terraced, 0.12pp short of the net yield needed | No local authority passes at these settings. Closest: Mansfield terraced, 0.12pp short of the net yield needed | OK |
 | Long Naira title breaks before the exchange rate, and keeps St. Helens whole | True | True | OK |
-| The quick pick of the nearest eight gives the same areas as the full order | ['Mansfield', 'Burnley', 'Stoke-on-Trent', 'Preston', 'North East Lincolnshire', 'Leeds', 'Lincoln', 'Newcastle-under-Lyme'] | ['Mansfield', 'Burnley', 'Stoke-on-Trent', 'Preston', 'North East Lincolnshire', 'Leeds', 'Lincoln', 'Newcastle-under-Lyme'] | OK |
-| Nearest the winners box, Terraced, against SQL | Mansfield 0.12, Burnley 0.14, Stoke-on-Trent 0.31, Preston 0.51, North East Lincolnshire 0.54, Leeds 0.58, Lincoln 0.60, Newcastle-under-Lyme 0.67 | Mansfield 0.12, Burnley 0.14, Stoke-on-Trent 0.31, Preston 0.51, North East Lincolnshire 0.54, Leeds 0.58, Lincoln 0.60, Newcastle-under-Lyme 0.67 | OK |
+| The quick pick of the nearest eight gives the same areas as the full order | ['Mansfield', 'Burnley', 'Stoke-on-Trent', 'Preston', 'North East Lincolnshire', 'Lincoln', 'Newcastle-under-Lyme', 'Blackburn with Darwen'] | ['Mansfield', 'Burnley', 'Stoke-on-Trent', 'Preston', 'North East Lincolnshire', 'Lincoln', 'Newcastle-under-Lyme', 'Blackburn with Darwen'] | OK |
+| Nearest the winners box, Terraced, against SQL | Mansfield 0.12, Burnley 0.14, Stoke-on-Trent 0.31, Preston 0.51, North East Lincolnshire 0.54, Lincoln 0.60, Newcastle-under-Lyme 0.67, Blackburn with Darwen 0.71 | Mansfield 0.12, Burnley 0.14, Stoke-on-Trent 0.31, Preston 0.51, North East Lincolnshire 0.54, Lincoln 0.60, Newcastle-under-Lyme 0.67, Blackburn with Darwen 0.71 | OK |
+| Nearest the winners box, Terraced, is the same list as on the Answer page | ['Mansfield', 'Burnley', 'Stoke-on-Trent', 'Preston', 'North East Lincolnshire', 'Lincoln', 'Newcastle-under-Lyme', 'Blackburn with Darwen'] | ['Mansfield', 'Burnley', 'Stoke-on-Trent', 'Preston', 'North East Lincolnshire', 'Lincoln', 'Newcastle-under-Lyme', 'Blackburn with Darwen'] | OK |
 | Status tiles | [7, 6, 1, 1] | [7, 6, 1, 1] | OK |
+| Sales limits on the Trust page | ['Hide below (sales): 100', 'Flag below (sales): 200'] | ['Hide below (sales): 100', 'Flag below (sales): 200'] | OK |
 | Tooltip, Burnley terraced | ['Burnley', 'Terraced', '£100,000', '5.86%', '+29.8%', '✕ Fails: yield'] | ['Burnley', 'Terraced', '£100,000', '5.86%', '+29.8%', '✕ Fails: yield'] | OK |
 | Tooltip on the map uses the best home type, Middlesbrough | ['Middlesbrough', 'Terraced', '7.07%', '✕ Fails: growth'] | ['Middlesbrough', 'Terraced', '7.07%', '✕ Fails: growth'] | OK |
 | Tooltip without a rent, City of London | ['City of London', 'No figure'] | ['City of London', 'No figure'] | OK |
-| Line labels in Burnley: 2015, 2020 and the last point | [['100', None, None], [None, None, None], ['Price 182', 'Rent 142', 'CPIH 140']] | [['100', None, None], [None, None, None], ['Price 182', 'Rent 142', 'CPIH 140']] | OK |
-| Shorter gap gives a longer bar | True | True | OK |
+| Line labels in Burnley: 2015, 2020 and the last point | [[None, None, None], [None, None, None], ['Price 182', 'Rent 142', 'CPIH 140']] | [[None, None, None], [None, None, None], ['Price 182', 'Rent 142', 'CPIH 140']] | OK |
+| Names at the line ends keep their order and stay apart, in 1,272 area and home type pairs | 1272 | 1272 | OK |
 
 ## Small samples
 

@@ -334,7 +334,7 @@ table _Measures
 				VAR _y = [Best net yield]
 				VAR _best = TOPN ( 1, FILTER ( 'Screener', 'Screener'[has_data] = 1 ), DIVIDE ( ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ), 'Screener'[median_price_gbp] ), DESC, 'Screener'[property_type_key], ASC )
 				RETURN
-				    SWITCH ( TRUE (), ISBLANK ( _y ), "#E5E7EB", _y >= _yield - 0.0000000001 && MAXX ( _best, 'Screener'[meets_growth] ) = 0, "#C2410C", _y >= _yield - 0.0000000001, "#1D4F91",
+				    SWITCH ( TRUE (), ISBLANK ( _y ), "#9AA3AF", _y >= _yield - 0.0000000001 && MAXX ( _best, 'Screener'[meets_growth] ) = 0, "#C2410C", _y >= _yield - 0.0000000001, "#1D4F91",
 				        _y >= _yield - 0.0050000001, "#1D4F91", _y >= _yield - 0.0100000001, "#6E9FD3", "#D6E4F3" )
 		displayFolder: 4 Answer
 		lineageTag: b48e9f9d-4f7d-51c5-a80b-b5994e78e3e5
@@ -392,8 +392,8 @@ table _Measures
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
 				VAR _budget = [Set budget]
-				VAR _y = [Net yield]
-				VAR _g = [Real growth]
+				VAR _y = IF ( COUNTROWS ( 'Screener' ) = 1 && MAX ( 'Screener'[has_data] ) = 1, DIVIDE ( SUMX ( 'Screener', ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ) ), MAX ( 'Screener'[median_price_gbp] ) ) )
+				VAR _g = MAX ( 'Screener'[real_growth_pct] )
 				VAR _area = SELECTEDVALUE ( 'Local authority'[Local authority] )
 				VAR _all =
 				    SELECTCOLUMNS (
@@ -852,14 +852,6 @@ table _Measures
 		displayFolder: 6 Deep dive
 		lineageTag: d7be06a1-5127-592c-b4aa-4f28572b6796
 
-	/// Rent index, 12 months to June 2026.
-	measure 'Area rent index, latest' =
-				CALCULATE ( [Rent index], REMOVEFILTERS ( 'Period' ), 'Period'[is_latest_12_months] = TRUE () )
-		formatString: 0.0
-		isHidden
-		displayFolder: 6 Deep dive
-		lineageTag: e8c86fb8-e37e-584d-be5f-f72e6378d861
-
 	/// CPIH index, 12 months to June 2026.
 	measure 'Area CPIH index, latest' =
 				CALCULATE ( [CPIH index], REMOVEFILTERS ( 'Period' ), 'Period'[is_latest_12_months] = TRUE () )
@@ -868,29 +860,59 @@ table _Measures
 		displayFolder: 6 Deep dive
 		lineageTag: dcda537a-c378-5cab-b510-559c7715b253
 
-	/// Label of the Price line. Text at the last point only, and 100 at 2015 for all three.
-	measure 'Price label' =
-				VAR _v = [Price index]
+	/// Name and value of the Price line at its last point. Worked out at refresh.
+	measure 'Price end label' =
+				VAR _kind = IF ( HASONEVALUE ( 'Home type'[property_type_key] ), MAX ( 'Home type'[property_type_key] ), 6 )
 				RETURN
-				    IF ( HASONEVALUE ( 'Local authority'[geography_key] ) && NOT ISBLANK ( _v ), SWITCH ( TRUE (), SELECTEDVALUE ( 'Period'[period_key] ) = 20150101, "100", SELECTEDVALUE ( 'Period'[is_latest_12_months] ), "Price " & FORMAT ( _v, "0" ) ) )
+				    IF ( HASONEVALUE ( 'Local authority'[geography_key] ), CALCULATE ( MAX ( 'Area history'[price_end_label] ), 'Area history'[property_type_key] = _kind ) )
 		displayFolder: 6 Deep dive
-		lineageTag: 24e66465-d08d-5ae3-b2f4-215da24eac8b
+		lineageTag: 12c092e0-d0f2-53f1-83ed-d6dc371449fc
 
-	/// Label of the Rent line. Text at the last point only, and 100 at 2015 for all three.
-	measure 'Rent label' =
-				VAR _v = [Rent index]
+	/// Only sets the height of the Price label at the last point: the lowest name goes below its line, and the others move apart when two lines end close together, so that no name is left out. Shown as the name and the index itself. Worked out at refresh.
+	measure 'Price, latest' =
+				VAR _kind = IF ( HASONEVALUE ( 'Home type'[property_type_key] ), MAX ( 'Home type'[property_type_key] ), 6 )
 				RETURN
-				    IF ( HASONEVALUE ( 'Local authority'[geography_key] ) && NOT ISBLANK ( _v ), SWITCH ( TRUE (), SELECTEDVALUE ( 'Period'[period_key] ) = 20150101, BLANK (), SELECTEDVALUE ( 'Period'[is_latest_12_months] ), "Rent " & FORMAT ( _v, "0" ) ) )
+				    IF ( HASONEVALUE ( 'Local authority'[geography_key] ), CALCULATE ( MAX ( 'Area history'[price_end_height] ), 'Area history'[property_type_key] = _kind ) )
 		displayFolder: 6 Deep dive
-		lineageTag: 53c240c8-490c-5f64-867e-f5d0bf263867
+		lineageTag: a2a1c80c-362e-587b-a9f4-dafc2d27034b
 
-	/// Label of the CPIH line. Text at the last point only, and 100 at 2015 for all three.
-	measure 'CPIH label' =
-				VAR _v = [CPIH index]
+		formatStringDefinition = """" & [Price end label] & """"
+
+	/// Name and value of the Rent line at its last point. Worked out at refresh.
+	measure 'Rent end label' =
+				VAR _kind = IF ( HASONEVALUE ( 'Home type'[property_type_key] ), MAX ( 'Home type'[property_type_key] ), 6 )
 				RETURN
-				    IF ( HASONEVALUE ( 'Local authority'[geography_key] ) && NOT ISBLANK ( _v ), SWITCH ( TRUE (), SELECTEDVALUE ( 'Period'[period_key] ) = 20150101, BLANK (), SELECTEDVALUE ( 'Period'[is_latest_12_months] ), "CPIH " & FORMAT ( _v, "0" ) ) )
+				    IF ( HASONEVALUE ( 'Local authority'[geography_key] ), CALCULATE ( MAX ( 'Area history'[rent_end_label] ), 'Area history'[property_type_key] = _kind ) )
 		displayFolder: 6 Deep dive
-		lineageTag: 46f9f59a-ac80-562f-bb49-b37cb550c07b
+		lineageTag: a70b6f3c-7594-5dd9-aca6-7d855f863ba8
+
+	/// Only sets the height of the Rent label at the last point: the lowest name goes below its line, and the others move apart when two lines end close together, so that no name is left out. Shown as the name and the index itself. Worked out at refresh.
+	measure 'Rent, latest' =
+				VAR _kind = IF ( HASONEVALUE ( 'Home type'[property_type_key] ), MAX ( 'Home type'[property_type_key] ), 6 )
+				RETURN
+				    IF ( HASONEVALUE ( 'Local authority'[geography_key] ), CALCULATE ( MAX ( 'Area history'[rent_end_height] ), 'Area history'[property_type_key] = _kind ) )
+		displayFolder: 6 Deep dive
+		lineageTag: 9f51adc9-783e-5791-8c73-d9e96e198b4b
+
+		formatStringDefinition = """" & [Rent end label] & """"
+
+	/// Name and value of the CPIH line at its last point. Worked out at refresh.
+	measure 'CPIH end label' =
+				VAR _kind = IF ( HASONEVALUE ( 'Home type'[property_type_key] ), MAX ( 'Home type'[property_type_key] ), 6 )
+				RETURN
+				    IF ( HASONEVALUE ( 'Local authority'[geography_key] ), CALCULATE ( MAX ( 'Area history'[cpih_end_label] ), 'Area history'[property_type_key] = _kind ) )
+		displayFolder: 6 Deep dive
+		lineageTag: f9edcbfc-2c40-5690-8d53-812075f4b24a
+
+	/// Only sets the height of the CPIH label at the last point: the lowest name goes below its line, and the others move apart when two lines end close together, so that no name is left out. Shown as the name and the index itself. Worked out at refresh.
+	measure 'CPIH, latest' =
+				VAR _kind = IF ( HASONEVALUE ( 'Home type'[property_type_key] ), MAX ( 'Home type'[property_type_key] ), 6 )
+				RETURN
+				    IF ( HASONEVALUE ( 'Local authority'[geography_key] ), CALCULATE ( MAX ( 'Area history'[cpih_end_height] ), 'Area history'[property_type_key] = _kind ) )
+		displayFolder: 6 Deep dive
+		lineageTag: 061d77fa-cbcd-5fee-9df6-82bd275e5701
+
+		formatStringDefinition = """" & [CPIH end label] & """"
 
 	/// Lighter bars for provisional periods.
 	measure 'Sales bar colour' =
@@ -1033,7 +1055,7 @@ table _Measures
 
 	/// Text shown only when an area is chosen.
 	measure 'Index subtitle' =
-				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Latest: price " & IF ( ISBLANK ( [Area price index, latest] ), "hidden", FORMAT ( [Area price index, latest], "0" ) ) & ", rent " & IF ( ISBLANK ( [Area rent index, latest] ), "none", FORMAT ( [Area rent index, latest], "0" ) ) & ", CPIH " & FORMAT ( [Area CPIH index, latest], "0" ) & ". Price above CPIH means real growth" )
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), IF ( ISBLANK ( [Area price index, latest] ), "Price hidden: too few sales. ", "" ) & "Price above CPIH means real growth" )
 		displayFolder: 6 Deep dive
 		lineageTag: e089166a-61b3-5201-a1a0-73b0e1321415
 
@@ -1057,7 +1079,7 @@ table _Measures
 
 	/// One line in the left panel. Needs one home type.
 	measure 'Area gap' =
-				IF ( HASONEVALUE ( 'Local authority'[geography_key] ) && HASONEVALUE ( 'Home type'[property_type_key] ) && NOT ISBLANK ( [Net yield] ), IF ( [Gap to pass] > 0, "Gap to pass: " & [Gap or margin], [Gap or margin] ) )
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ) && HASONEVALUE ( 'Home type'[property_type_key] ) && NOT ISBLANK ( [Net yield] ), VAR _g = [Gap or margin] RETURN IF ( LEFT ( _g, 6 ) = "Clears", _g, "Gap to pass: " & _g ) )
 		displayFolder: 6 Deep dive
 		lineageTag: 3200bf0d-ba20-5f5d-b110-0edee49b8c97
 
@@ -1072,6 +1094,18 @@ table _Measures
 				IF ( HASONEVALUE ( 'Local authority'[geography_key] ) && HASONEVALUE ( 'Home type'[property_type_key] ) && NOT ISBLANK ( [Net yield] ), "Net yield needed: " & FORMAT ( [Net yield needed], "0.00%" ) )
 		displayFolder: 6 Deep dive
 		lineageTag: e81b42ff-a105-5a5b-911b-b64332c5bb5a
+
+	/// Sample setting, from SQL.
+	measure 'Hide below (sales)' =
+				"Hide below (sales): " & LOOKUPVALUE ( 'Default setting'[default_value], 'Default setting'[parameter_name], "min_sales_shown" )
+		displayFolder: 7 Trust
+		lineageTag: 7cc89977-3550-5af6-80ac-564daa3b1da1
+
+	/// Sample setting, from SQL.
+	measure 'Flag below (sales)' =
+				"Flag below (sales): " & LOOKUPVALUE ( 'Default setting'[default_value], 'Default setting'[parameter_name], "min_sales_unflagged" )
+		displayFolder: 7 Trust
+		lineageTag: 736665fe-2c53-5a3f-8df9-f9758f71db80
 
 	/// Finding for the Trust page.
 	measure 'Trust title' =
@@ -1246,16 +1280,6 @@ table _Measures
 		displayFolder: 4 Answer
 		lineageTag: d2e1db8e-7e9e-59d7-a408-daf789fa2106
 
-	/// Only sets the length of the bar behind Gap to pass: 2 minus the gap, so a shorter gap gives a longer bar. It is shown as the gap itself.
-	measure 'Closeness to pass' =
-				VAR _y = [Net yield]
-				RETURN
-				    IF ( NOT ISBLANK ( _y ), MAX ( 0, 2 - 100 * ( [Net yield needed] - _y ) ) )
-		displayFolder: 2 Screens
-		lineageTag: 5960be62-c501-5a94-8031-f4c52e0a2337
-
-		formatStringDefinition = """" & [Gap or margin] & """"
-
 	/// Result with an icon.
 	measure 'Result, shown' =
 				VAR _r = [Result]
@@ -1286,16 +1310,23 @@ table _Measures
 
 	/// Percentage points short on net yield plus percentage points short on real growth. Blank for winners.
 	measure 'Short of the winners box' =
-				VAR _y = [Net yield]
-				VAR _g = [Real growth]
-				VAR _short = 100 * MAX ( 0, [Set net yield threshold] / 100 - _y ) + 100 * MAX ( 0, - _g )
+				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				VAR _g = MAX ( 'Screener'[real_growth_pct] )
 				RETURN
-				    IF ( NOT ISBLANK ( _y ) && NOT ISBLANK ( _g ) && _short > 0.0000001, _short )
+				    IF (
+				        COUNTROWS ( 'Screener' ) = 1 && MAX ( 'Screener'[has_data] ) = 1 && NOT ISBLANK ( _g ),
+				        VAR _short = 100 * MAX ( 0, _yield - DIVIDE ( SUMX ( 'Screener', ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ) ), MAX ( 'Screener'[median_price_gbp] ) ) ) + MAX ( 0, - _g )
+				        RETURN IF ( _short > 0.0000001, _short )
+				    )
 		formatString: 0.00"pp"
 		displayFolder: 3 Trade-offs
 		lineageTag: a64c6925-3b65-5646-98f3-af75afb85a81
 
-	/// Order by distance to the winners box. 1 is nearest.
+	/// Order by distance to the winners box, out of the areas within budget. 1 is nearest.
 	measure 'Winners box rank' =
 				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
@@ -1305,31 +1336,30 @@ table _Measures
 				VAR _mine = [Short of the winners box]
 				VAR _rows =
 				    ADDCOLUMNS (
-				        FILTER ( ALLSELECTED ( 'Screener' ), 'Screener'[has_data] = 1 && NOT ISBLANK ( 'Screener'[real_growth_pct] ) ),
+				        FILTER ( ALLSELECTED ( 'Screener' ), 'Screener'[has_data] = 1 && 'Screener'[median_price_gbp] <= _budget && NOT ISBLANK ( 'Screener'[real_growth_pct] ) ),
 				        "@short", 100 * MAX ( 0, _yield - DIVIDE ( ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ), 'Screener'[median_price_gbp] ) ) + MAX ( 0, - 'Screener'[real_growth_pct] )
 				    )
 				RETURN
-				    IF ( NOT ISBLANK ( _mine ), COUNTROWS ( FILTER ( _rows, [@short] > 0.0000001 && [@short] < _mine - 0.0000001 ) ) + 1 )
+				    IF ( NOT ISBLANK ( _mine ) && MAX ( 'Screener'[median_price_gbp] ) <= _budget, COUNTROWS ( FILTER ( _rows, [@short] > 0.0000001 && [@short] < _mine - 0.0000001 ) ) + 1 )
 		formatString: 0
 		displayFolder: 3 Trade-offs
 		lineageTag: c51f4c6a-36d0-51b8-bb2b-afac13b584cc
 
-	/// 1 for the eight areas nearest to the winners box. Picks the bars, and is faster than the full order.
+	/// 1 for the eight areas nearest to the winners box, out of those within budget and with enough sales. Picks the bars, and is faster than the full order.
 	measure 'Among the nearest' =
 				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
 				VAR _charge = [Set flat service charge]
 				VAR _yield = [Set net yield threshold] / 100
 				VAR _need = [Net yield needed]
 				VAR _budget = [Set budget]
-				VAR _mine = [Short of the winners box]
 				VAR _rows =
 				    ADDCOLUMNS (
-				        FILTER ( ALLSELECTED ( 'Screener' ), 'Screener'[has_data] = 1 && NOT ISBLANK ( 'Screener'[real_growth_pct] ) ),
+				        FILTER ( ALLSELECTED ( 'Screener' ), 'Screener'[has_data] = 1 && 'Screener'[median_price_gbp] <= _budget && NOT ISBLANK ( 'Screener'[real_growth_pct] ) ),
 				        "@short", 100 * MAX ( 0, _yield - DIVIDE ( ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ), 'Screener'[median_price_gbp] ) ) + MAX ( 0, - 'Screener'[real_growth_pct] )
 				    )
 				VAR _last = MAXX ( TOPN ( 8, FILTER ( _rows, [@short] > 0.0000001 ), [@short], ASC ), [@short] )
 				RETURN
-				    IF ( NOT ISBLANK ( _mine ) && _mine <= _last + 0.0000001, 1 )
+				    IF ( MAX ( 'Screener'[has_data] ) = 1 && MAX ( 'Screener'[median_price_gbp] ) <= _budget, VAR _mine = [Short of the winners box] RETURN IF ( NOT ISBLANK ( _mine ) && _mine <= _last + 0.0000001, 1 ) )
 		formatString: 0
 		displayFolder: 3 Trade-offs
 		lineageTag: dd25e438-e7bb-5980-8a82-dfc19750f0ff
@@ -1343,11 +1373,12 @@ table _Measures
 				VAR _budget = [Set budget]
 				VAR _rows =
 				    ADDCOLUMNS (
-				        FILTER ( ALLSELECTED ( 'Screener' ), 'Screener'[has_data] = 1 && NOT ISBLANK ( 'Screener'[real_growth_pct] ) ),
+				        FILTER ( ALLSELECTED ( 'Screener' ), 'Screener'[has_data] = 1 && 'Screener'[median_price_gbp] <= _budget && NOT ISBLANK ( 'Screener'[real_growth_pct] ) ),
 				        "@short", 100 * MAX ( 0, _yield - DIVIDE ( ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ), 'Screener'[median_price_gbp] ) ) + MAX ( 0, - 'Screener'[real_growth_pct] )
 				    )
+				VAR _last = MAXX ( TOPN ( 8, FILTER ( _rows, [@short] > 0.0000001 ), [@short], ASC ), [@short] )
 				RETURN
-				    5 * MAXX ( TOPN ( 8, FILTER ( _rows, [@short] > 0.0000001 ), [@short], ASC ), [@short] )
+				    5 * _last
 		formatString: 0.00
 		displayFolder: 3 Trade-offs
 		lineageTag: 2661bf76-8881-51b9-8ae1-99e8e163ec02
@@ -1362,7 +1393,13 @@ table _Measures
 
 	/// Orange for a yield trap.
 	measure 'Winners bar colour' =
-				IF ( [Net yield] >= [Set net yield threshold] / 100 - 0.0000000001, "#C2410C", "#1D4F91" )
+				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				RETURN
+				    IF ( COUNTROWS ( 'Screener' ) = 1 && MAX ( 'Screener'[has_data] ) = 1, IF ( DIVIDE ( SUMX ( 'Screener', ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ) ), MAX ( 'Screener'[median_price_gbp] ) ) >= _yield - 0.0000000001, "#C2410C", "#1D4F91" ) )
 		displayFolder: 3 Trade-offs
 		lineageTag: 2aa01d14-ae26-5f05-a472-0aab43fedddb
 

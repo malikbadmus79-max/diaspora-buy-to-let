@@ -329,9 +329,9 @@ def pages() -> list[Page]:
     p.add("zero", (16, TOP, 224, 180), card("Areas passing at the defaults", 40, title="Areas that pass", subtitle="of 318 local authorities in England & Wales", alt="Number of local authorities that pass every screen at the defaults"))
     p.add("needed", (36, 252, 184, 20), text(["6% net yield needed"], 9, SECOND, align="center"))
     p.add("zero_rule", (16, TOP, 4, 180), rectangle(ACCENT))
-    p.add("defaults", (16, 296, 224, 380), table([(("Default setting", "Default used"), "Setting", 132), ("Default value", "Value", 60)], "Defaults used",
+    p.add("defaults", (16, 296, 224, 380), table([(("Default setting", "Default used"), "Setting", 126), ("Default value", "Value", 66)], "Defaults used",
                                                  "Fixed here. Change them on the Screener. One home type must pass every screen.", size=9, right=("Default value",),
-                                                 sort=(("Default setting", "Default used"), "Ascending"), rowpad=2, alt="The default settings behind this page"))
+                                                 sort=(("Default setting", "Default used"), "Ascending"), rowpad=3, alt="The default settings behind this page"), at_most(("Default setting", "sort"), 8))
     nm = "Near miss default"
     p.add("near_misses", (C1, TOP, 500, 300), ranked_bars(LA, "Near miss yield", "Near miss label", "The closest eight miss by 0.12 to 0.71pp", "Net yield of terraced homes. They pass every other screen",
                                                          ("Near miss yield", "Descending"), "Bars of net yield for the eight nearest areas, with a line at the 6% needed", colour(ACCENT), end=0.075, inside=True, margin=32,
@@ -342,16 +342,18 @@ def pages() -> list[Page]:
         sort=(("Break-even default", "Setting"), "Ascending"), size=9, rowpad=2, right=("Default", "First area passes at", "Five areas pass at"), alt="The value of each setting at which the first and the fifth area pass"))
     p.add("map", (C3, TOP, 500, 572), {
         "visualType": "shapeMap", "query": query(Category=[proj(CODE, "Area code", active=True)], Value=[proj("Best net yield", "Best net yield")],
-                                                 Tooltips=[proj("Gap to net yield threshold", "Gap to 6%"), proj("Best home type", "Home type and result")]),
+                                                 Tooltips=[proj("Tip area", "Local authority"), proj("Best home type", "Best home type"), proj("Gap to net yield threshold", "Gap to 6%"), proj("Tip real growth", "Real growth")]),
         "objects": {"shape": [{"properties": {"map": {"geoJson": {"type": lit("packaged"), "name": lit(MAP), "content": {"expr": {"ResourcePackageItem": {
                         "PackageName": "RegisteredResources", "PackageType": 1, "ItemName": MAP}}}}}, "projectionEnum": lit("mercator")}}],
                     "defaultColors": props(defaultShow=True, defaultColor=colour(BANDS["none"]), borderColor=colour(WHITE), borderThickness=0.5),
                     "legend": props(show=False), "dataPoint": props(WILD, fill=by_measure("Map colour"))},
-        "visualContainerObjects": {**box("Four North East areas clear 6% but fail on falling real prices", "Gap between 6% and the best net yield of any home type", alt="Map of the gap to 6% by local authority, in bands", tooltip=True),
+        "visualContainerObjects": {**box("Four North East areas clear 6% but fail on falling real prices", "Gap between 6% and the best net yield of any home type", alt="Map of the gap to 6% by local authority, in bands"), "visualTooltip": props(show=True, type="Default"),
                                    "padding": props(top=12, bottom=12, left=12, right=12)},
         "drillFilterOtherVisuals": True})
-    p.add("map_legend", (C3 + 12, 172, 176, 96), text([[("⬤ ", False, BANDS[k]), (w, False)] for k, w in (
-        ("clear", "Within 0.5pp, or above"), ("near", "0.5 to 1pp short"), ("low", "More than 1pp short"), ("falling", "Yield trap"), ("none", "No figure"))], 9, SECOND))
+    p.add("map_legend", (C3 + 12, 172, 176, 96), text([[("⬤ ", False, BANDS.get(k, WHITE)), (w, False)] for k, w in (
+        ("clear", "Within 0.5pp, or above"), ("near", "0.5 to 1pp short"), ("low", "More than 1pp short"), ("falling", "Yield trap"), ("", "No figure"))], 9, SECOND))
+    p.add("map_none", (C3 + 13, 239, 10, 10), {"visualType": "shape", "objects": {"shape": props(tileShape="oval"), "fill": props({"id": "default"}, show=True, fillColor=colour(BANDS["none"]), transparency=0),
+                                                                                "outline": props({"id": "default"}, show=True, lineColor=colour(SECOND), weight=1.0, transparency=0)}, "visualContainerObjects": box(plain=True, alt="Legend dot: no figure")})
     p.add("map_names", (C3 + 328, 176, 160, 96), shape_text("Yield trap names", 9, ORANGE))
     p.extra["visualInteractions"] = no_filter("answer", ["map", "near_misses", "break_even", "defaults"], ["zero", "break_even", "defaults", "near_misses", "title", "footer", "map_names"])
     out.append(p)
@@ -360,33 +362,33 @@ def pages() -> list[Page]:
     p = Page("screener", "Screener")
     frame(p, "Screener title, line 1", ("m", "Screener title, line 2"))
     panel(p)
-    p.add("s_home", (24, 108, 208, 48), dropdown(HOME, "Home type (All = any one)"))
+    p.add("s_home", (24, 106, 208, 54), dropdown(HOME, "Home type (All = any one)"))
     for i, name in enumerate(SLIDERS):
-        p.add(f"s_{SLIDERS[name][0]}", (24, 156 + i * 68, 208, 68), slider(name))
+        p.add(f"s_{SLIDERS[name][0]}", (24, 164 + i * 67, 208, 67), slider(name))
     p.add("reset", (32, 636, 192, 32), button("Reset to defaults", {"type": "Bookmark", "bookmark": "reset_screener"}))
     for name, x, measure, title, alt in (("count", C1, "Authorities passing", "Authorities passing", "Local authorities passing at these settings"),
                                          ("gap", C2, "Gap or margin card", ("m", "Gap or margin card title"), "Smallest gap to pass, or the best margin when an area passes"),
                                          ("fails", C3, "Authorities failing only on yield or cover", "Failing only on yield or cover", "Authorities within budget and growing that fail on yield or cover"),
                                          ("needed", C4, "Net yield needed", "Net yield needed", "Net yield that meets both the yield and the cover screen")):
         p.add(name, (x, TOP, 244, 88), card(measure, 24, title=title, alt=alt))
-    cols = [("Shortlist rank", "#", 26), (LA, "Local authority", 148), (HOME, "Home type", 74), ("Median price", "Median price", 66), ("Yearly rent", "Yearly rent", 60), ("Net yield", "Net yield", 96),
-            ("Closeness to pass", "Gap to pass", 116), ("Interest cover result", "Interest cover", 68), ("Real growth", "Real growth", 58), ("Stamp duty", "Stamp duty", 58), ("Cash needed", "Cash needed", 62),
+    cols = [("Shortlist rank", "#", 26), (LA, "Local authority", 148), (HOME, "Home type", 74), ("Median price", "Median price", 66), ("Yearly rent", "Yearly rent", 60), ("Net yield", "Net yield", 88),
+            ("Gap or margin", "Gap to pass", 124), ("Interest cover result", "Interest cover", 68), ("Real growth", "Real growth", 58), ("Stamp duty", "Stamp duty", 58), ("Cash needed", "Cash needed", 62),
             ("Sample", "Sales", 54), ("Shortlist result", "Result", 98)]
     p.extra["visualInteractions"] = no_filter("screener", ["shortlist"], ["title", "footer", "count", "gap", "fails", "needed"])
     p.add("shortlist", (C1, 204, W, 472), table(
         cols, "Shortlist: the 14 closest, ranked by net yield", "Within budget and growing faster than inflation. Duty and cash: a non-resident who already owns a home. Right-click a row to drill through",
-        sort=("Shortlist rank", "Ascending"), rowpad=3, right=("Median price", "Yearly rent", "Net yield", "Closeness to pass", "Interest cover result", "Real growth", "Stamp duty", "Cash needed", "Sample"), coloured={"Shortlist result": "Shortlist colour"},
-        bars={"Net yield": (TINT, 0.0, 0.08), "Closeness to pass": ("#DDE1E7", 0.0, 3.0)}, alt="Ranked shortlist"), at_most("Shortlist rank", 14))
+        sort=("Shortlist rank", "Ascending"), rowpad=3, right=("Median price", "Yearly rent", "Net yield", "Gap or margin", "Interest cover result", "Real growth", "Stamp duty", "Cash needed", "Sample"), coloured={"Shortlist result": "Shortlist colour"},
+        bars={"Net yield": (TINT, 0.0, 0.18)}, alt="Ranked shortlist"), at_most("Shortlist rank", 14))
     out.append(p)
 
     # 3 ---------------------------------------------------------------- Trade-offs
     p = Page("tradeoffs", "Trade-offs")
     frame(p, "Trade-offs title, line 1", ("m", "Trade-offs title, line 2"))
     panel(p)
-    p.add("s_home", (24, 108, 208, 48), dropdown(HOME, "Home type", single=True, selected="Terraced"))
+    p.add("s_home", (24, 106, 208, 54), dropdown(HOME, "Home type", single=True, selected="Terraced"))
     for i, name in enumerate(list(SLIDERS)[:4]):
-        p.add(f"s_{SLIDERS[name][0]}", (24, 156 + i * 68, 208, 68), slider(name))
-    panel_note(p, 432, 196, ["Mortgage rate, LTV and budget are on the Screener. They do not move this chart.", "The labels sort areas by two screens. They are not advice.",
+        p.add(f"s_{SLIDERS[name][0]}", (24, 164 + i * 67, 208, 67), slider(name))
+    panel_note(p, 436, 196, ["Mortgage rate, LTV and budget are on the Screener. They do not move this page.", "The labels sort areas by two screens. They are not advice.",
                              "Areas with under 100 sales in 2015 or now are left out.", "Named: yield traps, the 8 highest yields, and Westminster, Salford and Middlesbrough. Point at any dot for its name."])
     p.add("reset", (32, 636, 192, 32), button("Reset to defaults", {"type": "Bookmark", "bookmark": "reset_tradeoffs"}))
     axis = dict(**AXIS, showAxisTitle=True, titleFontSize=9, titleFontFamily=FONT, titleColor=colour(MUTED))
@@ -419,7 +421,7 @@ def pages() -> list[Page]:
     p.add("scatter", (C1, TOP, 760, 572), scatter)
     for name, x, y, c in (("Growth plays", 312, 164, SECOND), ("Winners", 816, 164, ACCENT), ("Avoid", 312, 588, SECOND), ("Yield traps", 816, 588, ORANGE)):
         p.add("q_" + name.lower().replace(" ", "_"), (x, y, 184, 32), card(f"{name} count", 12, colour_=c, plain=True, alt=f"Number of areas in the {name} quadrant"))
-    p.add("nearest", (1024, TOP, 240, 572), ranked_bars(LA, "Short of the winners box", "Winners bar label", "Nearest the winners box", "Points short on yield plus points short on real growth. A shorter bar is nearer",
+    p.add("nearest", (1024, TOP, 240, 572), ranked_bars(LA, "Short of the winners box", "Winners bar label", "Nearest the winners box", f"Up to £{SETTINGS['budget_gbp']['default']:,}. Points short on yield plus points short on real growth",
                                                        ("Short of the winners box", "Ascending"), "The eight areas nearest to having both the yield and the growth", by_measure("Winners bar colour"), end="Winners bar end", named=True, tooltip=True),
           at_most("Among the nearest", 1))
     out.append(p)
@@ -449,7 +451,7 @@ def pages() -> list[Page]:
     p.add("areas", (C3, 204, 500, 472), table(
         [("Naira rank", "#", 26), (LA, "Local authority", 122), ("Price in 2015", "Price 2015", 66), ("Price in Jun 2026", "Price Jun 26 (p)", 66), ("Price multiple", "£ price", 50),
          ("Naira multiple", "Total", 82), ("Value now (₦m)", "Value now", 56)],
-        "Most of the gain is the exchange rate in every area", "Top 12 in the selection. £ price × exchange rate = total", sort=("Naira rank", "Ascending"), rowpad=4, right=("Price in 2015", "Price in Jun 2026", "Price multiple", "Naira multiple", "Value now (₦m)"), bars={"Naira multiple": (TINT, 0.0, 14.0)},
+        "Most of the gain is the exchange rate in every area", "Top 12 in the selection. £ price × exchange rate = total", sort=("Naira rank", "Ascending"), rowpad=4, right=("Price in 2015", "Price in Jun 2026", "Price multiple", "Naira multiple", "Value now (₦m)"), bars={"Naira multiple": (TINT, 0.0, 30.0)},
         alt="Naira multiples by area"), at_most("Naira rank", 12))
     out.append(p)
 
@@ -467,14 +469,17 @@ def pages() -> list[Page]:
     p.add("message", (C1 + 24, 304, 548, 60), shape_text("Deep dive message", 16, TEXT))
     for x, (name, alt) in zip((C1, C2, C3, C4), (("Area price, shown", "Median price"), ("Area rent, shown", "Yearly rent"), ("Area net yield", "Net yield"), ("Area cash needed", "Cash needed"))):
         p.add(f"k{(x - C1) // 256}", (x, TOP, 244, 88), card(name, 24, title=("m", f"{alt} heading"), alt=alt, hides=True))
-    lines = (("Price", ACCENT, "Above"), ("Rent", BANDS["near"], "Above"), ("CPIH", "#8A94A3", "Under"))
+    lines = (("Price", ACCENT), ("Rent", BANDS["near"]), ("CPIH", "#8A94A3"))
+    ends = [f"{n}, latest" for n, _ in lines]  # one point each, without a dot: they only carry the names at the end of the lines
     p.add("index", (C1, 204, 572, 240), {
-        "visualType": "lineChart", "query": query((("Period", "Short label"), "Ascending"), Category=[proj(("Period", "Short label"), "Period", active=True)], Y=[proj(f"{n} index", n) for n, _, _ in lines]),
-        "objects": {"lineStyles": props(strokeWidth=2.5, showMarker=True, markerSize=6), "legend": props(show=True, position="Top", showTitle=False, fontSize=9, fontFamily=FONT, labelColor=colour(SECOND), legendMarkerRendering="markerOnly"), "dataPoint": [x for n, c, _ in lines for x in props({"metadata": f"_Measures.{n} index"}, fill=colour(c))],
+        "visualType": "lineChart", "query": query((("Period", "Short label"), "Ascending"), Category=[proj(("Period", "Short label"), "Period", active=True)], Y=[proj(f"{n} index", n) for n, _ in lines] + [proj(e, "Latest") for e in ends]),
+        "objects": {"lineStyles": props(strokeWidth=2.5, showMarker=True, markerSize=6) + [x for e in ends for x in props({"metadata": ref(e)}, showMarker=False, strokeShow=False)], "legend": props(show=False),
+                    "dataPoint": [x for n, c in lines for name in (f"{n} index", f"{n}, latest") for x in props({"metadata": ref(name)}, fill=colour(c))],
                     "labels": props(show=True, fontSize=9, fontFamily=SEMI, color=colour(TEXT), enableValueDataLabel=True, labelDensity=100.0)
-                    + [x for n, _, at in lines for x in (*props({"metadata": f"_Measures.{n} index"}, labelPosition=at), *props(WILD | {"metadata": f"_Measures.{n} index"}, dynamicLabelValue={"expr": mea(f"{n} label")}))],
+                    + [x for e in ends for x in props({"metadata": ref(e)}, labelPosition="Above")]
+                    + [x for n, _ in lines for x in props({"metadata": f"_Measures.{n} index"}, showSeries=False)],
                     "categoryAxis": props(**AXIS, showAxisTitle=False, gridlineShow=False), "valueAxis": props(show=False, gridlineShow=False),
-                    "y1AxisReferenceLine": reference("Index base line", "2015 = 100", position="back")},
+                    "y1AxisReferenceLine": reference("Index base line", "100", "Name", position="back", dataLabelHorizontalPosition="left")},
         "visualContainerObjects": box(("m", "Index title"), ("m", "Index subtitle"), alt="Price, rent and CPIH indexes by year", hides=True)})
     p.add("sales", (C1, 456, 572, 220), {
         "visualType": "clusteredColumnChart", "query": query((("Period", "Short label"), "Ascending"), Category=[proj(("Period", "Short label"), "Period", active=True)], Y=[proj("Area sales", "Sales")]),
@@ -482,7 +487,7 @@ def pages() -> list[Page]:
                     "categoryAxis": props(**AXIS, showAxisTitle=False, innerPadding=30.0), "valueAxis": props(show=False, gridlineShow=False), "legend": props(show=False)},
         "visualContainerObjects": box(("m", "Sales title"), ("m", "Sales subtitle"), alt="Sales by year", hides=True)})
     p.add("history", (836, 204, 428, 472), table(
-        [(("Period", "Period"), "Period", 86), ("Area price", "Median price", 66), ("Area rent", "Yearly rent", 58), ("Area sales", "Sales", 78), ("History row", "Status", 104)],
+        [(("Period", "Period"), "Period", 118), ("Area price", "Median price", 66), ("Area rent", "Yearly rent", 58), ("Area sales", "Sales", 58), ("History row", "Status", 92)],
         ("m", "History title"), sort=(("Period", "Period"), "Ascending"), rowpad=3, hides=True, right=("Area price", "Area rent", "Area sales"), bars={"Area sales": (TINT, 0.0, None)}, alt="Price, rent, sales and status by period"))
     p.extra |= {"type": "Drillthrough", "visibility": "HiddenInViewMode",
                 "filterConfig": {"filters": [{"name": f"drill_{i}", "field": col(*f), "type": "Categorical", "howCreated": "Drillthrough"} for i, f in enumerate((LA, CODE, HOME))]},
@@ -495,10 +500,13 @@ def pages() -> list[Page]:
     frame(p, "Trust title")
     panel(p)
     note = (ROOT / "docs" / "phase5a_result.md").read_text(encoding="utf-8").split("### How the defaults were set\n\n")[1].split("\n")[0]
-    panel_note(p, 112, 556, [[("How the defaults were set", True, SECOND)], note, " ", [("Limits", True, SECOND)], "1. Rents are ONS averages for all current tenancies, usually below the rent on a new let.",
+    panel_note(p, 112, 508, [[("How the defaults were set", True, SECOND)], note, " ", [("Limits", True, SECOND)], "1. Rents are ONS averages for all current tenancies, usually below the rent on a new let.",
                              "2. Voids of 20% and the £1,500 flat charge are assumptions, the same in every area.", "3. Net yield is before ground rent, repairs, insurance, mortgage interest and tax.",
                              "4. Interest cover uses the chosen rate, not a stressed one.", "5. Growth is not adjusted for the mix of homes sold.", "6. In most affordable flat markets, prices fell in real terms.",
                              "7. City of London and Isles of Scilly have no ONS rent."])
+    p.add("limits_title", (24, 620, 208, 20), text([[("Sample size", True, SECOND)]], 9, MUTED))
+    p.add("limit_hide", (24, 637, 208, 16), shape_text("Hide below (sales)", 9, MUTED, FONT))
+    p.add("limit_flag", (24, 653, 208, 16), shape_text("Flag below (sales)", 9, MUTED, FONT))
     meaning = {"Pass": "every cell is within its limit", "Fail-explained": "the cause is known", "Fail-partly explained": "part of the cause is known", "Fail-unexplained": "check again at next release"}
     for x, (status, (c, icon)) in zip((C1, C2, C3, C4), STATUS.items()):
         key = status.lower().replace("-", "_").replace(" ", "_")

@@ -11,7 +11,7 @@ import sys
 import uuid
 from pathlib import Path
 
-from pbip_model import LABELS, MEASURE_NAMES, MEASURES, QUADRANTS, RELATIONSHIPS, ROOT, SETTINGS, SLIDERS, TABLES, literal
+from pbip_model import CALCULATED, LABELS, MEASURE_NAMES, MEASURES, QUADRANTS, RELATIONSHIPS, ROOT, SETTINGS, SLIDERS, TABLES, literal
 
 PBI = ROOT / "powerbi"
 NAME = "uk_naira"
@@ -106,6 +106,8 @@ def write_model() -> None:
         steps.append(f"Columns = Table.SelectColumns({last}, {{{', '.join(json.dumps(x) for x in source.values())}}})")
         m = "let\n" + ",\n".join("    " + s for s in steps) + "\nin\n    Columns"
         body = "".join(column(name, c, kind, source[c], o) + "\n" for c, kind, _, o in cols)
+        for c, kind, dax in CALCULATED.get(name, []):
+            body += f"\tcolumn {q(c)} =\n{tabs(dax, 4)}\n\t\tdataType: {kind}\n\t\tisHidden\n\t\tlineageTag: {tag(name, 'col', c)}\n\t\tsummarizeBy: none\n\n\t\tannotation SummarizationSetBy = User\n\n"
         table_file(name, body + f"\tpartition {q(name)} = m\n\t\tmode: import\n\t\tsource =\n{tabs(m, 4)}\n", f"pbi.{view}")
     for name, (key, fmt, _) in SLIDERS.items():
         p = SETTINGS[key]

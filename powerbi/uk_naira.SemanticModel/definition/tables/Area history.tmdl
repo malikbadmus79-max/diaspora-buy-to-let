@@ -82,6 +82,138 @@ table 'Area history'
 		annotation SummarizationSetBy = User
 
 
+	column price_end_height =
+				IF (
+				    RELATED ( 'Period'[is_latest_12_months] ),
+				    VAR _v = 100 * DIVIDE ( 'Area history'[median_price_gbp], LOOKUPVALUE ( 'Area history'[median_price_gbp], 'Area history'[geography_key], 'Area history'[geography_key], 'Area history'[property_type_key], 'Area history'[property_type_key], 'Area history'[period_key], 20150101 ) )
+				    VAR _a = 100 * DIVIDE ( 'Area history'[annual_rent_gbp], LOOKUPVALUE ( 'Area history'[annual_rent_gbp], 'Area history'[geography_key], 'Area history'[geography_key], 'Area history'[property_type_key], 'Area history'[property_type_key], 'Area history'[period_key], 20150101 ) )
+				    VAR _b = VAR _from = RELATED ( 'Period'[first_month] ) VAR _to = RELATED ( 'Period'[last_day] ) RETURN AVERAGEX ( FILTER ( ALL ( 'CPIH' ), 'CPIH'[Month] >= _from && 'CPIH'[Month] <= _to ), 'CPIH'[cpih_index_2015_100] )
+				    VAR _mine = _v - 0 / 1000000
+				    VAR _p = IF ( ISBLANK ( _a ), _mine, _a - 1 / 1000000 )
+				    VAR _q = IF ( ISBLANK ( _b ), _mine, _b - 2 / 1000000 )
+				    VAR _top = MAX ( _mine, MAX ( _p, _q ) )
+				    VAR _low = MIN ( _mine, MIN ( _p, _q ) )
+				    VAR _three = NOT ISBLANK ( _a ) && NOT ISBLANK ( _b )
+				    VAR _middle = _mine + _p + _q - _top - _low
+				    VAR _height = MAX ( _top, 100 ) - MIN ( _low, 100 ) + 5
+				    VAR _under = _top - _middle < 0.3 * _height && _middle - _low > 0.2 * _height
+				    RETURN
+				        SWITCH (
+				            TRUE (),
+				            ISBLANK ( _v ), BLANK (),
+				            _mine = _top, IF ( _three && NOT _under, MAX ( _mine, _middle + 0.2 * _height ), _mine ),
+				            _mine = _low, _mine - 0.32 * _height,
+				            IF ( _under, _mine - 0.27 * _height, _mine )
+				        )
+				)
+		dataType: double
+		isHidden
+		lineageTag: 7d976fbe-6414-5056-9982-db248beda3dd
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column price_end_label =
+				IF (
+				    RELATED ( 'Period'[is_latest_12_months] ),
+				    VAR _v = 100 * DIVIDE ( 'Area history'[median_price_gbp], LOOKUPVALUE ( 'Area history'[median_price_gbp], 'Area history'[geography_key], 'Area history'[geography_key], 'Area history'[property_type_key], 'Area history'[property_type_key], 'Area history'[period_key], 20150101 ) )
+				    RETURN IF ( NOT ISBLANK ( _v ), "Price " & FORMAT ( _v, "0" ) )
+				)
+		dataType: string
+		isHidden
+		lineageTag: 0afb492d-4cf2-558c-87b1-7dbc5c78f9dd
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column rent_end_height =
+				IF (
+				    RELATED ( 'Period'[is_latest_12_months] ),
+				    VAR _v = 100 * DIVIDE ( 'Area history'[annual_rent_gbp], LOOKUPVALUE ( 'Area history'[annual_rent_gbp], 'Area history'[geography_key], 'Area history'[geography_key], 'Area history'[property_type_key], 'Area history'[property_type_key], 'Area history'[period_key], 20150101 ) )
+				    VAR _a = 100 * DIVIDE ( 'Area history'[median_price_gbp], LOOKUPVALUE ( 'Area history'[median_price_gbp], 'Area history'[geography_key], 'Area history'[geography_key], 'Area history'[property_type_key], 'Area history'[property_type_key], 'Area history'[period_key], 20150101 ) )
+				    VAR _b = VAR _from = RELATED ( 'Period'[first_month] ) VAR _to = RELATED ( 'Period'[last_day] ) RETURN AVERAGEX ( FILTER ( ALL ( 'CPIH' ), 'CPIH'[Month] >= _from && 'CPIH'[Month] <= _to ), 'CPIH'[cpih_index_2015_100] )
+				    VAR _mine = _v - 1 / 1000000
+				    VAR _p = IF ( ISBLANK ( _a ), _mine, _a - 0 / 1000000 )
+				    VAR _q = IF ( ISBLANK ( _b ), _mine, _b - 2 / 1000000 )
+				    VAR _top = MAX ( _mine, MAX ( _p, _q ) )
+				    VAR _low = MIN ( _mine, MIN ( _p, _q ) )
+				    VAR _three = NOT ISBLANK ( _a ) && NOT ISBLANK ( _b )
+				    VAR _middle = _mine + _p + _q - _top - _low
+				    VAR _height = MAX ( _top, 100 ) - MIN ( _low, 100 ) + 5
+				    VAR _under = _top - _middle < 0.3 * _height && _middle - _low > 0.2 * _height
+				    RETURN
+				        SWITCH (
+				            TRUE (),
+				            ISBLANK ( _v ), BLANK (),
+				            _mine = _top, IF ( _three && NOT _under, MAX ( _mine, _middle + 0.2 * _height ), _mine ),
+				            _mine = _low, _mine - 0.32 * _height,
+				            IF ( _under, _mine - 0.27 * _height, _mine )
+				        )
+				)
+		dataType: double
+		isHidden
+		lineageTag: 0164ba97-5c90-5458-b5ae-b0aba9a78044
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column rent_end_label =
+				IF (
+				    RELATED ( 'Period'[is_latest_12_months] ),
+				    VAR _v = 100 * DIVIDE ( 'Area history'[annual_rent_gbp], LOOKUPVALUE ( 'Area history'[annual_rent_gbp], 'Area history'[geography_key], 'Area history'[geography_key], 'Area history'[property_type_key], 'Area history'[property_type_key], 'Area history'[period_key], 20150101 ) )
+				    RETURN IF ( NOT ISBLANK ( _v ), "Rent " & FORMAT ( _v, "0" ) )
+				)
+		dataType: string
+		isHidden
+		lineageTag: 5dcc4fd5-5657-5f73-b9ba-bbf588e92d12
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column cpih_end_height =
+				IF (
+				    RELATED ( 'Period'[is_latest_12_months] ),
+				    VAR _v = VAR _from = RELATED ( 'Period'[first_month] ) VAR _to = RELATED ( 'Period'[last_day] ) RETURN AVERAGEX ( FILTER ( ALL ( 'CPIH' ), 'CPIH'[Month] >= _from && 'CPIH'[Month] <= _to ), 'CPIH'[cpih_index_2015_100] )
+				    VAR _a = 100 * DIVIDE ( 'Area history'[median_price_gbp], LOOKUPVALUE ( 'Area history'[median_price_gbp], 'Area history'[geography_key], 'Area history'[geography_key], 'Area history'[property_type_key], 'Area history'[property_type_key], 'Area history'[period_key], 20150101 ) )
+				    VAR _b = 100 * DIVIDE ( 'Area history'[annual_rent_gbp], LOOKUPVALUE ( 'Area history'[annual_rent_gbp], 'Area history'[geography_key], 'Area history'[geography_key], 'Area history'[property_type_key], 'Area history'[property_type_key], 'Area history'[period_key], 20150101 ) )
+				    VAR _mine = _v - 2 / 1000000
+				    VAR _p = IF ( ISBLANK ( _a ), _mine, _a - 0 / 1000000 )
+				    VAR _q = IF ( ISBLANK ( _b ), _mine, _b - 1 / 1000000 )
+				    VAR _top = MAX ( _mine, MAX ( _p, _q ) )
+				    VAR _low = MIN ( _mine, MIN ( _p, _q ) )
+				    VAR _three = NOT ISBLANK ( _a ) && NOT ISBLANK ( _b )
+				    VAR _middle = _mine + _p + _q - _top - _low
+				    VAR _height = MAX ( _top, 100 ) - MIN ( _low, 100 ) + 5
+				    VAR _under = _top - _middle < 0.3 * _height && _middle - _low > 0.2 * _height
+				    RETURN
+				        SWITCH (
+				            TRUE (),
+				            ISBLANK ( _v ), BLANK (),
+				            _mine = _top, IF ( _three && NOT _under, MAX ( _mine, _middle + 0.2 * _height ), _mine ),
+				            _mine = _low, _mine - 0.32 * _height,
+				            IF ( _under, _mine - 0.27 * _height, _mine )
+				        )
+				)
+		dataType: double
+		isHidden
+		lineageTag: bd759664-9d7a-5071-9843-abd460c56474
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column cpih_end_label =
+				IF (
+				    RELATED ( 'Period'[is_latest_12_months] ),
+				    VAR _v = VAR _from = RELATED ( 'Period'[first_month] ) VAR _to = RELATED ( 'Period'[last_day] ) RETURN AVERAGEX ( FILTER ( ALL ( 'CPIH' ), 'CPIH'[Month] >= _from && 'CPIH'[Month] <= _to ), 'CPIH'[cpih_index_2015_100] )
+				    RETURN IF ( NOT ISBLANK ( _v ), "CPIH " & FORMAT ( _v, "0" ) )
+				)
+		dataType: string
+		isHidden
+		lineageTag: 66206e54-77e8-51c8-b88c-c734317b2db2
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
 	partition 'Area history' = m
 		mode: import
 		source =

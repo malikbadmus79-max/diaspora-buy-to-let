@@ -3,9 +3,9 @@
   "name": "screener_s_service_charge_flat_gbp",
   "position": {
     "x": 24,
-    "y": 360,
+    "y": 365,
     "z": 15000,
-    "height": 68,
+    "height": 67,
     "width": 208,
     "tabOrder": 15000
   },

@@ -33,25 +33,26 @@ All pages are 1280 x 720. The header, page buttons, title, left panel, footer an
 - **Near misses:** the page shows the closest 8 of 16.
 - **Page 5 is a drillthrough page** and is not in the page buttons. Right-click an area on the map, the shortlist or the scatter, then **Drill through > Area deep dive**. It keeps the settings of the page you came from.
 - **Winners, Yield traps, Growth plays and Avoid** are labels for the four corners of the chart. They sort areas by two screens and are not advice; the page says so.
-- **Trade-offs ignores budget and mortgage cover.** An area can be a Winner there and still fail the Screener.
+- **The Trade-offs chart ignores budget and mortgage cover.** An area can be a Winner there and still fail the Screener.
 - **Opened without an area,** page 5 shows only "Open from the Screener: right-click an area, then Drill through". The page tab is hidden in the reading view and in a published report. Desktop still shows it, with a crossed-out eye, while you edit.
 - **Drilling from the map** passes the area but no home type, so the yield and cash cards show "-" and say "needs one home type". From the shortlist and the scatter both are passed.
 - **Provisional periods** are marked (p), and the badge on every page says what that covers.
 - **Screener, when an area passes:** the second card changes from "Closest gap" to "Best margin", and the table says "Clears by". Both are measured against the net yield needed. That equals the threshold unless interest cover asks for more.
 - **Clicking a row, a dot or a bar** does not change the titles, counts or other charts on the Screener, Trade-offs and Trust pages.
 - **Titles are in two lines.** The first sentence is large and the rest is small below it, because the full sentence does not fit at 16pt.
-- **Nearest the winners box** adds the points short on net yield to the points short on real growth. A shorter bar is nearer.
-- **Pop-up page:** the map, the scatter and the two bar charts show it when you point at an area. On the map it describes the home type with the best net yield.
+- **Nearest the winners box** adds the points short on net yield to the points short on real growth. A shorter bar is nearer. It counts only areas within the £180,000 budget and with enough sales, so at the defaults it lists the same eight areas as the Answer page.
+- **Pop-ups:** the scatter and the two bar charts show the pop-up page when you point at an area. The map shows a normal tooltip instead, because a pop-up page did not appear there. It gives the area, the home type with the best net yield and its result, that yield, the gap to 6% and real growth.
+- **Sample settings** (hide below 100 sales, flag below 200) are on the Trust page, not in "Defaults used" on the Answer page.
 - **Naira lens filters** move the title, the total, the price in pounds and the table. The exchange-rate part and the £180,000 card are the same for every area.
 - **Names on the Trade-offs chart:** yield traps (the 10 highest), the 8 highest yields, and Westminster, Salford and Middlesbrough. All other dots are named when you point at them. Power BI cannot take scatter labels from a measure, so a second, label-only scatter sits behind the first.
-- **Line names on the deep dive** are at 2015 and the last point only. When lines end close together Power BI leaves a name out, so the chart also has a legend and its subtitle gives all three values.
+- **Line names on the deep dive** are at the last point, with the value. Three helper measures (`Price, latest`, `Rent, latest`, `CPIH, latest`) hold them apart when lines end close together, so all three always show. Their heights and texts are six hidden calculated columns in `Area history`, worked out at refresh.
 
 ## 3. Model
 
 - **Source:** 16 of the 27 `pbi` views, imported with Windows authentication. No other schema is read.
 - **Rows:** `la_yield` is the largest, with 19,080. No single sales are imported.
 - **Relationships:** 7, all one-to-many and single direction. Auto date/time is off.
-- **153 measures**, all in `_Measures`, in one folder per page.
+- **156 measures**, all in `_Measures`, in one folder per page.
 - **Sliders** are 7 `GENERATESERIES` tables linked to nothing. A measure reads each with `SELECTEDVALUE(..., default)`. Defaults, limits and steps come from [dashboard_settings.json](dashboard_settings.json).
 - **From SQL, fixed:** median price, rent, stamp duty, real growth, sample flags. **In DAX, moves with the sliders:** net yield, interest cover, cash needed, result, gap to pass.
 
@@ -124,5 +125,5 @@ After changing `dashboard_settings.json`, run `python src/load_settings.py` firs
 - **Fixed text:** some titles hold figures that would need editing after new data: "0.12 to 0.71pp", "terraced homes", "₦306 to ₦1,822", "£180,000 in naira", the 318 and the map title.
 - **Scatter names:** they are placed to stay clear of each other at the defaults for terraced homes. At other settings, names of areas that lie close together can touch.
 - **Shortlist:** it shows the closest 14 within budget and with real growth, passing or not.
-- **Speed:** on this PC, with about 0.75 GB of memory free, most visuals draw in under 0.7 seconds. The Screener table takes 1.0 to 1.2 seconds, and the first draw of Trade-offs about 1.2. Of the table's time, about 0.15 seconds comes from the grey bars in Gap to pass.
+- **Speed:** median of three "Refresh visuals" runs, slowest visual on each page, with little else running: Answer 0.55 s, Screener 0.67 s, Trade-offs 0.73 s, Naira lens 0.53 s, Trust 0.51 s. The deep dive's line chart took 1.08 s, and its query has been shortened since, but it has not been measured again on a quiet PC. Most of the time is visuals waiting for each other, not DAX. With another program using a processor core, the same pages take up to twice as long.
 - **Long names** in "Nearest the winners box" are cut after 21 letters. The pop-up shows them in full.

@@ -79,6 +79,51 @@
               "queryRef": "_Measures.CPIH index",
               "nativeQueryRef": "CPIH index",
               "displayName": "CPIH"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Price, latest"
+                }
+              },
+              "queryRef": "_Measures.Price, latest",
+              "nativeQueryRef": "Price, latest",
+              "displayName": "Latest"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Rent, latest"
+                }
+              },
+              "queryRef": "_Measures.Rent, latest",
+              "nativeQueryRef": "Rent, latest",
+              "displayName": "Latest"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "CPIH, latest"
+                }
+              },
+              "queryRef": "_Measures.CPIH, latest",
+              "nativeQueryRef": "CPIH, latest",
+              "displayName": "Latest"
             }
           ]
         }
@@ -128,6 +173,69 @@
               }
             }
           }
+        },
+        {
+          "properties": {
+            "showMarker": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "strokeShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Price, latest"
+          }
+        },
+        {
+          "properties": {
+            "showMarker": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "strokeShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Rent, latest"
+          }
+        },
+        {
+          "properties": {
+            "showMarker": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "strokeShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.CPIH, latest"
+          }
         }
       ],
       "legend": [
@@ -136,53 +244,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "position": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Top'"
-                }
-              }
-            },
-            "showTitle": {
-              "expr": {
-                "Literal": {
                   "Value": "false"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9D"
-                }
-              }
-            },
-            "fontFamily": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Segoe UI'"
-                }
-              }
-            },
-            "labelColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#3F4A5A'"
-                    }
-                  }
-                }
-              }
-            },
-            "legendMarkerRendering": {
-              "expr": {
-                "Literal": {
-                  "Value": "'markerOnly'"
                 }
               }
             }
@@ -215,6 +277,24 @@
                 "color": {
                   "expr": {
                     "Literal": {
+                      "Value": "'#1D4F91'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Price, latest"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
                       "Value": "'#6E9FD3'"
                     }
                   }
@@ -233,6 +313,24 @@
                 "color": {
                   "expr": {
                     "Literal": {
+                      "Value": "'#6E9FD3'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Rent, latest"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
                       "Value": "'#8A94A3'"
                     }
                   }
@@ -242,6 +340,24 @@
           },
           "selector": {
             "metadata": "_Measures.CPIH index"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#8A94A3'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.CPIH, latest"
           }
         }
       ],
@@ -307,33 +423,7 @@
             }
           },
           "selector": {
-            "metadata": "_Measures.Price index"
-          }
-        },
-        {
-          "properties": {
-            "dynamicLabelValue": {
-              "expr": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Price label"
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "dataViewWildcard": {
-                  "matchingOption": 1
-                }
-              }
-            ],
-            "metadata": "_Measures.Price index"
+            "metadata": "_Measures.Price, latest"
           }
         },
         {
@@ -347,33 +437,7 @@
             }
           },
           "selector": {
-            "metadata": "_Measures.Rent index"
-          }
-        },
-        {
-          "properties": {
-            "dynamicLabelValue": {
-              "expr": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Rent label"
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "dataViewWildcard": {
-                  "matchingOption": 1
-                }
-              }
-            ],
-            "metadata": "_Measures.Rent index"
+            "metadata": "_Measures.Rent, latest"
           }
         },
         {
@@ -381,38 +445,54 @@
             "labelPosition": {
               "expr": {
                 "Literal": {
-                  "Value": "'Under'"
+                  "Value": "'Above'"
                 }
               }
             }
           },
           "selector": {
-            "metadata": "_Measures.CPIH index"
+            "metadata": "_Measures.CPIH, latest"
           }
         },
         {
           "properties": {
-            "dynamicLabelValue": {
+            "showSeries": {
               "expr": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "CPIH label"
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
           },
           "selector": {
-            "data": [
-              {
-                "dataViewWildcard": {
-                  "matchingOption": 1
+            "metadata": "_Measures.Price index"
+          }
+        },
+        {
+          "properties": {
+            "showSeries": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
-            ],
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Rent index"
+          }
+        },
+        {
+          "properties": {
+            "showSeries": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
             "metadata": "_Measures.CPIH index"
           }
         }
@@ -495,7 +575,7 @@
             "displayName": {
               "expr": {
                 "Literal": {
-                  "Value": "'2015 = 100'"
+                  "Value": "'100'"
                 }
               }
             },
@@ -540,6 +620,45 @@
               "expr": {
                 "Literal": {
                   "Value": "'back'"
+                }
+              }
+            },
+            "dataLabelShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "dataLabelText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Name'"
+                }
+              }
+            },
+            "dataLabelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#3F4A5A'"
+                    }
+                  }
+                }
+              }
+            },
+            "dataLabelHorizontalPosition": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
+                }
+              }
+            },
+            "dataLabelVerticalPosition": {
+              "expr": {
+                "Literal": {
+                  "Value": "'above'"
                 }
               }
             }

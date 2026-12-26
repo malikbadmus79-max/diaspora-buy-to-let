@@ -587,7 +587,7 @@
               "maxValue": {
                 "expr": {
                   "Literal": {
-                    "Value": "14.0D"
+                    "Value": "30.0D"
                   }
                 }
               }

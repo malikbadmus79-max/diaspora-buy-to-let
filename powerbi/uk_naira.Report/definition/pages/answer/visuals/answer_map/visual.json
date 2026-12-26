@@ -62,6 +62,36 @@
                       "Entity": "_Measures"
                     }
                   },
+                  "Property": "Tip area"
+                }
+              },
+              "queryRef": "_Measures.Tip area",
+              "nativeQueryRef": "Tip area",
+              "displayName": "Local authority"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Best home type"
+                }
+              },
+              "queryRef": "_Measures.Best home type",
+              "nativeQueryRef": "Best home type",
+              "displayName": "Best home type"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
                   "Property": "Gap to net yield threshold"
                 }
               },
@@ -77,12 +107,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Best home type"
+                  "Property": "Tip real growth"
                 }
               },
-              "queryRef": "_Measures.Best home type",
-              "nativeQueryRef": "Best home type",
-              "displayName": "Home type and result"
+              "queryRef": "_Measures.Tip real growth",
+              "nativeQueryRef": "Tip real growth",
+              "displayName": "Real growth"
             }
           ]
         }
@@ -144,7 +174,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E5E7EB'"
+                      "Value": "'#9AA3AF'"
                     }
                   }
                 }
@@ -657,6 +687,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Map of the gap to 6% by local authority, in bands'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "visualTooltip": [
         {
           "properties": {
@@ -670,27 +713,7 @@
             "type": {
               "expr": {
                 "Literal": {
-                  "Value": "'Canvas'"
-                }
-              }
-            },
-            "section": {
-              "expr": {
-                "Literal": {
-                  "Value": "'tip'"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "general": [
-        {
-          "properties": {
-            "altText": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Map of the gap to 6% by local authority, in bands'"
+                  "Value": "'Default'"
                 }
               }
             }

@@ -119,13 +119,15 @@ def main() -> int:
     ask("long", f"EVALUATE CALCULATETABLE ( {row('Naira title, line 1', 'Naira title, line 2')}, 'Local authority'[Local authority] = \"St. Helens\", 'Naira lens'[Naira home type] = \"Semi-detached\" )")
     ask("nearest", "EVALUATE CALCULATETABLE ( FILTER ( ADDCOLUMNS ( VALUES ( 'Local authority'[Local authority] ), \"s\", [Short of the winners box], \"k\", [Winners box rank] ), [k] >= 1 && [k] <= 8 ), 'Home type'[Home type] = \"Terraced\" ) ORDER BY [k]")
     ask("nearest pick", "EVALUATE CALCULATETABLE ( FILTER ( ADDCOLUMNS ( VALUES ( 'Local authority'[Local authority] ), \"s\", [Short of the winners box], \"p\", [Among the nearest] ), [p] = 1 ), 'Home type'[Home type] = \"Terraced\" ) ORDER BY [s]")
-    ask("tiles", f"EVALUATE {row('Checks: Pass', 'Checks: Fail-explained', 'Checks: Fail-partly explained', 'Checks: Fail-unexplained')}")
+    ask("tiles", f"EVALUATE {row('Checks: Pass', 'Checks: Fail-explained', 'Checks: Fail-partly explained', 'Checks: Fail-unexplained', 'Hide below (sales)', 'Flag below (sales)')}")
     tip = row("Tip area", "Tip home type", "Tip price", "Tip net yield", "Tip real growth", "Tip result")
     ask("tip", f"EVALUATE CALCULATETABLE ( {tip}, 'Local authority'[Local authority] = \"Burnley\", 'Home type'[Home type] = \"Terraced\" )")
     ask("tip map", f"EVALUATE CALCULATETABLE ( {tip}, 'Local authority'[Local authority] = \"Middlesbrough\" )")
     ask("tip none", f"EVALUATE CALCULATETABLE ( {tip}, 'Local authority'[Local authority] = \"City of London\" )")
-    ask("ends", "EVALUATE SELECTCOLUMNS ( CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( FILTER ( 'Period', 'Period'[period_key] IN { 20150101, 20200101 } || 'Period'[is_latest_12_months] ), 'Period'[Period], 'Period'[sort_order] ), \"p\", [Price label], \"r\", [Rent label], \"c\", [CPIH label] ), 'Local authority'[Local authority] = \"Burnley\", 'Home type'[Home type] = \"Terraced\" ), \"p\", [p], \"r\", [r], \"c\", [c], \"o\", 'Period'[sort_order] ) ORDER BY [o]")
-    ask("bars", "EVALUATE FILTER ( ADDCOLUMNS ( SUMMARIZE ( 'Screener', 'Local authority'[Local authority], 'Home type'[Home type] ), \"k\", [Shortlist rank], \"c\", [Closeness to pass] ), [k] >= 1 && [k] <= 14 ) ORDER BY [k]")
+    ask("ends", "EVALUATE SELECTCOLUMNS ( CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( FILTER ( 'Period', 'Period'[period_key] IN { 20150101, 20200101 } || 'Period'[is_latest_12_months] ), 'Period'[Period], 'Period'[sort_order] ), \"p\", [Price end label], \"r\", [Rent end label], \"c\", [CPIH end label] ), 'Local authority'[Local authority] = \"Burnley\", 'Home type'[Home type] = \"Terraced\" ), \"p\", [p], \"r\", [r], \"c\", [c], \"o\", 'Period'[sort_order] ) ORDER BY [o]")
+    index = "[Price index], [Rent index], [CPIH index], [Price, latest], [Rent, latest], [CPIH, latest]"
+    ask("spread", "EVALUATE CALCULATETABLE ( ADDCOLUMNS ( CROSSJOIN ( VALUES ( 'Local authority'[Local authority] ), VALUES ( 'Home type'[Home type] ) ), " + ", ".join(f'"{n}", {m.strip()}' for n, m in zip("abcdef", re.findall(r"\[[^\]]+\]", index)))
+        + " ), 'Period'[is_latest_12_months] = TRUE () )")
     ask("colours", "EVALUATE ADDCOLUMNS ( VALUES ( 'Local authority'[Local authority] ), \"r\", CALCULATE ( MAX ( 'Local authority'[Region] ) ), \"c\", [Map colour] )")
     deep = ", 'Local authority'[Local authority] = \"Burnley\", 'Home type'[Home type] = \"Terraced\" )"
     ask("burnley", moved({VOIDS: 12}, row("Settings used, costs", "Area net yield", "Deep dive title", "Area home type", "Area gap")).removesuffix(" )") + deep)
@@ -240,15 +242,23 @@ def main() -> int:
     long = got["long"][0]
     check(g, "Long Naira title breaks before the exchange rate, and keeps St. Helens whole", True, len(long[0]) <= 125 and "St. Helens" in long[0] and long[1].startswith("Of which 5.96×") and long[1].endswith("not a real return"))
     short = {k: max(0, 6 - float(r.net_yield_pct)) + max(0, -float(r.real_growth_pct)) for k, r in trade.items()}
-    nearest = sorted((k for k in short if short[k] > 0), key=lambda k: short[k])[:8]
+    nearest = sorted((k for k in short if short[k] > 0 and float(trade[k].median_price_gbp) <= SETTINGS["budget_gbp"]["default"]), key=lambda k: short[k])[:8]
     check(g, "The quick pick of the nearest eight gives the same areas as the full order", [r[0] for r in got["nearest"]], [r[0] for r in got["nearest pick"]])
     check(g, "Nearest the winners box, Terraced, against SQL", ", ".join(f"{area[k[0]]} {short[k]:.2f}" for k in nearest), ", ".join(f"{a} {v:.2f}" for a, v, _ in got["nearest"]))
-    check(g, "Status tiles", [7, 6, 1, 1], got["tiles"][0])
+    check(g, "Nearest the winners box, Terraced, is the same list as on the Answer page", [r[1] for r in got["near"][:8]], [r[0] for r in got["nearest pick"]])
+    check(g, "Status tiles", [7, 6, 1, 1], got["tiles"][0][:4])
+    check(g, "Sales limits on the Trust page", ["Hide below (sales): 100", "Flag below (sales): 200"], got["tiles"][0][4:])
     check(g, "Tooltip, Burnley terraced", ["Burnley", "Terraced", "£100,000", "5.86%", "+29.8%", "✕ Fails: yield"], got["tip"][0])
     check(g, "Tooltip on the map uses the best home type, Middlesbrough", ["Middlesbrough", "Terraced", f"{float(next(r for k, r in best_of.items() if area[k] == 'Middlesbrough').net_yield_pct):.2f}%", "✕ Fails: growth"], [got["tip map"][0][i] for i in (0, 1, 3, 5)])
     check(g, "Tooltip without a rent, City of London", ["City of London", "No figure"], got["tip none"][0][:2])
-    check(g, "Line labels in Burnley: 2015, 2020 and the last point", [["100", None, None], [None] * 3, ["Price 182", "Rent 142", "CPIH 140"]], [r[:3] for r in got["ends"]])
-    check(g, "Shorter gap gives a longer bar", True, all(a[3] >= b[3] for a, b in zip(got["bars"], got["bars"][1:])) and len(got["bars"]) == 14)
+    check(g, "Line labels in Burnley: 2015, 2020 and the last point", [[None] * 3, [None] * 3, ["Price 182", "Rent 142", "CPIH 140"]], [r[:3] for r in got["ends"]])
+    lines_, apart = [r[2:] for r in got["spread"]], []
+    for r in lines_:
+        real, place = [v for v in r[:3] if v is not None], [v for v in r[3:] if v is not None]
+        height = max(*real, 100) - min(*real, 100)
+        near, order = sorted(place), sorted(range(len(real)), key=lambda i: (real[i], -i))
+        apart.append(len(real) == len(place) and order == sorted(range(len(place)), key=lambda i: place[i]) and all(b - a > 0.199 * height for a, b in zip(near, near[1:])))
+    check(g, f"Names at the line ends keep their order and stay apart, in {len(lines_):,} area and home type pairs", len(lines_), sum(apart))
     g = "Small samples"
     sql, dax = sql_screen(c, {}), {(r[0], r[1]): r for r in got["rows 0"]}
     small = [k for k, r in sql.items() if r.sale_count < 100]

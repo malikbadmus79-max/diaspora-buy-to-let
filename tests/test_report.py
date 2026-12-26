@@ -92,7 +92,15 @@ def test_the_pop_up_page():
     for measure in ("Tip area", "Tip home type", "Tip price", "Tip net yield", "Tip real growth", "Tip result"):
         assert f'"{measure}"' in json.dumps(VISUALS["tip"])
     linked = {v["name"] for name in SHOWN for v in VISUALS[name] if "'tip'" in json.dumps(v["visual"].get("visualContainerObjects", {}).get("visualTooltip", []))}
-    assert {"answer_map", "tradeoffs_scatter"} <= linked
+    assert {"answer_near_misses", "tradeoffs_scatter", "tradeoffs_nearest"} <= linked
+
+
+def test_the_map_has_a_normal_tooltip_with_five_fields():
+    v = next(v["visual"] for v in VISUALS["answer"] if v["name"] == "answer_map")
+    shown = {p["displayName"] for role in ("Value", "Tooltips") for p in v["query"]["queryState"][role]["projections"]}
+    assert shown == {"Local authority", "Best home type", "Best net yield", "Gap to 6%", "Real growth"}
+    tip = v["visualContainerObjects"]["visualTooltip"][0]["properties"]
+    assert tip["show"]["expr"]["Literal"]["Value"] == "true" and tip["type"]["expr"]["Literal"]["Value"] == "'Default'"
 
 
 def test_nothing_is_smaller_than_9_points():
@@ -170,6 +178,13 @@ def test_map_file_covers_the_318_areas():
     shapes = json.loads(read(path))["objects"]["lad"]["geometries"]
     codes = {s["properties"]["LAD23CD"] for s in shapes}
     assert path.stat().st_size < 1_000_000 and len(shapes) == len(codes) == 318 and {c[0] for c in codes} == {"E", "W"}
+
+
+def test_the_sample_settings_are_on_the_trust_page_only():
+    for name in ('"Hide below (sales)"', '"Flag below (sales)"'):
+        assert name in json.dumps(VISUALS["trust"]) and name not in json.dumps(VISUALS["answer"])
+    table = next(v for v in VISUALS["answer"] if v["name"] == "answer_defaults")
+    assert '"8L"' in json.dumps(table["filterConfig"])  # the first eight settings. The other two are the sample settings
 
 
 def test_labels_credits_and_the_defaults_note():
