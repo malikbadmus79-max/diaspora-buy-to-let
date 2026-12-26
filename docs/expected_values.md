@@ -2,7 +2,7 @@
 
 Written by `python tools/check_expected.py`. Do not edit by hand. The script runs the real measures of the Power BI model, outside Power BI Desktop, and compares them with the values below and with SQL.
 
-**Last run: 48 of 48 checks pass.**
+**Last run: 62 of 62 checks pass.**
 
 
 ## Defaults
@@ -74,6 +74,25 @@ Written by `python tools/check_expected.py`. Do not edit by hand. The script run
 | Break-even shown: Rent uplift | 1.98%, 9.98% | 1.98%, 9.98% | OK |
 | Break-even shown: rate and budget | No value is enough | No value is enough | OK |
 
+## Round 1 changes
+
+| Check | Expected | Got | |
+|---|---|---|---|
+| Settings text after drilling into Burnley terraced with voids 12% | Settings: voids and management 12%, net yield 6%, rent uplift 0%, flat service charge £1,500 | Settings: voids and management 12%, net yield 6%, rent uplift 0%, flat service charge £1,500 | OK |
+| Deep dive shows the home type and the margin | Home type: Terraced / Clears by 0.44pp | Home type: Terraced / Clears by 0.44pp | OK |
+| Deep dive without an area: message only | ['Open from the Screener: right-click an area, then Drill through', None, '', None] | ['Open from the Screener: right-click an area, then Drill through', None, '', None] | OK |
+| Trade-offs title changes with the home type (3 types, 3 titles) | 3 | 3 | OK |
+| Trade-offs title for flats names flats | True | True | OK |
+| Names on the Trade-offs chart, Terraced | Blackpool, Boston, Burnley, County Durham, Mansfield, Middlesbrough, Newcastle upon Tyne, Salford, Stoke-on-Trent, Westminster | Blackpool, Boston, Burnley, County Durham, Mansfield, Middlesbrough, Newcastle upon Tyne, Salford, Stoke-on-Trent, Westminster | OK |
+| Orange areas on the map | County Durham, Middlesbrough, Newcastle upon Tyne, Sunderland | County Durham, Middlesbrough, Newcastle upon Tyne, Sunderland | OK |
+| All of them in the North East | {'North East'} | {'North East'} | OK |
+| Areas at 6% or above that are not orange | 0 | 0 | OK |
+| Screener card with 1 passing | +0.02pp | +0.02pp | OK |
+| Naira multipliers with no filter equal SQL | [8.712375, 1.461538] | [8.712375, 1.461538] | OK |
+| Naira title follows the filters | In naira, a typical terraced home in Burnley bought in June 2015 is worth 10.8× | In naira, a typical terraced home in Burnley bought in June 2015 is worth 10.8× | OK |
+| Lagos note | Lagos asking prices range ₦94m to ₦1,658m. Not comparable with sold prices. | Lagos asking prices range ₦94m to ₦1,658m. Not comparable with sold prices. | OK |
+| Data and measure texts with an asterisk, semicolon or em dash | 0 | 0 | OK |
+
 ## Small samples
 
 | Check | Expected | Got | |
@@ -86,7 +105,7 @@ Written by `python tools/check_expected.py`. Do not edit by hand. The script run
 | Check | Expected | Got | |
 |---|---|---|---|
 | Naira title | In naira, a typical home bought in June 2015 is worth 8.7× as much, of which 5.96× is the exchange rate alone. Exchange-rate effect, not a real return | In naira, a typical home bought in June 2015 is worth 8.7× as much, of which 5.96× is the exchange rate alone. Exchange-rate effect, not a real return | OK |
-| Trust title | 7 of 15 checks against official figures pass, 6 fail for a known reason, 1 is partly explained and 1 is not explained | 7 of 15 checks against official figures pass, 6 fail for a known reason, 1 is partly explained and 1 is not explained | OK |
+| Trust title | All 15 checks run. 7 pass, 7 fail for a known or partly known reason, 1 still open | All 15 checks run. 7 pass, 7 fail for a known or partly known reason, 1 still open | OK |
 
 ## For the screenshots
 
@@ -102,16 +121,16 @@ Compare each screenshot with these figures. Press **Reset to defaults** between 
 ### Stress A: Voids and management 19%, rent uplift 1%
 
 - **Screener title:** 1 of 318 local authorities passes at these settings, led by Mansfield terraced
-- **Screener cards:** 1 passing, closest gap 0.00pp, 77 failing only on yield or cover, net yield needed 6.00%
-- **Top of the shortlist:** Mansfield terraced 6.02% (Pass); Burnley terraced 5.99% (Fails: yield); Stoke-on-Trent terraced 5.82% (Fails: yield); Preston terraced 5.61% (Fails: yield); North East Lincolnshire terraced 5.58% (Fails: yield); Lincoln terraced 5.52% (Fails: yield)
+- **Screener cards:** 1 passing, best margin +0.02pp, 77 failing only on yield or cover, net yield needed 6.00%
+- **Top of the shortlist:** Mansfield terraced 6.02% (Pass, Clears by 0.02pp); Burnley terraced 5.99% (Fails: yield, 0.01pp); Stoke-on-Trent terraced 5.82% (Fails: yield, 0.18pp); Preston terraced 5.61% (Fails: yield, 0.39pp); North East Lincolnshire terraced 5.58% (Fails: yield, 0.42pp); Lincoln terraced 5.52% (Fails: yield, 0.48pp)
 - **Trade-offs title, Terraced:** 1 terraced market combines a 6% net yield with real price growth. 185 grow without the yield, and 4 have the yield but falling real prices
 - **Trade-offs corners, Terraced:** Winners: 1, Yield traps: 4, Growth plays: 185, Avoid: 126
 
 ### Stress B: Voids and management 12%
 
 - **Screener title:** 5 of 318 local authorities pass at these settings, led by Mansfield terraced
-- **Screener cards:** 5 passing, closest gap 0.00pp, 73 failing only on yield or cover, net yield needed 6.00%
-- **Top of the shortlist:** Mansfield terraced 6.47% (Pass); Burnley terraced 6.44% (Pass); Stoke-on-Trent terraced 6.26% (Pass); Preston terraced 6.04% (Pass); North East Lincolnshire terraced 6.00% (Pass); Lincoln terraced 5.94% (Fails: yield)
+- **Screener cards:** 5 passing, best margin +0.47pp, 73 failing only on yield or cover, net yield needed 6.00%
+- **Top of the shortlist:** Mansfield terraced 6.47% (Pass, Clears by 0.47pp); Burnley terraced 6.44% (Pass, Clears by 0.44pp); Stoke-on-Trent terraced 6.26% (Pass, Clears by 0.26pp); Preston terraced 6.04% (Pass, Clears by 0.04pp); North East Lincolnshire terraced 6.00% (Pass, Clears by <0.01pp); Lincoln terraced 5.94% (Fails: yield, 0.06pp)
 - **Trade-offs title, Terraced:** 5 terraced markets combine a 6% net yield with real price growth. 181 grow without the yield, and 8 have the yield but falling real prices
 - **Trade-offs corners, Terraced:** Winners: 5, Yield traps: 8, Growth plays: 181, Avoid: 122
 

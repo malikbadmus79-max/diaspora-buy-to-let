@@ -54,5 +54,72 @@
         }
       }
     ]
-  }
+  },
+  "visualInteractions": [
+    {
+      "source": "tradeoffs_scatter",
+      "target": "tradeoffs_title",
+      "type": "NoFilter"
+    },
+    {
+      "source": "tradeoffs_scatter",
+      "target": "tradeoffs_footer",
+      "type": "NoFilter"
+    },
+    {
+      "source": "tradeoffs_scatter",
+      "target": "tradeoffs_q_winners",
+      "type": "NoFilter"
+    },
+    {
+      "source": "tradeoffs_scatter",
+      "target": "tradeoffs_q_yield_traps",
+      "type": "NoFilter"
+    },
+    {
+      "source": "tradeoffs_scatter",
+      "target": "tradeoffs_q_growth_plays",
+      "type": "NoFilter"
+    },
+    {
+      "source": "tradeoffs_scatter",
+      "target": "tradeoffs_q_avoid",
+      "type": "NoFilter"
+    },
+    {
+      "source": "tradeoffs_names",
+      "target": "tradeoffs_title",
+      "type": "NoFilter"
+    },
+    {
+      "source": "tradeoffs_names",
+      "target": "tradeoffs_footer",
+      "type": "NoFilter"
+    },
+    {
+      "source": "tradeoffs_names",
+      "target": "tradeoffs_q_winners",
+      "type": "NoFilter"
+    },
+    {
+      "source": "tradeoffs_names",
+      "target": "tradeoffs_q_yield_traps",
+      "type": "NoFilter"
+    },
+    {
+      "source": "tradeoffs_names",
+      "target": "tradeoffs_q_growth_plays",
+      "type": "NoFilter"
+    },
+    {
+      "source": "tradeoffs_names",
+      "target": "tradeoffs_q_avoid",
+      "type": "NoFilter"
+    },
+    {
+      "source": "tradeoffs_scatter",
+      "target": "tradeoffs_names",
+      "type": "NoFilter"
+    }
+  ]
 }

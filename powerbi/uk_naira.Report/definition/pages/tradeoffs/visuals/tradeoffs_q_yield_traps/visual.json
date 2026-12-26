@@ -3,11 +3,11 @@
   "name": "tradeoffs_q_yield_traps",
   "position": {
     "x": 1060,
-    "y": 580,
-    "z": 19000,
+    "y": 591,
+    "z": 20000,
     "height": 32,
     "width": 190,
-    "tabOrder": 19000
+    "tabOrder": 20000
   },
   "visual": {
     "visualType": "card",

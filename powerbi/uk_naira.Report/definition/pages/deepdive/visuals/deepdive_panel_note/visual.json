@@ -3,11 +3,11 @@
   "name": "deepdive_panel_note",
   "position": {
     "x": 24,
-    "y": 380,
-    "z": 12000,
-    "height": 280,
+    "y": 480,
+    "z": 17000,
+    "height": 184,
     "width": 216,
-    "tabOrder": 12000
+    "tabOrder": 17000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "* Provisional: sales are still being registered.",
+                    "value": "(p) = provisional: sales are still being registered.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
@@ -44,6 +44,18 @@
                 "textRuns": [
                   {
                     "value": "Rent is the ONS average for all current tenancies, not new lets.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "9pt",
+                      "color": "#5A6270"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Stamp duty and cash are for a non-resident who already owns a home.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",

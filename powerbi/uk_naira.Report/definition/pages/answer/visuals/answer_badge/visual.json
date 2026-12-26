@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
   "name": "answer_badge",
   "position": {
-    "x": 930,
+    "x": 900,
     "y": 680,
     "z": 7000,
     "height": 28,
-    "width": 334,
+    "width": 364,
     "tabOrder": 7000
   },
   "visual": {
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Provisional: ",
+                    "value": "(p) = provisional: ",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
                       "fontSize": "9pt",
@@ -27,7 +27,7 @@
                     }
                   },
                   {
-                    "value": "all of 2025 and January to June 2026 (*)",
+                    "value": "all of 2025 and January to June 2026",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",

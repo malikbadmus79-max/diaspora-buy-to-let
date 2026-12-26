@@ -68,7 +68,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Voids and management (%)'"
+                  "Value": "'Voids and management, 0-40%'"
                 }
               }
             },

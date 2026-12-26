@@ -3,11 +3,11 @@
   "name": "tradeoffs_q_avoid",
   "position": {
     "x": 330,
-    "y": 580,
-    "z": 18000,
+    "y": 591,
+    "z": 19000,
     "height": 32,
     "width": 190,
-    "tabOrder": 18000
+    "tabOrder": 19000
   },
   "visual": {
     "visualType": "card",

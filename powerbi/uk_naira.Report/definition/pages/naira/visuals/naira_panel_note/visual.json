@@ -67,7 +67,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "The three large figures are for the typical (middle) area and do not move with the filters. The table does.",
+                    "value": "The filters move the title, the total, the price in pounds and the table. The figures are for the typical (middle) area of your selection.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",

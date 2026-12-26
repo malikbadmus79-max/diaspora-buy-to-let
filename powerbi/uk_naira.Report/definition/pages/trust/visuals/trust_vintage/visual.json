@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
   "name": "trust_vintage",
   "position": {
-    "x": 850,
+    "x": 884,
     "y": 104,
     "z": 10000,
-    "height": 268,
-    "width": 414,
+    "height": 240,
+    "width": 380,
     "tabOrder": 10000
   },
   "visual": {
@@ -102,7 +102,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "9D"
                 }
               }
             },
@@ -147,7 +147,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "9D"
                 }
               }
             },
@@ -245,7 +245,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "218D"
+                  "Value": "188D"
                 }
               }
             }

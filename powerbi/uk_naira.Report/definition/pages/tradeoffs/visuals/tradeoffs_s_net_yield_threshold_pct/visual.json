@@ -68,7 +68,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Net yield threshold (%)'"
+                  "Value": "'Net yield threshold, 2-12%'"
                 }
               }
             },

@@ -113,11 +113,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Gap to pass"
+                  "Property": "Gap or margin"
                 }
               },
-              "queryRef": "_Measures.Gap to pass",
-              "nativeQueryRef": "Gap to pass",
+              "queryRef": "_Measures.Gap or margin",
+              "nativeQueryRef": "Gap or margin",
               "displayName": "Gap to pass"
             },
             {
@@ -479,13 +479,13 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "58D"
+                  "Value": "108D"
                 }
               }
             }
           },
           "selector": {
-            "metadata": "_Measures.Gap to pass"
+            "metadata": "_Measures.Gap or margin"
           }
         },
         {
@@ -563,7 +563,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "160D"
+                  "Value": "120D"
                 }
               }
             }
@@ -574,6 +574,34 @@
         }
       ],
       "columnFormatting": [
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Right'"
+                }
+              }
+            },
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "styleValues": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Gap or margin"
+          }
+        },
         {
           "properties": {
             "alignment": {

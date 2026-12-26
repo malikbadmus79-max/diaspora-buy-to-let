@@ -73,7 +73,7 @@
               },
               "queryRef": "_Measures.Price in Jun 2026",
               "nativeQueryRef": "Price in Jun 2026",
-              "displayName": "Price Jun 2026"
+              "displayName": "Price Jun 26 (p)"
             },
             {
               "field": {
@@ -89,21 +89,6 @@
               "queryRef": "_Measures.Price multiple",
               "nativeQueryRef": "Price multiple",
               "displayName": "£ price"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Exchange multiple"
-                }
-              },
-              "queryRef": "_Measures.Exchange multiple",
-              "nativeQueryRef": "Exchange multiple",
-              "displayName": "Rate"
             },
             {
               "field": {
@@ -334,7 +319,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "124D"
+                  "Value": "140D"
                 }
               }
             }
@@ -348,7 +333,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "60D"
+                  "Value": "66D"
                 }
               }
             }
@@ -362,7 +347,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "60D"
+                  "Value": "66D"
                 }
               }
             }
@@ -376,27 +361,13 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "48D"
+                  "Value": "54D"
                 }
               }
             }
           },
           "selector": {
             "metadata": "_Measures.Price multiple"
-          }
-        },
-        {
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "46D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "_Measures.Exchange multiple"
           }
         },
         {
@@ -502,7 +473,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Top 12 in the selection. £ price × rate = total. CBN rate; not a real return'"
+                  "Value": "'Top 12 in the selection. £ price × exchange rate = total. Not a real return'"
                 }
               }
             },

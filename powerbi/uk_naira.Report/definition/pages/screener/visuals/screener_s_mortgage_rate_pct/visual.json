@@ -68,7 +68,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Mortgage rate (%)'"
+                  "Value": "'Mortgage rate, 2-12%'"
                 }
               }
             },

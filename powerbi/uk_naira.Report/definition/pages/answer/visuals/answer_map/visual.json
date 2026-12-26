@@ -43,12 +43,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Gap to net yield threshold"
+                  "Property": "Best net yield"
                 }
               },
-              "queryRef": "_Measures.Gap to net yield threshold",
-              "nativeQueryRef": "Gap to net yield threshold",
-              "displayName": "Gap to 6% net yield"
+              "queryRef": "_Measures.Best net yield",
+              "nativeQueryRef": "Best net yield",
+              "displayName": "Best net yield"
             }
           ]
         },
@@ -62,12 +62,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Best net yield"
+                  "Property": "Gap to net yield threshold"
                 }
               },
-              "queryRef": "_Measures.Best net yield",
-              "nativeQueryRef": "Best net yield",
-              "displayName": "Best net yield"
+              "queryRef": "_Measures.Gap to net yield threshold",
+              "nativeQueryRef": "Gap to net yield threshold",
+              "displayName": "Gap to 6%"
             },
             {
               "field": {
@@ -177,32 +177,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "position": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Bottom'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "8D"
-                }
-              }
-            },
-            "labelColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#5A6270'"
-                    }
-                  }
+                  "Value": "false"
                 }
               }
             }
@@ -216,52 +191,13 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "FillRule": {
-                      "Input": {
-                        "Measure": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Entity": "_Measures"
-                            }
-                          },
-                          "Property": "Gap to net yield threshold"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
                         }
                       },
-                      "FillRule": {
-                        "linearGradient2": {
-                          "min": {
-                            "color": {
-                              "Literal": {
-                                "Value": "'#0072B2'"
-                              }
-                            },
-                            "value": {
-                              "Literal": {
-                                "Value": "0D"
-                              }
-                            }
-                          },
-                          "max": {
-                            "color": {
-                              "Literal": {
-                                "Value": "'#F1F4F8'"
-                              }
-                            },
-                            "value": {
-                              "Literal": {
-                                "Value": "3D"
-                              }
-                            }
-                          },
-                          "nullColoringStrategy": {
-                            "strategy": {
-                              "Literal": {
-                                "Value": "'noColor'"
-                              }
-                            }
-                          }
-                        }
-                      }
+                      "Property": "Map colour"
                     }
                   }
                 }
@@ -294,7 +230,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'The only four areas that reach 6% are in the North East'"
+                  "Value": "'Four North East areas clear 6% but fail on falling real prices'"
                 }
               }
             },
@@ -353,7 +289,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Real prices fell in all four. Best single home type in each area. Darker = closer to 6% or above. Grey = no figure'"
+                  "Value": "'Best net yield of any single home type in each area'"
                 }
               }
             },
@@ -494,7 +430,7 @@
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "104D"
                 }
               }
             },
@@ -534,7 +470,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Map of the gap to a 6% net yield by local authority'"
+                  "Value": "'Map of the best net yield by local authority, in bands'"
                 }
               }
             }

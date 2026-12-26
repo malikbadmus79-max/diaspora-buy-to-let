@@ -68,7 +68,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Loan to value (%)'"
+                  "Value": "'Loan to value, 40-80%'"
                 }
               }
             },

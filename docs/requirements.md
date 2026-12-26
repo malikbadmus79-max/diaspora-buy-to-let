@@ -33,7 +33,7 @@ Version 2, 25 December 2026. Status: **pivot approved**. It replaces the earlier
 - **Area:** 318 local authorities in England & Wales, on April 2023 boundaries. "UK" appears in the title and in source names only.
 - **No rent, so no yield:** City of London and Isles of Scilly.
 - **Home types:** detached, semi-detached, terraced, flat or maisonette, and all types together. **Home type is the first selector on the page.**
-- **Lagos:** one labelled card on the Naira page: "asking prices, 3-month snapshot, 12 areas, not comparable".
+- **Lagos:** one grey note on the Naira page: "Lagos asking prices range ₦94m to ₦1,658m. Not comparable with sold prices." No large figure.
 
 ### Fixed window
 
@@ -104,7 +104,7 @@ The snapshot versions (v1 and v2) from the earlier plan are withdrawn. The windo
 | Naira headline | "8.7×, of which 5.96× is the exchange rate alone" |
 | Naira gains | Never call a naira multiple a real gain. It is not adjusted for inflation in Nigeria |
 | Small samples | 100-199 sales: "small sample, use with care" |
-| Lagos card | "Asking prices, 3-month snapshot, 12 areas, not comparable" |
+| Lagos note | "Lagos asking prices range ₦94m to ₦1,658m. Not comparable with sold prices." |
 | Area totals | "Regions do not add up to England & Wales, because a few sales have no known local authority" |
 
 ## 7. Licences and attribution

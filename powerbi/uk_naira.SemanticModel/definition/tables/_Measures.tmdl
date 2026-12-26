@@ -203,6 +203,16 @@ table _Measures
 		displayFolder: 2 Screens
 		lineageTag: 897f04e8-222b-5633-8c21-1c2d25446084
 
+	/// Gap to pass as text. When both screens are met: how far the net yield clears the net yield needed.
+	measure 'Gap or margin' =
+				VAR _y = [Net yield]
+				VAR _gap = ROUND ( 100 * ( [Net yield needed] - _y ), 6 )
+				VAR _size = IF ( ROUND ( ABS ( _gap ), 2 ) = 0, "<0.01pp", FORMAT ( ABS ( _gap ), "0.00" ) & "pp" )
+				RETURN
+				    IF ( NOT ISBLANK ( _y ), IF ( _gap > 0, _size, "Clears by " & _size ) )
+		displayFolder: 2 Screens
+		lineageTag: 8f66e8d7-01ac-56e1-88cb-34f05a73ca00
+
 	/// Pass, or the screens that fail.
 	measure Result =
 				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
@@ -290,6 +300,45 @@ table _Measures
 		displayFolder: 2 Screens
 		lineageTag: 58c8cf54-9483-5268-8b69-e72978bd9e5c
 
+	/// Closest gap, or the best margin when an area passes.
+	measure 'Gap or margin card' =
+				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				VAR _rows =
+				    ADDCOLUMNS ( FILTER ( 'Screener', 'Screener'[has_data] = 1 && 'Screener'[median_price_gbp] <= _budget && 'Screener'[meets_growth] = 1 ), "@yield", DIVIDE ( ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ), 'Screener'[median_price_gbp] ) )
+				VAR _best = TOPN ( 1, _rows, [@yield], DESC, 'Screener'[geography_key], ASC, 'Screener'[property_type_key], ASC )
+				VAR _area = LOOKUPVALUE ( 'Local authority'[Local authority], 'Local authority'[geography_key], MAXX ( _best, 'Screener'[geography_key] ) )
+				VAR _type = LOWER ( LOOKUPVALUE ( 'Home type'[Home type], 'Home type'[property_type_key], MAXX ( _best, 'Screener'[property_type_key] ) ) )
+				VAR _short = _need - MAXX ( _best, [@yield] )
+				RETURN
+				    IF ( ISEMPTY ( _best ), "None", IF ( [Authorities passing] > 0, "+" & FORMAT ( - 100 * _short, "0.00" ), FORMAT ( 100 * _short, "0.00" ) ) & "pp" )
+		displayFolder: 2 Screens
+		lineageTag: ff5cf96a-1c16-5a4d-9ddf-9f2f37dfa143
+
+	/// Name of the card.
+	measure 'Gap or margin card title' =
+				IF ( [Authorities passing] > 0, "Best margin", "Closest gap" )
+		displayFolder: 2 Screens
+		lineageTag: 598885ca-0ea9-58fd-9979-e89b060fea18
+
+	/// Colour band of the best net yield in the area. Orange: the threshold is met but real prices fell. Same values as the legend on the Answer page.
+	measure 'Map colour' =
+				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				VAR _y = [Best net yield]
+				VAR _best = TOPN ( 1, FILTER ( 'Screener', 'Screener'[has_data] = 1 ), DIVIDE ( ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ), 'Screener'[median_price_gbp] ), DESC, 'Screener'[property_type_key], ASC )
+				RETURN
+				    SWITCH ( TRUE (), ISBLANK ( _y ), "#D9DDE3", _y >= _yield - 0.0000000001 && MAXX ( _best, 'Screener'[meets_growth] ) = 0, "#D55E00", _y >= _yield - 0.0000000001, "#0B3C5D",
+				        _y >= 0.05, "#4A90C2", "#C6DDEE" )
+		displayFolder: 4 Answer
+		lineageTag: b48e9f9d-4f7d-51c5-a80b-b5994e78e3e5
+
 	/// Finding for the Screener page.
 	measure 'Screener title' =
 				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
@@ -335,6 +384,46 @@ table _Measures
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: 3 Trade-offs
 		lineageTag: 13d60088-f9cb-5a69-98bf-610222d4c3ba
+
+	/// The area's name if it is worth a label: a yield trap (the 10 highest), one of the 8 highest yields, or Westminster, Salford or Middlesbrough. Otherwise blank.
+	measure 'Area label' =
+				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				VAR _y = [Net yield]
+				VAR _g = [Real growth]
+				VAR _area = SELECTEDVALUE ( 'Local authority'[Local authority] )
+				VAR _above = FILTER ( ALLSELECTED ( 'Screener' ), 'Screener'[has_data] = 1 && NOT ISBLANK ( 'Screener'[real_growth_pct] ) && DIVIDE ( ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ), 'Screener'[median_price_gbp] ) > _y + 0.0000000001 )
+				VAR _is_trap = _y >= _yield - 0.0000000001 && _g <= 0
+				RETURN
+				    IF (
+				        NOT ISBLANK ( _y ) && NOT ISBLANK ( _g )
+				            && ( COUNTROWS ( _above ) + 0 < 8 || ( _is_trap && COUNTROWS ( FILTER ( _above, 'Screener'[meets_growth] = 0 ) ) + 0 < 10 ) || _area IN { "Westminster", "Salford", "Middlesbrough" } ),
+				        _area
+				    )
+		displayFolder: 3 Trade-offs
+		lineageTag: 7d708132-74e0-5116-88bb-6ccad52e6f26
+
+	/// Where a name sits, left to right. Names of yield traps start to the right of their dot, so that they do not cover each other.
+	measure 'Net yield, labelled' =
+				VAR _name = [Area label]
+				VAR _y = [Net yield]
+				RETURN
+				    IF ( NOT ISBLANK ( _name ), _y + IF ( _y >= [Set net yield threshold] / 100 - 0.0000000001 && [Real growth] <= 0, 0.0013 + 0.00034 * LEN ( _name ), 0 ) )
+		formatString: 0.00%
+		displayFolder: 3 Trade-offs
+		lineageTag: 5e184c69-77a9-574f-88de-ecef5986f62f
+
+	/// Where a name sits, up and down. Names of yield traps are level with their dot, and names in the Avoid corner sit a little lower.
+	measure 'Real growth, labelled' =
+				VAR _g = [Real growth]
+				RETURN
+				    IF ( NOT ISBLANK ( [Area label] ), _g + SWITCH ( TRUE (), _g > 0, 0, [Net yield] >= [Set net yield threshold] / 100 - 0.0000000001, 0.027, -0.02 ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3 Trade-offs
+		lineageTag: e74ad654-c739-5ed9-8b65-3b1f23c979c3
 
 	/// Position of the vertical line.
 	measure 'Threshold line' =
@@ -521,9 +610,11 @@ table _Measures
 		displayFolder: 4 Answer
 		lineageTag: f6d1a302-ff88-5241-b066-9ed0045b167a
 
-	/// Typical (middle) area, all home types, bought June 2015, valued June 2026. From SQL.
+	/// Typical (middle) area of the selection, bought June 2015, valued June 2026. All home types unless one is chosen.
 	measure 'Typical naira multiple' =
-				MAX ( 'Naira headline'[typical_naira_multiple] )
+				VAR _kind = SELECTEDVALUE ( 'Naira lens'[property_type_key], 6 )
+				RETURN
+				    MEDIANX ( FILTER ( 'Naira lens', 'Naira lens'[property_type_key] = _kind && NOT ISBLANK ( 'Naira lens'[naira_multiple] ) ), 'Naira lens'[naira_multiple] )
 		formatString: 0.0"×"
 		displayFolder: 5 Naira
 		lineageTag: 508ef00d-095a-539b-b738-f9928f69e07b
@@ -535,12 +626,26 @@ table _Measures
 		displayFolder: 5 Naira
 		lineageTag: f346f11d-9f9a-561d-93be-127bfab52dde
 
-	/// Typical area, median price in pounds.
+	/// Typical (middle) area of the selection, median price in pounds.
 	measure 'Typical price multiple in pounds' =
-				MAX ( 'Naira headline'[typical_price_multiple] )
+				VAR _kind = SELECTEDVALUE ( 'Naira lens'[property_type_key], 6 )
+				RETURN
+				    MEDIANX ( FILTER ( 'Naira lens', 'Naira lens'[property_type_key] = _kind && NOT ISBLANK ( 'Naira lens'[naira_multiple] ) ), 'Naira lens'[price_multiple] )
 		formatString: 0.00"×"
 		displayFolder: 5 Naira
 		lineageTag: a1a369c8-d701-528a-86c1-9422351ed120
+
+	/// Typical naira multiple as text.
+	measure 'Total in naira, shown' =
+				IF ( ISBLANK ( [Typical naira multiple] ), "No figure", FORMAT ( [Typical naira multiple], "0.0" ) & "×" )
+		displayFolder: 5 Naira
+		lineageTag: 3e14fdcd-22f6-5608-a7d4-c0fa19605115
+
+	/// Typical price multiple in pounds as text.
+	measure 'Price in pounds, shown' =
+				IF ( ISBLANK ( [Typical price multiple in pounds] ), "No figure", FORMAT ( [Typical price multiple in pounds], "0.00" ) & "×" )
+		displayFolder: 5 Naira
+		lineageTag: 29dd002f-38c3-5d78-82ba-8556538ef2db
 
 	/// Default budget at the June 2026 CBN monthly median rate.
 	measure 'Budget in naira' =
@@ -550,7 +655,15 @@ table _Measures
 
 	/// Finding for the Naira page.
 	measure 'Naira title' =
-				"In naira, a typical home bought in June 2015 is worth " & FORMAT ( [Typical naira multiple], "0.0" ) & "× as much, of which " & FORMAT ( [Exchange-rate multiple], "0.00" ) & "× is the exchange rate alone. " & MAX ( 'Naira headline'[label] )
+				VAR _kind = SELECTEDVALUE ( 'Naira lens'[property_type_key], 6 )
+				VAR _home = SWITCH ( _kind, 1, "detached home", 2, "semi-detached home", 3, "terraced home", 4, "flat", "home" )
+				VAR _place = SWITCH ( TRUE (), HASONEVALUE ( 'Local authority'[Local authority] ), " in " & VALUES ( 'Local authority'[Local authority] ), HASONEVALUE ( 'Local authority'[Region] ), " in " & VALUES ( 'Local authority'[Region] ) )
+				RETURN
+				    IF (
+				        ISBLANK ( [Typical naira multiple] ), "Too few sales to compare 2015 with 2026 for this selection",
+				        "In naira, a typical " & _home & _place & " bought in June 2015 is worth " & FORMAT ( [Typical naira multiple], "0.0" ) & "× as much, of which " & FORMAT ( [Exchange-rate multiple], "0.00" )
+				            & "× is the exchange rate alone. " & MAX ( 'Naira headline'[label] )
+				    )
 		displayFolder: 5 Naira
 		lineageTag: 22864a05-3f8d-57c9-9ea2-61fdca8e02e5
 
@@ -612,19 +725,12 @@ table _Measures
 		displayFolder: 5 Naira
 		lineageTag: 0300a708-dab0-5c38-b3c7-a3d47e8bb3c7
 
-	/// Middle of 12 areas, with the lowest and highest. Not comparable with sold prices.
-	measure 'Lagos asking price' =
-				VAR _f = "#,0"
-				RETURN
-				    "₦" & FORMAT ( MAX ( 'Lagos card'[middle_area_ngn] ) / 1000000, _f ) & "m"
+	/// The only Lagos figures in the report.
+	measure 'Lagos note' =
+				"Lagos asking prices range ₦" & FORMAT ( MAX ( 'Lagos card'[lowest_area_ngn] ) / 1000000, "#,0" ) & "m to ₦" & FORMAT ( MAX ( 'Lagos card'[highest_area_ngn] ) / 1000000, "#,0" )
+				    & "m. Not comparable with sold prices."
 		displayFolder: 5 Naira
-		lineageTag: 7c99a4b2-36fb-59bc-be47-188fe6ada5bd
-
-	/// Label and range.
-	measure 'Lagos card title' =
-				"Lagos: " & LOWER ( MAX ( 'Lagos card'[label] ) ) & ". Middle area; range ₦" & FORMAT ( MAX ( 'Lagos card'[lowest_area_ngn] ) / 1000000, "#,0" ) & "m to ₦" & FORMAT ( MAX ( 'Lagos card'[highest_area_ngn] ) / 1000000, "#,0" ) & "m"
-		displayFolder: 5 Naira
-		lineageTag: 0419dd9d-06ac-5179-808b-d41e84190e5a
+		lineageTag: aaacc43d-f89e-5b3d-97d1-a503c95365d8
 
 	/// Finding for the drillthrough page.
 	measure 'Deep dive title' =
@@ -634,7 +740,7 @@ table _Measures
 				VAR _g = DIVIDE ( [Area price index, latest], [Area CPIH index, latest] ) - 1
 				RETURN
 				    IF (
-				        ISBLANK ( _area ), "Right-click an area on another page and choose Drill through",
+				        ISBLANK ( _area ), "Area deep dive",
 				        _area & ", " & _type & ": "
 				            & IF ( ISBLANK ( _g ), "too few sales to compare 2015 with today", "real prices are " & IF ( _g >= 0, "up ", "down " ) & FORMAT ( ABS ( _g ), "0.0%" ) & " since 2015" )
 				            & IF ( _kind <> 6, " (" & [Result] & ")" )
@@ -720,7 +826,7 @@ table _Measures
 				VAR _to = MAX ( 'Period'[last_day] )
 				RETURN
 				    IF (
-				        HASONEVALUE ( 'Period'[period_key] ),
+				        HASONEVALUE ( 'Local authority'[geography_key] ) && HASONEVALUE ( 'Period'[period_key] ),
 				        CALCULATE (
 				            IF ( SELECTEDVALUE ( 'Period'[is_latest_12_months] ), AVERAGE ( 'CPIH'[cpih_index_2015_100] ), MAX ( 'CPIH'[year_average] ) ),
 				            'CPIH'[Month] >= _from, 'CPIH'[Month] <= _to
@@ -738,6 +844,14 @@ table _Measures
 		displayFolder: 6 Deep dive
 		lineageTag: d7be06a1-5127-592c-b4aa-4f28572b6796
 
+	/// Rent index, 12 months to June 2026.
+	measure 'Area rent index, latest' =
+				CALCULATE ( [Rent index], REMOVEFILTERS ( 'Period' ), 'Period'[is_latest_12_months] = TRUE () )
+		formatString: 0.0
+		isHidden
+		displayFolder: 6 Deep dive
+		lineageTag: e8c86fb8-e37e-584d-be5f-f72e6378d861
+
 	/// CPIH index, 12 months to June 2026.
 	measure 'Area CPIH index, latest' =
 				CALCULATE ( [CPIH index], REMOVEFILTERS ( 'Period' ), 'Period'[is_latest_12_months] = TRUE () )
@@ -746,28 +860,213 @@ table _Measures
 		displayFolder: 6 Deep dive
 		lineageTag: dcda537a-c378-5cab-b510-559c7715b253
 
-	/// Net yield at the chosen settings. Needs one home type.
+	/// Where the name of the price line sits, at the last two periods only. Names that would cover each other are moved apart. It is not a result.
+	measure 'Price label position' =
+				VAR _all = FILTER ( { [Area price index, latest] + 0.003, [Area rent index, latest] + 0.002, [Area CPIH index, latest] + 0.001 }, [Value] > 1 )
+				VAR _me = [Area price index, latest] + 0.003
+				VAR _top = MAXX ( ALL ( 'Period' ), MAX ( MAX ( [Price index], [Rent index] ), [CPIH index] ) )
+				VAR _space = 0.18 * ( _top - 100 )
+				RETURN
+				    IF (
+				        HASONEVALUE ( 'Local authority'[geography_key] ) && MAX ( 'Period'[last_day] ) >= DATE ( 2025, 12, 31 ) && _me > 1,
+				        MINX (
+				            FILTER ( _all, [Value] >= _me ),
+				            VAR _v = [Value] RETURN _v - _space * COUNTROWS ( FILTER ( _all, [Value] >= _me && [Value] < _v ) )
+				        )
+				    )
+		formatString: 0
+		displayFolder: 6 Deep dive
+		lineageTag: 9c8b0251-f486-51c7-b416-f9b718e87b21
+
+	/// Where the name of the rent line sits, at the last two periods only. Names that would cover each other are moved apart. It is not a result.
+	measure 'Rent label position' =
+				VAR _all = FILTER ( { [Area price index, latest] + 0.003, [Area rent index, latest] + 0.002, [Area CPIH index, latest] + 0.001 }, [Value] > 1 )
+				VAR _me = [Area rent index, latest] + 0.002
+				VAR _top = MAXX ( ALL ( 'Period' ), MAX ( MAX ( [Price index], [Rent index] ), [CPIH index] ) )
+				VAR _space = 0.18 * ( _top - 100 )
+				RETURN
+				    IF (
+				        HASONEVALUE ( 'Local authority'[geography_key] ) && MAX ( 'Period'[last_day] ) >= DATE ( 2025, 12, 31 ) && _me > 1,
+				        MINX (
+				            FILTER ( _all, [Value] >= _me ),
+				            VAR _v = [Value] RETURN _v - _space * COUNTROWS ( FILTER ( _all, [Value] >= _me && [Value] < _v ) )
+				        )
+				    )
+		formatString: 0
+		displayFolder: 6 Deep dive
+		lineageTag: bce943fa-94b7-5d12-848f-9cf0337c8d12
+
+	/// Where the name of the CPIH line sits, at the last two periods only. Names that would cover each other are moved apart. It is not a result.
+	measure 'CPIH label position' =
+				VAR _all = FILTER ( { [Area price index, latest] + 0.003, [Area rent index, latest] + 0.002, [Area CPIH index, latest] + 0.001 }, [Value] > 1 )
+				VAR _me = [Area CPIH index, latest] + 0.001
+				VAR _top = MAXX ( ALL ( 'Period' ), MAX ( MAX ( [Price index], [Rent index] ), [CPIH index] ) )
+				VAR _space = 0.18 * ( _top - 100 )
+				RETURN
+				    IF (
+				        HASONEVALUE ( 'Local authority'[geography_key] ) && MAX ( 'Period'[last_day] ) >= DATE ( 2025, 12, 31 ) && _me > 1,
+				        MINX (
+				            FILTER ( _all, [Value] >= _me ),
+				            VAR _v = [Value] RETURN _v - _space * COUNTROWS ( FILTER ( _all, [Value] >= _me && [Value] < _v ) )
+				        )
+				    )
+		formatString: 0
+		displayFolder: 6 Deep dive
+		lineageTag: 8f7ea99d-50d3-5a45-bd3e-dfeff8d45cdf
+
+	/// Net yield at the chosen settings.
 	measure 'Area net yield' =
-				IF ( HASONEVALUE ( 'Home type'[property_type_key] ), IF ( ISBLANK ( [Net yield] ), "No data", FORMAT ( [Net yield], "0.00%" ) ), "Pick a home type" )
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), IF ( HASONEVALUE ( 'Home type'[property_type_key] ), IF ( ISBLANK ( [Net yield] ), "No data", FORMAT ( [Net yield], "0.00%" ) ), "One home type only" ), "" )
 		displayFolder: 6 Deep dive
 		lineageTag: 55f3115b-77f0-57b0-aaab-9039d210f6b2
 
-	/// Deposit plus stamp duty. Needs one home type.
+	/// Deposit plus stamp duty.
 	measure 'Area cash needed' =
-				IF ( HASONEVALUE ( 'Home type'[property_type_key] ), IF ( ISBLANK ( [Cash needed] ), "No data", "£" & FORMAT ( [Cash needed], "#,0" ) ), "Pick a home type" )
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), IF ( HASONEVALUE ( 'Home type'[property_type_key] ), IF ( ISBLANK ( [Cash needed] ), "No data", "£" & FORMAT ( [Cash needed], "#,0" ) ), "One home type only" ), "" )
 		displayFolder: 6 Deep dive
 		lineageTag: e678caec-ebbf-59ae-9e1a-ae3fe750559b
+
+	/// Area price, latest, as text. Empty when no area is chosen.
+	measure 'Area price, shown' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), IF ( ISBLANK ( [Area price, latest] ), "No data", "£" & FORMAT ( [Area price, latest], "#,0" ) ), "" )
+		displayFolder: 6 Deep dive
+		lineageTag: df322bd0-77d6-5cd4-8fd0-e536b5b94002
+
+	/// Area rent, latest, as text. Empty when no area is chosen.
+	measure 'Area rent, shown' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), IF ( ISBLANK ( [Area rent, latest] ), "No data", "£" & FORMAT ( [Area rent, latest], "#,0" ) ), "" )
+		displayFolder: 6 Deep dive
+		lineageTag: 5a3aabad-da3b-5869-a0af-e0a2f77f5974
+
+	/// Card heading, shown only when an area is chosen.
+	measure 'Median price heading' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Median price" )
+		displayFolder: 6 Deep dive
+		lineageTag: 1bfbccbf-bb49-58e5-a522-c0e393da6fbd
+
+	/// Card heading, shown only when an area is chosen.
+	measure 'Yearly rent heading' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Yearly rent" )
+		displayFolder: 6 Deep dive
+		lineageTag: 5e68b8e7-b2c2-51c3-a447-4dc8f576dbfc
+
+	/// Card heading, shown only when an area is chosen.
+	measure 'Net yield heading' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Net yield" )
+		displayFolder: 6 Deep dive
+		lineageTag: cb36e7df-1694-5890-9cd4-2cb4ee090c65
+
+	/// Card heading, shown only when an area is chosen.
+	measure 'Cash needed heading' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Cash needed" )
+		displayFolder: 6 Deep dive
+		lineageTag: a7b93e5d-16f9-5403-bb00-afb47d44faee
+
+	/// Shown when the page is opened without an area.
+	measure 'Deep dive message' =
+				IF ( NOT HASONEVALUE ( 'Local authority'[geography_key] ), "Open from the Screener: right-click an area, then Drill through" )
+		displayFolder: 6 Deep dive
+		lineageTag: d7402e2f-7700-56af-bced-b802bdc21804
+
+	/// Box colour. See-through when no area is chosen.
+	measure 'Deep dive box' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "#FFFFFF", "#FFFFFF00" )
+		displayFolder: 6 Deep dive
+		lineageTag: c9e5ec51-47d0-569e-b213-07c7fab0eed1
+
+	/// Box border colour. The page colour when no area is chosen.
+	measure 'Deep dive line' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "#E3E7ED", "#F3F5F8" )
+		displayFolder: 6 Deep dive
+		lineageTag: 89b57d94-4c77-5527-9433-351f235c7fb5
+
+	/// Table header colour. The page colour when no area is chosen.
+	measure 'Deep dive header' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "#5A6270", "#F3F5F8" )
+		displayFolder: 6 Deep dive
+		lineageTag: 9d7d9199-b2ad-57a0-8eb8-315a0dd994ad
+
+	/// Text shown only when an area is chosen.
+	measure 'Index title' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Price, rent and inflation, 2015 = 100" )
+		displayFolder: 6 Deep dive
+		lineageTag: e8cced71-b6c7-55b9-b668-d7eb68942c5a
+
+	/// Text shown only when an area is chosen.
+	measure 'Sales title' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Registered sales" )
+		displayFolder: 6 Deep dive
+		lineageTag: 3544ac73-c4a3-5293-ad78-bb7052e04b79
+
+	/// Text shown only when an area is chosen.
+	measure 'Sales subtitle' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "The last column is 12 months, not a year, and overlaps 2025. (p) = provisional, still filling up" )
+		displayFolder: 6 Deep dive
+		lineageTag: 8be3184a-d0f6-5899-9d73-0a89320d4346
+
+	/// Text shown only when an area is chosen.
+	measure 'History title' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Every period, with its flags" )
+		displayFolder: 6 Deep dive
+		lineageTag: eef8a239-7768-5b6a-8de4-e54e07e000ef
+
+	/// Text shown only when an area is chosen.
+	measure 'Index subtitle' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Latest: price " & IF ( ISBLANK ( [Area price index, latest] ), "hidden", FORMAT ( [Area price index, latest], "0" ) ) & ", rent " & IF ( ISBLANK ( [Area rent index, latest] ), "none", FORMAT ( [Area rent index, latest], "0" ) ) & ", CPIH " & FORMAT ( [Area CPIH index, latest], "0" ) & ". Price above CPIH means real growth" )
+		displayFolder: 6 Deep dive
+		lineageTag: e089166a-61b3-5201-a1a0-73b0e1321415
+
+	/// The home type drilled into.
+	measure 'Area home type' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Home type: " & SELECTEDVALUE ( 'Home type'[Home type], "all types" ) )
+		displayFolder: 6 Deep dive
+		lineageTag: 48cae6a4-a43a-506d-aa34-e54fd3914f9b
+
+	/// Region of the area.
+	measure 'Area region' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ), "Region: " & SELECTEDVALUE ( 'Local authority'[Region] ) )
+		displayFolder: 6 Deep dive
+		lineageTag: 1fda6100-0fd9-5d53-bce6-fad1b1f3d61d
+
+	/// One line in the left panel. Needs one home type.
+	measure 'Area cover' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ) && HASONEVALUE ( 'Home type'[property_type_key] ) && NOT ISBLANK ( [Net yield] ), "Interest cover: " & [Interest cover result] )
+		displayFolder: 6 Deep dive
+		lineageTag: f6f830f7-e482-5896-8597-08a825f09077
+
+	/// One line in the left panel. Needs one home type.
+	measure 'Area gap' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ) && HASONEVALUE ( 'Home type'[property_type_key] ) && NOT ISBLANK ( [Net yield] ), IF ( [Gap to pass] > 0, "Gap to pass: " & [Gap or margin], [Gap or margin] ) )
+		displayFolder: 6 Deep dive
+		lineageTag: 3200bf0d-ba20-5f5d-b110-0edee49b8c97
+
+	/// One line in the left panel. Needs one home type.
+	measure 'Area duty' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ) && HASONEVALUE ( 'Home type'[property_type_key] ) && NOT ISBLANK ( [Net yield] ), "Stamp duty, non-resident: £" & FORMAT ( [Stamp duty], "#,0" ) )
+		displayFolder: 6 Deep dive
+		lineageTag: 580502e7-4b1b-55aa-9c19-783c8b2b7ab5
+
+	/// One line in the left panel. Needs one home type.
+	measure 'Area needed' =
+				IF ( HASONEVALUE ( 'Local authority'[geography_key] ) && HASONEVALUE ( 'Home type'[property_type_key] ) && NOT ISBLANK ( [Net yield] ), "Net yield needed: " & FORMAT ( [Net yield needed], "0.00%" ) )
+		displayFolder: 6 Deep dive
+		lineageTag: e81b42ff-a105-5a5b-911b-b64332c5bb5a
 
 	/// Finding for the Trust page.
 	measure 'Trust title' =
 				VAR _all = COUNTROWS ( 'Validation check' )
 				VAR _pass = COUNTROWS ( FILTER ( 'Validation check', 'Validation check'[Status] = "Pass" ) ) + 0
 				VAR _open = COUNTROWS ( FILTER ( 'Validation check', 'Validation check'[Status] = "Fail-unexplained" ) ) + 0
-				VAR _part = COUNTROWS ( FILTER ( 'Validation check', 'Validation check'[Status] = "Fail-partly explained" ) ) + 0
 				RETURN
-				    _pass & " of " & _all & " checks against official figures pass, " & ( _all - _pass - _open - _part ) & " fail for a known reason, " & _part & " is partly explained and " & _open & " is not explained"
+				    "All " & _all & " checks run. " & _pass & " pass, " & ( _all - _pass - _open ) & " fail for a known or partly known reason, " & _open & " still open"
 		displayFolder: 7 Trust
 		lineageTag: dc5e6fd9-f715-5b7d-a44f-0caa924cacdf
+
+	/// Text colour of a status. The words carry the meaning too.
+	measure 'Status colour' =
+				SWITCH ( SELECTEDVALUE ( 'Validation check'[Status] ), "Pass", "#00724F", "Fail-explained", "#0072B2", "Fail-partly explained", "#8A5A00", "#B3261E" )
+		displayFolder: 7 Trust
+		lineageTag: b64e70bb-a21a-5725-8b8e-00458be80cdb
 
 	/// Footer text.
 	measure 'Data as of' =

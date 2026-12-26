@@ -4,6 +4,7 @@ Close Power BI Desktop first. Once the report has been edited in Desktop, do not
 The model comes from pbip_model.py. The map file is made separately (see docs/report_spec.md) and is not touched.
 """
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -129,9 +130,46 @@ def platform(folder: Path, kind: str) -> None:
                                  "metadata": {"type": kind, "displayName": NAME}, "config": {"version": "2.0", "logicalId": tag("platform", kind)}})
 
 
+def visible_text() -> list[str]:
+    """Every string a reader can see: names, text inside measures and columns, and all text on the pages."""
+    quoted = lambda s: re.findall(r'"((?:[^"]|"")*)"', s)  # noqa: E731
+    out = [*TABLES, *SLIDERS, *(q for _, q in QUADRANTS)]
+    for name, _, _, _, dax, _ in MEASURES:
+        out += [name, *quoted(dax)]
+    for _, _, cols in TABLES.values():
+        for column_name, _, source, _ in cols:
+            out += [column_name, *(quoted(source[0]) if isinstance(source, tuple) else [])]
+
+    def walk(x):
+        if isinstance(x, dict):
+            for key, value in x.items():
+                if key in ("value", "displayName", "Value") and isinstance(value, str) and (key != "Value" or value.startswith("'")):
+                    out.append(value.strip("'"))
+                walk(value)
+        elif isinstance(x, list):
+            for value in x:
+                walk(value)
+
+    import pbip_report
+    built = pbip_report.pages()
+    for page in built:
+        out.append(page.tab)
+        walk(page.visuals)
+        walk(page.extra)
+    return out
+
+
+def lint() -> None:
+    """Stop the build if any visible text holds an asterisk, a semicolon or an em dash."""
+    bad = sorted({s for s in visible_text() if re.search("[*;\u2014]", s)})
+    if bad:
+        sys.exit("Not built. These texts hold an asterisk, a semicolon or an em dash:\n" + "\n".join("  " + s for s in bad))
+
+
 if __name__ == "__main__":
     if "PBIDesktop.exe" in subprocess.run(["tasklist"], capture_output=True, text=True, errors="ignore").stdout:
         sys.exit("Power BI Desktop is open. Close it first.")
+    lint()
     write_model()
     if "--model-only" not in sys.argv:
         from pbip_report import write_report

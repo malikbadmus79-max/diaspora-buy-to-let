@@ -68,7 +68,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Rent uplift (%)'"
+                  "Value": "'Rent uplift, 0-10%'"
                 }
               }
             },

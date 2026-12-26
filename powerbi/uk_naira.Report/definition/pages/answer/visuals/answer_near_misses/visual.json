@@ -385,7 +385,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'The closest eight miss by 0.12 to 0.71 points'"
+                  "Value": "'The closest eight miss by 0.12 to 0.71pp'"
                 }
               }
             },

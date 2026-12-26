@@ -63,7 +63,7 @@ def test_pages_and_navigation():
         assert (page["width"], page["height"]) == (1280, 720) and page.get("visibility") == ("HiddenInViewMode" if name == "deepdive" else None)
         assert kinds.count("pageNavigator") == 1
         text = json.dumps(visuals, ensure_ascii=False)
-        assert '"Data as of"' in text and "Provisional: " in text
+        assert '"Data as of"' in text and "(p) = provisional: " in text and "all of 2025 and January to June 2026" in text
 
 
 @pytest.mark.parametrize("name", ["answer", "screener", "tradeoffs", "naira", "deepdive", "trust"])
@@ -91,6 +91,22 @@ def test_every_field_in_the_report_exists():
         assert entity == "_Measures" and name in measures, name
     for entity, name in re.findall(r'"Column": \{"Expression": \{"SourceRef": \{"Entity": "([^"]+)"\}\}, "Property": "([^"]+)"', REPORT_TEXT):
         assert re.search(rf"^\tcolumn '?{re.escape(name)}'?\s*$", TMDL[entity.replace("/", "-")], re.M), (entity, name)
+
+
+def test_build_stops_on_marks_the_brief_rules_out(monkeypatch):
+    import gen_pbip
+    gen_pbip.lint()
+    clean = gen_pbip.visible_text()
+    assert len(clean) > 300 and any("Middlesbrough" in s for s in clean) and any("Click to apply" in s or "Reset" in s for s in clean)
+    for mark in "*;\u2014":
+        monkeypatch.setattr(gen_pbip, "visible_text", lambda mark=mark: [*clean, f"2025{mark}"])
+        with pytest.raises(SystemExit, match="Not built"):
+            gen_pbip.lint()
+
+
+def test_deep_dive_shows_the_home_type_as_text():
+    assert not [v for v in VISUALS["deepdive"] if v["visual"]["visualType"] == "slicer"]
+    assert '"Area home type"' in json.dumps(VISUALS["deepdive"]) and "Open from the Screener: right-click an area, then Drill through" in MODEL_TEXT.replace('""', '"')
 
 
 def test_reset_bookmarks_cover_every_slicer():

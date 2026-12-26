@@ -4,10 +4,10 @@
   "position": {
     "x": 260,
     "y": 440,
-    "z": 18000,
+    "z": 24000,
     "height": 232,
     "width": 600,
-    "tabOrder": 18000
+    "tabOrder": 24000
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -213,8 +213,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Registered sales'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Sales title"
                 }
               }
             },
@@ -272,8 +277,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'The last column is 12 months, not a year, and overlaps 2025. * Provisional: still filling up'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Sales subtitle"
                 }
               }
             },
@@ -333,8 +343,13 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#FFFFFF'"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Deep dive box"
                     }
                   }
                 }
@@ -364,8 +379,13 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#E3E7ED'"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Deep dive line"
                     }
                   }
                 }

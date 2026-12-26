@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "_Measures.Areas passing at the defaults",
-              "nativeQueryRef": "Areas passing at the defaults"
+              "nativeQueryRef": "Areas passing at the defaults",
+              "displayName": "6% net yield needed"
             }
           ]
         }
@@ -78,7 +79,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },

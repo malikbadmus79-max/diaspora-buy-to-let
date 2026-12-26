@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Typical naira multiple"
+                  "Property": "Total in naira, shown"
                 }
               },
-              "queryRef": "_Measures.Typical naira multiple",
-              "nativeQueryRef": "Typical naira multiple"
+              "queryRef": "_Measures.Total in naira, shown",
+              "nativeQueryRef": "Total in naira, shown"
             }
           ]
         }

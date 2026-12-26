@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Typical price multiple in pounds"
+                  "Property": "Price in pounds, shown"
                 }
               },
-              "queryRef": "_Measures.Typical price multiple in pounds",
-              "nativeQueryRef": "Typical price multiple in pounds"
+              "queryRef": "_Measures.Price in pounds, shown",
+              "nativeQueryRef": "Price in pounds, shown"
             }
           ]
         }

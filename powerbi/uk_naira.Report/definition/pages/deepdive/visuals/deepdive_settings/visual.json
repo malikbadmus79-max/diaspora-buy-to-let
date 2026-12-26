@@ -3,11 +3,11 @@
   "name": "deepdive_settings",
   "position": {
     "x": 24,
-    "y": 216,
-    "z": 10000,
-    "height": 80,
+    "y": 344,
+    "z": 15000,
+    "height": 66,
     "width": 216,
-    "tabOrder": 10000
+    "tabOrder": 15000
   },
   "visual": {
     "visualType": "shape",

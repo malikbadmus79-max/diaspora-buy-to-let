@@ -54,5 +54,37 @@
         }
       }
     ]
-  }
+  },
+  "visualInteractions": [
+    {
+      "source": "screener_shortlist",
+      "target": "screener_title",
+      "type": "NoFilter"
+    },
+    {
+      "source": "screener_shortlist",
+      "target": "screener_footer",
+      "type": "NoFilter"
+    },
+    {
+      "source": "screener_shortlist",
+      "target": "screener_count",
+      "type": "NoFilter"
+    },
+    {
+      "source": "screener_shortlist",
+      "target": "screener_gap",
+      "type": "NoFilter"
+    },
+    {
+      "source": "screener_shortlist",
+      "target": "screener_fails",
+      "type": "NoFilter"
+    },
+    {
+      "source": "screener_shortlist",
+      "target": "screener_needed",
+      "type": "NoFilter"
+    }
+  ]
 }

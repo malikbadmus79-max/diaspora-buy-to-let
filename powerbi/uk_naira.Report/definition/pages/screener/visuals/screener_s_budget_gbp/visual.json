@@ -68,7 +68,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Budget, purchase price (£)'"
+                  "Value": "'Budget, £50,000-£1,000,000'"
                 }
               }
             },

@@ -21,7 +21,7 @@ Rules the dashboard must follow, and how to connect. Metric definitions are in [
 | **Use our own sales counts** | UK HPI volumes are in `validation_hpi_volume`, for the validation page only |
 | **Show dates from `data_as_of`** | Release date, download date and last date covered, for each source. `latest_date_shown` is the last date the dashboard shows, and `used_for` says where |
 | **Validation page: show `status` from `validation_check` as it is** | Four labels: Pass, Fail-explained, Fail-partly explained, Fail-unexplained. Also show `seen_before`: only one of the seven passes (M1) was a blind test |
-| **Lagos is one card** | Use `lagos_card` with its own `label` and `credit`. No Lagos yields, no ranking, no chart beside England & Wales |
+| **Lagos is one small note** | Built from `lagos_card`: the range of asking prices, "Not comparable with sold prices", and the credit on the Trust page. No Lagos yields, no ranking, no chart beside England & Wales |
 | **CPIH is for England and Wales prices only** | It measures UK inflation. **Never use it to adjust naira amounts** or relate it to `naira_lens`, `naira_headline`, `lagos_card` or `fx_month` |
 
 **How big is the Unknown gap?** 0.02% of 9,977,127 sales. In any month and property type, regions plus Unknown equal the national count exactly (tested).

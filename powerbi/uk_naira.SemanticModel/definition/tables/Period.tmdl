@@ -80,7 +80,7 @@ table Period
 				let
 				    Source = Sql.Database(Server, Database, [CreateNavigationProperties = false]),
 				    Data = Source{[Schema = "pbi", Item = "dim_period"]}[Data],
-				    Added2 = Table.AddColumn(Data, "Short label", each if [is_latest_12_months] then "Jun 26*" else [period_label] & (if [period_key] >= 20250101 then "*" else ""), type text),
+				    Added2 = Table.AddColumn(Data, "Short label", each if [is_latest_12_months] then "Jun 26 (p)" else [period_label] & (if [period_key] >= 20250101 then " (p)" else ""), type text),
 				    Columns = Table.SelectColumns(Added2, {"period_key", "period_label", "Short label", "sort_order", "is_latest_12_months", "first_month", "last_day"})
 				in
 				    Columns

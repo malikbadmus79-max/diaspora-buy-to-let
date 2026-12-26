@@ -54,5 +54,27 @@
         }
       }
     ]
-  }
+  },
+  "visualInteractions": [
+    {
+      "source": "trust_checks",
+      "target": "trust_title",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trust_checks",
+      "target": "trust_footer",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trust_vintage",
+      "target": "trust_title",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trust_vintage",
+      "target": "trust_footer",
+      "type": "NoFilter"
+    }
+  ]
 }

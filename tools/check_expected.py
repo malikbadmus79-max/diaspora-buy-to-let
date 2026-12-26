@@ -5,6 +5,7 @@ The model in powerbi/ is loaded into a private, temporary copy of the engine tha
 The sliders move in fixed steps, so exact values such as 18.41 are tested in a second copy whose slider tables hold those values. The measures are the same.
 """
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -13,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
 import lower_quartile  # noqa: E402
-from pbip_model import SETTINGS, SLIDERS, TABLES, literal, table_sql  # noqa: E402
+from pbip_model import BANDS, SETTINGS, SLIDERS, TABLES, literal, table_sql  # noqa: E402
 from warehouse import connect, duck  # noqa: E402
 
 VOIDS, UPLIFT, YIELD, CHARGE, BUDGET, RATE, LTV = SLIDERS
@@ -99,10 +100,10 @@ def main() -> int:
     for key, values in singles.items():
         ask(key, moved(values, count), exact_queries)
     for key, (_, values) in STRESS.items():
-        ask("stress " + key, moved(values, row("Authorities passing", "Closest gap", "Authorities failing only on yield or cover", "Net yield needed", "Screener title")))
+        ask("stress " + key, moved(values, row("Authorities passing", "Gap or margin card", "Authorities failing only on yield or cover", "Net yield needed", "Screener title")))
         ask("trade " + key, moved(values, corners).removesuffix(" )") + terraced)
         ask("top " + key, moved(values, """TOPN ( 6, FILTER ( ADDCOLUMNS ( SUMMARIZE ( 'Screener', 'Local authority'[Local authority], 'Home type'[Home type] ),
-            "y", [Net yield], "k", [Shortlist rank], "r", [Result] ), [k] >= 1 ), [k], ASC )""") + " ORDER BY [k]")
+            "y", [Net yield], "k", [Shortlist rank], "r", [Result], "g", [Gap or margin] ), [k] >= 1 ), [k], ASC )""") + " ORDER BY [k]")
     ask("lowest rate", moved({RATE: 2}, count))
     ask("highest budget", moved({BUDGET: 1000000}, count))
     ask("default sliders", moved({k: SETTINGS[v[0]]["default"] for k, v in SLIDERS.items()}, count))
@@ -111,6 +112,15 @@ def main() -> int:
         "d", CALCULATE ( [Net yield], TREATAS ( { ( 'Near miss default'[geography_key], 'Near miss default'[property_type_key] ) }, 'Screener'[geography_key], 'Screener'[property_type_key] ), ALL ( 'Near miss default' ) ) ) ORDER BY [k]""")
     ask("break", 'EVALUATE ADDCOLUMNS ( VALUES ( \'Break-even default\'[Setting] ), "d", [Default], "f", [First area passes at], "w", [Which area], "e", [Five areas pass at] )')
     ask("trade default", f"EVALUATE CALCULATETABLE ( {corners}{terraced}")
+    for home in ("Flat or maisonette", "Detached"):
+        ask("trade " + home, f"EVALUATE CALCULATETABLE ( {corners}, 'Home type'[Home type] = \"{home}\" )")
+    ask("labels", "EVALUATE CALCULATETABLE ( FILTER ( ADDCOLUMNS ( VALUES ( 'Local authority'[Local authority] ), \"l\", [Area label], \"y\", [Net yield] ), NOT ISBLANK ( [l] ) ), 'Home type'[Home type] = \"Terraced\" ) ORDER BY [y] DESC")
+    ask("colours", "EVALUATE ADDCOLUMNS ( VALUES ( 'Local authority'[Local authority] ), \"r\", CALCULATE ( MAX ( 'Local authority'[Region] ) ), \"c\", [Map colour] )")
+    deep = ", 'Local authority'[Local authority] = \"Burnley\", 'Home type'[Home type] = \"Terraced\" )"
+    ask("burnley", moved({VOIDS: 12}, row("Settings used, costs", "Area net yield", "Deep dive title", "Area home type", "Area gap")).removesuffix(" )") + deep)
+    ask("no area", f"EVALUATE {row('Deep dive message', 'Index title', 'Area price, shown', 'Area home type', 'Deep dive box')}")
+    ask("naira area", f"EVALUATE CALCULATETABLE ( {row('Naira title', 'Total in naira, shown', 'Price in pounds, shown')}, 'Local authority'[Local authority] = \"Burnley\", 'Naira lens'[Naira home type] = \"Terraced\" )")
+    ask("naira all", f"EVALUATE {row('Typical naira multiple', 'Typical price multiple in pounds', 'Lagos note')}")
     ask("map", "EVALUATE FILTER ( ADDCOLUMNS ( VALUES ( 'Local authority'[LAD23CD] ), \"g\", [Gap to net yield threshold] ), NOT ISBLANK ( [g] ) )")
     for i, values in enumerate([{}, *MIXED]):
         ask(f"rows {i}", moved(values, ROWS), exact_queries)
@@ -173,6 +183,31 @@ def main() -> int:
         r = c.execute("SELECT first_area_value, fifth_area_value FROM pbi.break_even_default WHERE parameter_name = ?", key).fetchone()
         check(g, f"Break-even shown: {name}", f"{float(r[0]):g}{text}, {float(r[1]):g}{text}", f"{words[name][1]}, {words[name][3]}")
     check(g, "Break-even shown: rate and budget", "No value is enough", " / ".join({words["Mortgage rate"][1], words["Budget (price)"][1]}))
+    colours = got["colours"]
+    falling = sorted(r[0] for r in colours if r[2] == BANDS["falling"])
+    g = "Round 1 changes"
+    check(g, "Settings text after drilling into Burnley terraced with voids 12%", "Settings: voids and management 12%, net yield 6%, rent uplift 0%, flat service charge £1,500", got["burnley"][0][0])
+    check(g, "Deep dive shows the home type and the margin", "Home type: Terraced / Clears by 0.44pp", f"{got['burnley'][0][3]} / {got['burnley'][0][4]}")
+    check(g, "Deep dive without an area: message only", ["Open from the Screener: right-click an area, then Drill through", None, "", None], got["no area"][0][:4])
+    check(g, "Trade-offs title changes with the home type (3 types, 3 titles)", 3, len({got[k][0][0] for k in ("trade default", "trade Flat or maisonette", "trade Detached")}))
+    check(g, "Trade-offs title for flats names flats", True, "flat or maisonette market" in got["trade Flat or maisonette"][0][0])
+    named = [r[0] for r in got["labels"]]
+    trade = {k: r for k, r in sql_screen(c, {}).items() if k[1] == 3 and r.net_yield_pct is not None and r.real_growth_pct is not None}
+    area = dict(tuple(r) for r in c.execute("SELECT geography_code, geography_name FROM dw.dim_geography").fetchall())
+    best = sorted(trade, key=lambda k: -trade[k].net_yield_pct)
+    want = {area[k[0]] for k in best[:8]} | {area[k[0]] for k in trade if trade[k].net_yield_pct >= 6 and not trade[k].meets_growth} | {"Westminster", "Salford", "Middlesbrough"}
+    check(g, "Names on the Trade-offs chart, Terraced", ", ".join(sorted(want)), ", ".join(sorted(named)))
+    check(g, "Orange areas on the map", "County Durham, Middlesbrough, Newcastle upon Tyne, Sunderland", ", ".join(falling))
+    check(g, "All of them in the North East", {"North East"}, {r[1] for r in colours if r[0] in falling})
+    check(g, "Areas at 6% or above that are not orange", 0, sum(r[2] == BANDS["clear"] for r in colours))
+    check(g, "Screener card with 1 passing", "+0.02pp", got["stress A"][0][1])
+    r = c.execute("SELECT typical_naira_multiple, typical_price_multiple FROM pbi.naira_headline").fetchone()
+    check(g, "Naira multipliers with no filter equal SQL", [round(float(x), 6) for x in r], [round(x, 6) for x in got["naira all"][0][:2]])
+    check(g, "Naira title follows the filters", "In naira, a typical terraced home in Burnley bought in June 2015 is worth " + got["naira area"][0][1], got["naira area"][0][0].split(" as much")[0])
+    check(g, "Lagos note", "Lagos asking prices range ₦94m to ₦1,658m. Not comparable with sold prices.", got["naira all"][0][2])
+    loose = {v for t in TABLES for r in c.execute(table_sql(t)).fetchall() for v in r if isinstance(v, str) and re.search("[*;\u2014]", v)}
+    loose |= {v for rows in got.values() for r in rows for v in r if isinstance(v, str) and re.search("[*;\u2014]", v)}
+    check(g, "Data and measure texts with an asterisk, semicolon or em dash", 0, len(loose))
     g = "Small samples"
     sql, dax = sql_screen(c, {}), {(r[0], r[1]): r for r in got["rows 0"]}
     small = [k for k, r in sql.items() if r.sale_count < 100]
@@ -180,7 +215,7 @@ def main() -> int:
     check(g, "Home types with 100 to 199 sales that carry the flag", sum(100 <= r.sale_count < 200 for r in sql.values()), sum(r[7].endswith("small") for r in dax.values()))
     g = "Other pages"
     check(g, "Naira title", "In naira, a typical home bought in June 2015 is worth 8.7× as much, of which 5.96× is the exchange rate alone. Exchange-rate effect, not a real return", got["page 1"][0][4])
-    check(g, "Trust title", "7 of 15 checks against official figures pass, 6 fail for a known reason, 1 is partly explained and 1 is not explained", got["page 1"][0][3])
+    check(g, "Trust title", "All 15 checks run. 7 pass, 7 fail for a known or partly known reason, 1 still open", got["page 1"][0][3])
 
     ok = sum(x[4] for x in checks)
     lines = ["# Expected values", "", "Written by `python tools/check_expected.py`. Do not edit by hand. The script runs the real measures of the Power BI model, outside Power BI Desktop, and compares them with "
@@ -197,8 +232,9 @@ def main() -> int:
         lines += [f"### {label}", ""]
         if screen:
             n, gap, near, need, title = got[screen][0]
-            lines += [f"- **Screener title:** {title}", f"- **Screener cards:** {n} passing, closest gap {gap:.2f}pp, {near} failing only on yield or cover, net yield needed {100 * need:.2f}%",
-                      "- **Top of the shortlist:** " + "; ".join(f"{a} {b.lower()} {100 * y:.2f}% ({r})" for a, b, y, _, r in got["top " + key])]
+            card = "best margin" if n else "closest gap"
+            lines += [f"- **Screener title:** {title}", f"- **Screener cards:** {n} passing, {card} {gap}, {near} failing only on yield or cover, net yield needed {100 * need:.2f}%",
+                      "- **Top of the shortlist:** " + "; ".join(f"{a} {b.lower()} {100 * y:.2f}% ({r}, {g})" for a, b, y, _, r, g in got["top " + key])]
         else:
             top = got["near"][:6]
             lines += [f"- **Screener title:** {got['page 1'][0][5]}", "- **Top of the shortlist:** " + "; ".join(f"{r[1]} {r[2].lower()} {r[3]:.2f}%" for r in top)]

@@ -68,7 +68,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Flat service charge (£ a year)'"
+                  "Value": "'Service charge, £0-£6,000'"
                 }
               }
             },
