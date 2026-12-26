@@ -45,7 +45,7 @@ Each setting is changed on its own, with the rest at the defaults:
 
 ### How the defaults were set
 
-The defaults were not set in advance. A first run (commit 3628cac: 0% voids, no service charge, real-growth check left out) gave 119 areas. On review, we replaced the gross yield with a net yield and made real growth a required check. Those changes, with realistic costs (3aee0ec), gave 0. The defaults have not changed since. Both runs are in the repo, and the sensitivity table shows what would change the result.
+The defaults were not set in advance. A first run (commit 3628cac: 0% voids, no service charge, real-growth check left out) gave 119 areas. On review, I replaced the gross yield with a net yield and made real growth a required check. Those changes, with realistic costs (3aee0ec), gave 0. The defaults have not changed since. Both runs are in the repo, and the sensitivity table shows what would change the result.
 
 ### The screens
 

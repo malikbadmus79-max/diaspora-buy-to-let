@@ -4,6 +4,8 @@ On realistic costs, no median-priced home pairs a 6% net yield with real price g
 
 Skills shown: SQL Server star schema, DAX, Power BI saved as text files in git, Python and DuckDB, testing against official figures.
 
+Read the 3-page brief: [docs/insights_brief.pdf](docs/insights_brief.pdf)
+
 ![Answer page: 0 of 318 local authorities pass, with the closest misses and a map](docs/screenshots/1_answer.png)
 
 ## The question
@@ -72,9 +74,11 @@ The defaults were not set in advance. A first run on gross yield (commit 3628cac
 
 You need Windows, Python 3.12, SQL Server Express (instance `SQLEXPRESS`, max server memory set to 1024 MB), ODBC Driver 18 and Power BI Desktop. Everything signs in with Windows authentication, so there are no passwords to set. Raw data is not in git. The scripts download it from the publishers.
 
-1. Install the packages:
+1. Get the code and install the packages:
 
    ```
+   git clone https://github.com/malikbadmus79-max/diaspora-buy-to-let.git
+   cd diaspora-buy-to-let
    python -m venv .venv
    .venv\Scripts\activate
    pip install -r requirements.txt

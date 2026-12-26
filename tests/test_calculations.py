@@ -383,8 +383,8 @@ def test_headlines_in_the_report(db):
     assert note.startswith("The defaults were not set in advance.")
     readme, power_bi, requirements = ((ROOT / f).read_text(encoding="utf-8") for f in ("README.md", "docs/power_bi_notes.md", "docs/requirements.md"))
     assert all(headline in t and detail in t for t in (text, power_bi, requirements)) and headline in readme
-    # The README tells the same story in the first person
-    assert note.replace("A first run (commit", "A first run on gross yield (commit").replace("we replaced", "I replaced") in readme
+    # The README also says that the first run used gross yield
+    assert note.replace("A first run (commit", "A first run on gross yield (commit") in readme
     for rank, area, net, gap in misses:
         assert f"| {rank} | {area} | {net:.2f}% | **{gap:.2f}pp** |" in text
     for name, first, fifth in rows(db, "SELECT parameter_name, first_area_value, fifth_area_value FROM pbi.break_even_default WHERE first_area_value IS NOT NULL"):
