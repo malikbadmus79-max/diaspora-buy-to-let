@@ -419,7 +419,7 @@ def pages() -> list[Page]:
     p = Page("tradeoffs", "Trade-offs")
     frame(p, "Trade-offs title, line 1", ("m", "Trade-offs title, line 2"))
     panel(p, 436, ["Mortgage rate, LTV and budget are on the Screener. They do not move this page.", "The labels sort areas by two screens. They are not advice.",
-                             "Areas with under 100 sales in 2015 or now are left out.", "Named: yield traps, the 8 highest yields, and Westminster, Salford and Middlesbrough. Point at any dot for its name."])
+                             "Areas with under 100 sales in 2015 or now are left out.", "Named: yield traps and the extremes. The list on the right shows the nearest. Point at any dot for its name."])
     p.add("s_home", (24, 106, 208, 54), dropdown(HOME, "Home type", single=True, selected="Terraced"))
     for i, name in enumerate(list(SLIDERS)[:4]):
         p.add(f"s_{SLIDERS[name][0]}", (24, 164 + i * 67, 208, 67), slider(name))

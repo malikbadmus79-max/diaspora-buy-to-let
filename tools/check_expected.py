@@ -221,8 +221,7 @@ def main() -> int:
     named = [r[0] for r in got["labels"]]
     trade = {k: r for k, r in sql_screen(c, {}).items() if k[1] == 3 and r.net_yield_pct is not None and r.real_growth_pct is not None}
     area = dict(tuple(r) for r in c.execute("SELECT geography_code, geography_name FROM dw.dim_geography").fetchall())
-    best = sorted(trade, key=lambda k: -trade[k].net_yield_pct)
-    want = {area[k[0]] for k in best[:8]} | {area[k[0]] for k in trade if trade[k].net_yield_pct >= 6 and not trade[k].meets_growth} | {"Westminster", "Salford", "Middlesbrough"}
+    want = {area[k[0]] for k in trade if trade[k].net_yield_pct >= 6 and not trade[k].meets_growth} | {"Westminster", "Salford"}
     check(g, "Names on the Trade-offs chart, Terraced", ", ".join(sorted(want)), ", ".join(sorted(named)))
     check(g, "Orange areas on the map", "County Durham, Middlesbrough, Newcastle upon Tyne, Sunderland", ", ".join(falling))
     check(g, "All of them in the North East", {"North East"}, {r[1] for r in colours if r[0] in falling})

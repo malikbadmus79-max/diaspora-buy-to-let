@@ -90,7 +90,7 @@ Written by `python tools/check_expected.py`. Do not edit by hand. The script run
 | Deep dive without an area: message only | ['Open from the Screener: right-click an area, then Drill through', None, '', ' '] | ['Open from the Screener: right-click an area, then Drill through', None, '', ' '] | OK |
 | Trade-offs title changes with the home type (3 types, 3 titles) | 3 | 3 | OK |
 | Trade-offs title for flats names flats | True | True | OK |
-| Names on the Trade-offs chart, Terraced | Blackpool, Boston, Burnley, County Durham, Mansfield, Middlesbrough, Newcastle upon Tyne, Salford, Stoke-on-Trent, Westminster | Blackpool, Boston, Burnley, County Durham, Mansfield, Middlesbrough, Newcastle upon Tyne, Salford, Stoke-on-Trent, Westminster | OK |
+| Names on the Trade-offs chart, Terraced | County Durham, Middlesbrough, Newcastle upon Tyne, Salford, Westminster | County Durham, Middlesbrough, Newcastle upon Tyne, Salford, Westminster | OK |
 | Orange areas on the map | County Durham, Middlesbrough, Newcastle upon Tyne, Sunderland | County Durham, Middlesbrough, Newcastle upon Tyne, Sunderland | OK |
 | All of them in the North East | {'North East'} | {'North East'} | OK |
 | Screener card with 1 passing | +0.02pp | +0.02pp | OK |

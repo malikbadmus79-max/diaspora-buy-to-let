@@ -62,3 +62,13 @@ def test_the_check_catches_a_forced_file(tmp_path, name, text):
     (tmp_path / "ok.csv").write_text("month,value\n2026-10,5\n", encoding="utf-8")
     subprocess.run(["git", "add", "--force", "."], cwd=tmp_path, check=True, capture_output=True)
     assert list(address_files(tmp_path)) == [name]
+
+
+def test_readme_style_and_links():
+    """Plain style, a short first part, no contact details, and every local link and picture exists."""
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert not re.search("[*;\u2013\u2014]", text)
+    assert len(re.sub(r"\]\([^)]*\)", "]", text.split("## How to reproduce")[0]).replace("|", " ").replace("---", "").split()) <= 700
+    assert not re.search(r"[\w.]+@[\w-]+\.\w+", text)
+    for link in re.findall(r"\]\(([^)]+)\)", text):
+        assert link.startswith("https://") or (ROOT / link.split("#")[0]).exists(), link

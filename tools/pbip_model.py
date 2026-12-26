@@ -287,7 +287,7 @@ QV = "VAR _t = [Set net yield threshold] / 100 - 0.0000000001\n"
 for axis, base in (("Net yield, plotted", "Net yield"), ("Real growth, plotted", "Real growth")):
     m(axis, "3 Trade-offs", "0.00%" if "yield" in axis else "+0.0%;-0.0%;0.0%", f"{base}, only for areas in the quadrant shown.",
       QV + f"VAR _y = [Net yield]\nVAR _g = [Real growth]\nRETURN\n    IF ( {QUAD} = SELECTEDVALUE ( 'Quadrant'[order] ), [{base}] )")
-m("Area label", "3 Trade-offs", None, "The area's name if it is worth a label: a yield trap (the 10 highest), one of the 8 highest yields, or Westminster, Salford or Middlesbrough. Otherwise blank.",
+m("Area label", "3 Trade-offs", None, "The area's name if it is worth a label: a yield trap (the 10 highest), Westminster or Salford. Otherwise blank.",
   VARS + f"""VAR _y = IF ( {ONE}, DIVIDE ( SUMX ( {S}, {NET} ), MAX ( {PRICE} ) ) )
 VAR _g = MAX ( {S}[real_growth_pct] )
 VAR _area = SELECTEDVALUE ( 'Local authority'[Local authority] )
@@ -296,19 +296,18 @@ VAR _all =
         FILTER ( ALLSELECTED ( {S} ), {S}[has_data] = 1 && NOT ISBLANK ( {S}[real_growth_pct] ) ),
         "@yield", DIVIDE ( {NET}, {PRICE} ), "@grows", {S}[meets_growth]
     )
-VAR _top = MINX ( TOPN ( 8, _all, [@yield], DESC ), [@yield] )
 VAR _top_traps = MINX ( TOPN ( 10, FILTER ( _all, [@grows] = 0 ), [@yield], DESC ), [@yield] )
 VAR _is_trap = _y >= _yield - 0.0000000001 && _g <= 0
 RETURN
     IF (
         NOT ISBLANK ( _y ) && NOT ISBLANK ( _g )
-            && ( _y >= _top - 0.0000000001 || ( _is_trap && _y >= _top_traps - 0.0000000001 ) || _area IN {{ "Westminster", "Salford", "Middlesbrough" }} ),
+            && ( ( _is_trap && _y >= _top_traps - 0.0000000001 ) || _area IN {{ "Westminster", "Salford" }} ),
         _area
     )""")
-m("Net yield, labelled", "3 Trade-offs", "0.00%", "Where a name sits, left to right. Names of yield traps start to the right of their dot, so that they do not cover each other. Other names keep clear of the threshold line.",
-  "VAR _name = [Area label]\nVAR _y = [Net yield]\nVAR _line = [Set net yield threshold] / 100\nVAR _half = 0.0018 + 0.00044 * LEN ( _name )\nRETURN\n    IF ( NOT ISBLANK ( _name ), IF ( _y >= _line - 0.0000000001, IF ( [Real growth] <= 0, _y + _half, MAX ( _y, _line + _half ) ), MIN ( _y, _line - _half ) ) )")
-m("Real growth, labelled", "3 Trade-offs", "+0.0%;-0.0%;0.0%", "Where a name sits, up and down. Names of yield traps are level with their dot, and names in the Avoid corner sit a little lower.",
-  "VAR _g = [Real growth]\nRETURN\n    IF ( NOT ISBLANK ( [Area label] ), _g + SWITCH ( TRUE (), _g > 0, 0, [Net yield] >= [Set net yield threshold] / 100 - 0.0000000001, 0.027, -0.02 ) )")
+m("Net yield, labelled", "3 Trade-offs", "0.00%", "Where a name sits, left to right. Names start to the right of their dot, but keep clear of the threshold line. A name in the Avoid corner is centred under its dot.",
+  "VAR _name = [Area label]\nVAR _y = [Net yield]\nVAR _line = [Set net yield threshold] / 100\nVAR _half = 0.0018 + 0.00044 * LEN ( _name )\nRETURN\n    IF ( NOT ISBLANK ( _name ), IF ( _y >= _line - 0.0000000001, _y + _half, MIN ( IF ( [Real growth] > 0, _y + _half, _y ), _line - _half ) ) )")
+m("Real growth, labelled", "3 Trade-offs", "+0.0%;-0.0%;0.0%", "Where a name sits, up and down. Names are level with their dot, except in the Avoid corner, where they sit under it.",
+  "VAR _g = [Real growth]\nRETURN\n    IF ( NOT ISBLANK ( [Area label] ), _g + IF ( _g > 0 || [Net yield] >= [Set net yield threshold] / 100 - 0.0000000001, 0.027, -0.02 ) )")
 m("Threshold line", "3 Trade-offs", "0.00%", "Position of the vertical line.", "[Set net yield threshold] / 100")
 COUNTQ = VARS + f"""VAR _rows = FILTER ( {S}, {S}[has_data] = 1 && NOT ISBLANK ( {S}[real_growth_pct] ) )
 VAR _met = FILTER ( _rows, {NET} - _yield * {PRICE} >= -0.000001 )

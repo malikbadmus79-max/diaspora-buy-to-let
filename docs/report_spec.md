@@ -45,7 +45,7 @@ All pages are 1280 x 720. The header, page buttons, title, left panel, footer an
 - **Gross yield** is ONS rent over the median price, before any costs. No slider moves it, and it is not a screen.
 - **Sample settings** (hide below 100 sales, flag below 200) are on the Trust page, not in "Defaults used" on the Answer page.
 - **Naira lens filters** move the title, the total, the price in pounds and the table. The exchange-rate part and the £180,000 card are the same for every area.
-- **Names on the Trade-offs chart:** yield traps (the 10 highest), the 8 highest yields, and Westminster, Salford and Middlesbrough. All other dots are named when you point at them. Power BI cannot take scatter labels from a measure, so a second, label-only scatter sits behind the first.
+- **Names on the Trade-offs chart:** yield traps (the 10 highest), Westminster and Salford. The list on the right names the nearest areas. All other dots are named when you point at them. Power BI cannot take scatter labels from a measure, so a second, label-only scatter sits behind the first.
 - **Line names on the deep dive** are at the last point, with the value. Three helper measures (`Price, latest`, `Rent, latest`, `CPIH, latest`) hold them apart when lines end close together, so all three always show. Their heights and texts are six hidden calculated columns in `Area history`, worked out at refresh.
 
 ## 3. Model
