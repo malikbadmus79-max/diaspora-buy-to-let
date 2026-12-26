@@ -375,9 +375,9 @@ def test_headlines_in_the_report(db):
     # The closest is looked for among areas with real price growth, at every price and without the cover screen
     area, kind, best = rows(db, "SELECT TOP 1 g.geography_name, LOWER(t.property_type_name), CONVERT(float, s.net_yield_pct) FROM pbi.screener_default s JOIN dw.dim_geography g ON g.geography_key = s.geography_key "
                                 "JOIN dw.dim_property_type t ON t.property_type_key = s.property_type_key WHERE s.property_type_key <> 6 AND s.has_data * s.meets_growth = 1 ORDER BY s.net_yield_pct DESC")[0]
-    headline = "On realistic costs, no area clears a 6% net yield on a median-priced home"
-    detail = (f"318 local authorities, 2015 to Jun 2026. The closest is {area} {kind} at {best:.2f}%. Buying below the median brings back 2 to 34 areas. "
-              "Use the Screener sliders to see which assumption changes the answer.")
+    headline = "On realistic costs, no median-priced home pairs a 6% net yield with real price growth"
+    detail = (f"318 local authorities, 2015 to Jun 2026. Four North East areas clear 6% but lost value in real terms. The closest with real growth is {area} {kind} at {best:.2f}%. Buying below the median brings back 2 to 34 areas. "
+              "Use the Screener sliders to test each assumption.")
     assert best < 6 and passing(db) == 0
     note = text.split("### How the defaults were set\n\n")[1].split("\n")[0]
     assert note.startswith("The defaults were not set in advance.")

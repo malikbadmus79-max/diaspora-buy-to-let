@@ -177,6 +177,10 @@ def test_the_screener_shows_gross_beside_net_yield_without_bars():
     assert shown.index("Net yield") == shown.index("Gross yield") + 1 and "dataBars" not in json.dumps(v)
 
 
+def test_no_bars_behind_the_naira_table():
+    assert "dataBars" not in json.dumps(VISUALS["naira"])
+
+
 def test_reset_bookmarks_cover_every_slicer():
     for page, name in (("screener", "reset_screener"), ("tradeoffs", "reset_tradeoffs")):
         mark = json.loads(read(REPORT / f"definition/bookmarks/{name}.bookmark.json"))

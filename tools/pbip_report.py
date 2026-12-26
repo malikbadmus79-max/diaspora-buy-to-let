@@ -324,12 +324,12 @@ def navigator():
         "pages": props(showHiddenPages=False, showTooltipPages=False), "layout": props(cellPadding=4)}, "visualContainerObjects": box(plain=True, alt="Page buttons")}
 
 
-def frame(p: Page, line1: str, line2=None) -> None:
-    """The same on every page: header, page buttons, headline, left panel, footer and provisional badge."""
+def frame(p: Page, line1: str, line2=None, long=False) -> None:
+    """long: the second part of the headline takes two lines. The same on every page: header, page buttons, headline, left panel, footer and provisional badge."""
     p.add("name", (0, 0, 1280, 48), text(["Your Pounds, Measured in Naira"], 13, WHITE, bold=True, back=HEADER, pads=(11, 0, 52, 0)))
     p.add("logo", (16, 10, 28, 28), monogram())
     p.add("nav", (660, 10, 604, 28), navigator())
-    p.add("title", (16, 52, 1248, 46), shape_text(line1, 16, TEXT, sub=line2))
+    p.add("title", (16, 49, 1248, 62) if long else (16, 52, 1248, 46), shape_text(line1, 16, TEXT, sub=line2, sub_size=9 if long else 10))
     p.add("footer", (16, 690, 860, 22), shape_text("Data as of", 9, MUTED, FONT))
     p.add("badge", (884, 688, 380, 24), text([[("(p) = provisional: ", True), ("all of 2025 and January to June 2026", False)]], 9, MUTED, align="right"))
 
@@ -354,7 +354,7 @@ def pages() -> list[Page]:
     out = []
     # 1 ---------------------------------------------------------------- Answer
     p = Page("answer", "Answer")
-    frame(p, "Headline, line 1", ("m", "Headline, line 2"))
+    frame(p, "Headline, line 1", ("m", "Headline, line 2"), long=True)
     p.add("zero", (16, TOP, 224, 180), edge=ACCENT, visual=card("Areas passing at the defaults", 40, title="Areas that pass", subtitle="of 318 local authorities in England & Wales", alt="Number of local authorities that pass every screen at the defaults"))
     p.add("needed", (36, 252, 184, 20), text(["6% net yield needed"], 9, SECOND, align="center"))
     p.add("defaults", (16, 296, 224, 380), table([(("Default setting", "Default used"), "Setting", 126), ("Default value", "Value", 66)], "Defaults used",
@@ -384,6 +384,12 @@ def pages() -> list[Page]:
                                                                                 "outline": props({"id": "default"}, show=True, lineColor=colour(SECOND), weight=1.0, transparency=0)}, "visualContainerObjects": box(plain=True, alt="Legend dot: no figure")})
     p.add("map_names", (C3 + 328, 176, 160, 96), shape_text("Yield trap names", 9, ORANGE))
     p.extra["visualInteractions"] = no_filter("answer", ["map", "near_misses", "break_even", "defaults"], ["zero", "break_even", "defaults", "near_misses", "title", "footer", "map_names"])
+    shared = {"name", "logo", "nav", "title", "footer", "badge"}
+    for v in p.visuals:  # room for the two-line subtitle: everything 10 lower, and the lowest cards 10 shorter
+        at = v["position"]
+        if v["name"].removeprefix("answer_") not in shared:
+            at["height"] -= 10 * (at["y"] + at["height"] == 676)
+            at["y"] += 10
     out.append(p)
 
     # 2 ---------------------------------------------------------------- Screener
@@ -475,9 +481,9 @@ def pages() -> list[Page]:
         "visualContainerObjects": box("One pound went from about ₦306 to ₦1,822", "Naira per £, CBN official rate, June 2015 to June 2026", alt="Line of naira per pound")})
     p.add("lagos", (C1, 654, 500, 20), shape_text("Lagos note", 9, MUTED, FONT))
     p.add("areas", (C3, 204, 500, 472), table(
-        [("Naira rank", "#", 26), (LA, "Local authority", 122), ("Price in 2015", "Price 2015", 66), ("Price in Jun 2026", "Price Jun 26 (p)", 66), ("Price multiple", "£ price", 50),
-         ("Naira multiple", "Total", 82), ("Value now (₦m)", "Value now", 56)],
-        "Most of the gain is the exchange rate in every area", "Top 12 in the selection. £ price × exchange rate = total", sort=("Naira rank", "Ascending"), rowpad=4, right=("Price in 2015", "Price in Jun 2026", "Price multiple", "Naira multiple", "Value now (₦m)"), bars={"Naira multiple": (TINT, 0.0, 30.0)},
+        [("Naira rank", "#", 26), (LA, "Local authority", 148), ("Price in 2015", "Price 2015", 66), ("Price in Jun 2026", "Price Jun 26 (p)", 66), ("Price multiple", "£ price", 50),
+         ("Naira multiple", "Total", 56), ("Value now (₦m)", "Value now", 56)],
+        "Most of the gain is the exchange rate in every area", "Top 12 in the selection. £ price × exchange rate = total", sort=("Naira rank", "Ascending"), rowpad=4, right=("Price in 2015", "Price in Jun 2026", "Price multiple", "Naira multiple", "Value now (₦m)"),
         alt="Naira multiples by area"), at_most("Naira rank", 12))
     out.append(p)
 

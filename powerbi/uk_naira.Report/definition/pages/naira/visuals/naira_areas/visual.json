@@ -341,7 +341,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "122D"
+                  "Value": "148D"
                 }
               }
             }
@@ -397,7 +397,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "82D"
+                  "Value": "56D"
                 }
               }
             }
@@ -526,69 +526,6 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
-                }
-              }
-            },
-            "dataBars": {
-              "positiveColor": {
-                "solid": {
-                  "color": {
-                    "expr": {
-                      "Literal": {
-                        "Value": "'#A9C1E0'"
-                      }
-                    }
-                  }
-                }
-              },
-              "negativeColor": {
-                "solid": {
-                  "color": {
-                    "expr": {
-                      "Literal": {
-                        "Value": "'#A9C1E0'"
-                      }
-                    }
-                  }
-                }
-              },
-              "axisColor": {
-                "solid": {
-                  "color": {
-                    "expr": {
-                      "Literal": {
-                        "Value": "'#FFFFFF'"
-                      }
-                    }
-                  }
-                }
-              },
-              "reverseDirection": {
-                "expr": {
-                  "Literal": {
-                    "Value": "false"
-                  }
-                }
-              },
-              "hideText": {
-                "expr": {
-                  "Literal": {
-                    "Value": "false"
-                  }
-                }
-              },
-              "minValue": {
-                "expr": {
-                  "Literal": {
-                    "Value": "0.0D"
-                  }
-                }
-              },
-              "maxValue": {
-                "expr": {
-                  "Literal": {
-                    "Value": "30.0D"
-                  }
                 }
               }
             }

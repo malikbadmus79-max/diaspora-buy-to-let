@@ -6,9 +6,9 @@
 
 ## 1. Headline
 
-> **On realistic costs, no area clears a 6% net yield on a median-priced home.** 318 local authorities, 2015 to Jun 2026. The closest is Mansfield terraced at 5.88%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to see which assumption changes the answer.
+> **On realistic costs, no median-priced home pairs a 6% net yield with real price growth.** 318 local authorities, 2015 to Jun 2026. Four North East areas clear 6% but lost value in real terms. The closest with real growth is Mansfield terraced at 5.88%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to test each assumption.
 
-The count also needs real price growth. Terraced homes in County Durham, Middlesbrough and Newcastle upon Tyne, and flats in Sunderland, reach 6%, but real prices there fell since 2015, so they do not pass. "Closest" is among areas with real price growth. The range of 2 to 34 is explained under [lower-quartile price](#buying-below-the-median-lower-quartile-price).
+The range of 2 to 34 is explained under [lower-quartile price](#buying-below-the-median-lower-quartile-price).
 
 # 0
 

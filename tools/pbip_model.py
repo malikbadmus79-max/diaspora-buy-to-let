@@ -195,7 +195,7 @@ def m(name, folder, fmt, desc, dax, hidden=False):
 
 for slider, (key, fmt, name) in SLIDERS.items():
     m(name, "1 Settings", fmt, f"Value of the slider, or the default ({literal(SETTINGS[key]['default'])}) when nothing is chosen.",
-      f"SELECTEDVALUE ( '{slider}'[{slider}], {literal(SETTINGS[key]['default'])} )")
+      f"CONVERT ( SELECTEDVALUE ( '{slider}'[{slider}], {literal(SETTINGS[key]['default'])} ), DOUBLE )")  # DOUBLE: the slider tables are currency, which rounds products to four decimals
 m("Required cover", "1 Settings", "0.00", "Net rent must be this many times the interest. Fixed; not a slider.", literal(SETTINGS["icr_required"]["default"]))
 m("Net yield needed", "1 Settings", "0.00%", "The net yield that meets both the yield and the interest cover screen.",
   "MAX ( [Set net yield threshold] / 100, [Required cover] * [Set loan to value] / 100 * [Set mortgage rate] / 100 )")
@@ -337,8 +337,8 @@ VAR _type = LOWER ( LOOKUPVALUE ( 'Home type'[Home type], 'Home type'[property_t
 RETURN
     IF (
         [Areas passing at the defaults] = 0,
-        "On realistic costs, no area clears a " & _yield & "% net yield on a median-priced home. " & [Local authorities] & " local authorities, 2015 to Jun 2026. The closest is " & _area & " " & _type
-            & " at " & FORMAT ( MAXX ( _first, 'Near miss default'[Net yield] ), "0.00" ) & "%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to see which assumption changes the answer.",
+        "On realistic costs, no median-priced home pairs a " & _yield & "% net yield with real price growth. " & [Local authorities] & " local authorities, 2015 to Jun 2026. Four North East areas clear 6% but lost value in real terms. The closest with real growth is " & _area & " " & _type
+            & " at " & FORMAT ( MAXX ( _first, 'Near miss default'[Net yield] ), "0.00" ) & "%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to test each assumption.",
         "On realistic costs, " & [Areas passing at the defaults] & " areas pass every screen. " & [Local authorities] & " local authorities, 2015 to Jun 2026."
     )""")
 m("Default value", "4 Answer", None, "Default setting as text.",

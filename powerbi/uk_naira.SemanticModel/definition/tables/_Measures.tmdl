@@ -4,49 +4,49 @@ table _Measures
 
 	/// Value of the slider, or the default (20) when nothing is chosen.
 	measure 'Set voids and management' =
-				SELECTEDVALUE ( 'Voids and management (%)'[Voids and management (%)], 20 )
+				CONVERT ( SELECTEDVALUE ( 'Voids and management (%)'[Voids and management (%)], 20 ), DOUBLE )
 		formatString: 0.00
 		displayFolder: 1 Settings
 		lineageTag: 97672079-625c-5d1a-a3d7-434f7864dfce
 
 	/// Value of the slider, or the default (0) when nothing is chosen.
 	measure 'Set new-let rent uplift' =
-				SELECTEDVALUE ( 'New-let rent uplift (%)'[New-let rent uplift (%)], 0 )
+				CONVERT ( SELECTEDVALUE ( 'New-let rent uplift (%)'[New-let rent uplift (%)], 0 ), DOUBLE )
 		formatString: 0.00
 		displayFolder: 1 Settings
 		lineageTag: 5685dc13-47f4-507b-aed9-a9b9ba6afb67
 
 	/// Value of the slider, or the default (6) when nothing is chosen.
 	measure 'Set net yield threshold' =
-				SELECTEDVALUE ( 'Net yield threshold (%)'[Net yield threshold (%)], 6 )
+				CONVERT ( SELECTEDVALUE ( 'Net yield threshold (%)'[Net yield threshold (%)], 6 ), DOUBLE )
 		formatString: 0.00
 		displayFolder: 1 Settings
 		lineageTag: f79de93b-9dbe-512f-a7e5-3ec7d2f0f69c
 
 	/// Value of the slider, or the default (1500) when nothing is chosen.
 	measure 'Set flat service charge' =
-				SELECTEDVALUE ( 'Flat service charge (£ a year)'[Flat service charge (£ a year)], 1500 )
+				CONVERT ( SELECTEDVALUE ( 'Flat service charge (£ a year)'[Flat service charge (£ a year)], 1500 ), DOUBLE )
 		formatString: #,0
 		displayFolder: 1 Settings
 		lineageTag: 13d986d3-22ab-5b9a-be6e-3ac243533150
 
 	/// Value of the slider, or the default (180000) when nothing is chosen.
 	measure 'Set budget' =
-				SELECTEDVALUE ( 'Budget, purchase price (£)'[Budget, purchase price (£)], 180000 )
+				CONVERT ( SELECTEDVALUE ( 'Budget, purchase price (£)'[Budget, purchase price (£)], 180000 ), DOUBLE )
 		formatString: #,0
 		displayFolder: 1 Settings
 		lineageTag: 8050ba3b-88cc-5bca-9df1-b02660165f3e
 
 	/// Value of the slider, or the default (5.5) when nothing is chosen.
 	measure 'Set mortgage rate' =
-				SELECTEDVALUE ( 'Mortgage rate (%)'[Mortgage rate (%)], 5.5 )
+				CONVERT ( SELECTEDVALUE ( 'Mortgage rate (%)'[Mortgage rate (%)], 5.5 ), DOUBLE )
 		formatString: 0.00
 		displayFolder: 1 Settings
 		lineageTag: 6a7cb73f-b45b-57d5-9d94-a155247d52e4
 
 	/// Value of the slider, or the default (75) when nothing is chosen.
 	measure 'Set loan to value' =
-				SELECTEDVALUE ( 'Loan to value (%)'[Loan to value (%)], 75 )
+				CONVERT ( SELECTEDVALUE ( 'Loan to value (%)'[Loan to value (%)], 75 ), DOUBLE )
 		formatString: 0
 		displayFolder: 1 Settings
 		lineageTag: d94b1659-ec27-5eb3-b7e0-43a195a1d8e5
@@ -552,8 +552,8 @@ table _Measures
 				RETURN
 				    IF (
 				        [Areas passing at the defaults] = 0,
-				        "On realistic costs, no area clears a " & _yield & "% net yield on a median-priced home. " & [Local authorities] & " local authorities, 2015 to Jun 2026. The closest is " & _area & " " & _type
-				            & " at " & FORMAT ( MAXX ( _first, 'Near miss default'[Net yield] ), "0.00" ) & "%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to see which assumption changes the answer.",
+				        "On realistic costs, no median-priced home pairs a " & _yield & "% net yield with real price growth. " & [Local authorities] & " local authorities, 2015 to Jun 2026. Four North East areas clear 6% but lost value in real terms. The closest with real growth is " & _area & " " & _type
+				            & " at " & FORMAT ( MAXX ( _first, 'Near miss default'[Net yield] ), "0.00" ) & "%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to test each assumption.",
 				        "On realistic costs, " & [Areas passing at the defaults] & " areas pass every screen. " & [Local authorities] & " local authorities, 2015 to Jun 2026."
 				    )
 		displayFolder: 4 Answer

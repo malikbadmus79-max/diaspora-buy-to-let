@@ -26,7 +26,7 @@ Version 2, 25 December 2026. Status: **pivot approved**. It replaces the earlier
 
 **Headline:** the number of England & Wales local authorities where at least one single home type passes every screen. "All types" mixed together is never counted. The naira figures are not part of it.
 
-**Headline text:** "On realistic costs, no area clears a 6% net yield on a median-priced home". Second line: "318 local authorities, 2015 to Jun 2026. The closest is Mansfield terraced at 5.88%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to see which assumption changes the answer." The count also needs real price growth. Terraced homes in County Durham, Middlesbrough and Newcastle upon Tyne, and flats in Sunderland, reach 6%, but real prices there fell since 2015, so they do not pass. "Closest" is among areas with real price growth.
+**Headline text:** "On realistic costs, no median-priced home pairs a 6% net yield with real price growth". Second line: "318 local authorities, 2015 to Jun 2026. Four North East areas clear 6% but lost value in real terms. The closest with real growth is Mansfield terraced at 5.88%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to test each assumption."
 
 **When the count is 0,** show the 0 as its own number, with the ranked near misses and their gap to pass directly under it, then the "what has to give" table.
 

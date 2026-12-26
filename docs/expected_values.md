@@ -2,7 +2,7 @@
 
 Written by `python tools/check_expected.py`. Do not edit by hand. The script runs the real measures of the Power BI model, outside Power BI Desktop, and compares them with the values below and with SQL.
 
-**Last run: 97 of 97 checks pass.**
+**Last run: 105 of 105 checks pass.**
 
 
 ## Defaults
@@ -106,7 +106,8 @@ Written by `python tools/check_expected.py`. Do not edit by hand. The script run
 | Areas in each map colour, against SQL | {'falling': 4, 'clear': 9, 'near': 29, 'low': 274, 'none': 2} | {'low': 274, 'near': 29, 'clear': 9, 'falling': 4, 'none': 2} | OK |
 | Areas at 6% or above that are not orange, from SQL | 0 | 0 | OK |
 | Names on the map | Yield traps: County Durham, Middlesbrough, Newcastle upon Tyne, Sunderland | Yield traps: County Durham, Middlesbrough, Newcastle upon Tyne, Sunderland | OK |
-| Headline, then its second line, exactly as approved | On realistic costs, no area clears a 6% net yield on a median-priced home / 318 local authorities, 2015 to Jun 2026. The closest is Mansfield terraced at 5.88%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to see which assumption changes the answer. | On realistic costs, no area clears a 6% net yield on a median-priced home / 318 local authorities, 2015 to Jun 2026. The closest is Mansfield terraced at 5.88%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to see which assumption changes the answer. | OK |
+| Headline, then its second line, exactly as approved | On realistic costs, no median-priced home pairs a 6% net yield with real price growth / 318 local authorities, 2015 to Jun 2026. Four North East areas clear 6% but lost value in real terms. The closest with real growth is Mansfield terraced at 5.88%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to test each assumption. | On realistic costs, no median-priced home pairs a 6% net yield with real price growth / 318 local authorities, 2015 to Jun 2026. Four North East areas clear 6% but lost value in real terms. The closest with real growth is Mansfield terraced at 5.88%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to test each assumption. | OK |
+| The four areas of the subtitle, from SQL: 6% or more, all with falling real prices, all in the North East | [4, True, True] | [4, True, True] | OK |
 | The range in the headline equals the two lower-quartile runs | 2 to 34 areas | 2 to 34 areas | OK |
 | Naira title: two lines equal the full sentence | In naira, a typical home bought in June 2015 is worth 8.7× as much, of which 5.96× is the exchange rate alone. Exchange-rate effect, not a real return | In naira, a typical home bought in June 2015 is worth 8.7× as much, of which 5.96× is the exchange rate alone. Exchange-rate effect, not a real return | OK |
 | Screener title: two lines equal the full sentence | No local authority passes at these settings. Closest: Mansfield terraced, 0.12pp short of the net yield needed | No local authority passes at these settings. Closest: Mansfield terraced, 0.12pp short of the net yield needed | OK |
@@ -137,6 +138,13 @@ Written by `python tools/check_expected.py`. Do not edit by hand. The script run
 | Left panel of the deep dive, Burnley terraced with voids 12% | ['Home type: Terraced', 'Region: North West', '', 'Net yield needed: 6.00%', 'Clears by 0.44pp', 'Interest cover: 1.56 pass', 'Stamp duty, non-resident: £7,000'] | ['Home type: Terraced', 'Region: North West', '', 'Net yield needed: 6.00%', 'Clears by 0.44pp', 'Interest cover: 1.56 pass', 'Stamp duty, non-resident: £7,000'] | OK |
 | The same figures in the measures of the Screener | ['Clears by 0.44pp', '1.56 pass', '£7,000'] | ['Clears by 0.44pp', '1.56 pass', '£7,000'] | OK |
 | Deep dive without an area: the title is the message, and the panel starts with the settings | [True, 'Open from the Screener: right-click an area, then Drill through'] | [True, 'Open from the Screener: right-click an area, then Drill through'] | OK |
+| Deep dive panel that differs from the Screener, out of 1,152 pairs: defaults | 0 | 0 | OK |
+| Interest cover shown that differs from SQL: defaults | 0 | 0 | OK |
+| Net yield needed: defaults | 6.000000% | 6.000000% | OK |
+| Deep dive panel that differs from the Screener, out of 1,152 pairs: mortgage rate 6.75%, where cover asks for more than 6% | 0 | 0 | OK |
+| Interest cover shown that differs from SQL: mortgage rate 6.75%, where cover asks for more than 6% | 0 | 0 | OK |
+| Net yield needed: mortgage rate 6.75%, where cover asks for more than 6% | 6.328125% | 6.328125% | OK |
+| Areas passing at mortgage rate 6.75%, against SQL | 0 | 0 | OK |
 
 ## Small samples
 

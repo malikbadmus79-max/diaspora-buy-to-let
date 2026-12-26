@@ -18,7 +18,7 @@ Portfolio project by Malik Badmus. Status: Phase 5b (Power BI report), under rev
 
 A Power BI dashboard for a Lagos-based investor, or a Nigerian bank's diaspora desk, with a fixed budget in pounds. It screens the 318 local authorities in England & Wales for one buy-to-let purchase: price, rent, net yield, interest cover, real price growth, and what the same purchase looks like in naira.
 
-- **Main result:** **On realistic costs, no area clears a 6% net yield on a median-priced home.** 318 local authorities, 2015 to Jun 2026. The closest is Mansfield terraced at 5.88%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to see which assumption changes the answer. The count also needs real price growth. Terraced homes in County Durham, Middlesbrough and Newcastle upon Tyne, and flats in Sunderland, reach 6%, but real prices there fell since 2015, so they do not pass. "Closest" is among areas with real price growth. The [result page](docs/phase5a_result.md) shows what would have to change.
+- **Main result:** **On realistic costs, no median-priced home pairs a 6% net yield with real price growth.** 318 local authorities, 2015 to Jun 2026. Four North East areas clear 6% but lost value in real terms. The closest with real growth is Mansfield terraced at 5.88%. Buying below the median brings back 2 to 34 areas. Use the Screener sliders to test each assumption. The [result page](docs/phase5a_result.md) shows what would have to change.
 - **Window:** 2015 to June 2026, with one fixed cut-off date.
 - **Not investment, tax or mortgage advice.** It screens areas on averages and cannot judge a single home.
 - The project first compared England & Wales with Lagos. Reports for Phases 0 to 4 use that earlier title.

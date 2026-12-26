@@ -20,9 +20,9 @@ from warehouse import connect, duck  # noqa: E402
 VOIDS, UPLIFT, YIELD, CHARGE, BUDGET, RATE, LTV = SLIDERS
 STRESS = {"A": ("Voids and management 19%, new-let rent uplift 1%", {VOIDS: 19, UPLIFT: 1}), "B": ("Voids and management 12%", {VOIDS: 12})}
 MIXED = [{VOIDS: 10, UPLIFT: 5, YIELD: 5, RATE: 4.25, BUDGET: 250000}, {VOIDS: 25, CHARGE: 800, LTV: 60, RATE: 7}, {VOIDS: 0, UPLIFT: 10, YIELD: 4, LTV: 80, RATE: 3, CHARGE: 0, BUDGET: 1000000}]
-HEADLINE = ("On realistic costs, no area clears a 6% net yield on a median-priced home",
-            "318 local authorities, 2015 to Jun 2026. The closest is Mansfield terraced at 5.88%. Buying below the median brings back 2 to 34 areas. "
-            "Use the Screener sliders to see which assumption changes the answer.")
+HEADLINE = ("On realistic costs, no median-priced home pairs a 6% net yield with real price growth",
+            "318 local authorities, 2015 to Jun 2026. Four North East areas clear 6% but lost value in real terms. The closest with real growth is Mansfield terraced at 5.88%. Buying below the median brings back 2 to 34 areas. "
+            "Use the Screener sliders to test each assumption.")
 GROSS = (("Mansfield", 3), ("Burnley", 3), ("Leeds", 4))  # gross yield by name: two terraced markets and one flat market
 ROWS = """FILTER ( ADDCOLUMNS ( SUMMARIZE ( 'Screener', 'Local authority'[LAD23CD], 'Home type'[property_type_key] ), "y", [Net yield], "c", [Interest cover], "k", [Cash needed],
     "g", [Gap to pass], "r", [Result], "s", [Sample], "d", [Real growth] ), TRUE () )"""
@@ -140,6 +140,11 @@ def main() -> int:
     ask("gross", """EVALUATE FILTER ( ADDCOLUMNS ( SUMMARIZE ( 'Screener', 'Local authority'[Local authority], 'Home type'[property_type_key] ), "y", [Gross yield] ), TRUE () )""")
     ask("gross moved", moved({VOIDS: 10, UPLIFT: 5, CHARGE: 0}, """FILTER ( ADDCOLUMNS ( SUMMARIZE ( 'Screener', 'Local authority'[Local authority], 'Home type'[property_type_key] ), "y", [Gross yield] ), TRUE () )"""))
     ask("panel", moved({VOIDS: 12}, row("Area panel")).removesuffix(" )") + deep)
+    BINDING = {RATE: 6.75, LTV: 75, YIELD: 6}  # cover needs 6.328125%, more than four decimals as a fraction
+    pairs = "FILTER ( ADDCOLUMNS ( SUMMARIZE ( 'Screener', 'Local authority'[LAD23CD], 'Home type'[property_type_key] ), \"p\", [Area panel], \"g\", [Gap or margin], \"c\", [Interest cover result], \"d\", [Stamp duty], \"n\", [Net yield needed], \"x\", [Gap to pass], \"r\", [Result], \"y\", [Net yield] ), NOT ISBLANK ( [y] ) )"
+    ask("pairs defaults", moved({}, pairs))
+    ask("pairs binding", moved(BINDING, pairs))
+    ask("binding count", moved(BINDING, count))
     ask("panel empty", f"EVALUATE {row('Area panel', 'Deep dive title')}")
     for i, values in enumerate([{}, *MIXED]):
         ask(f"short {i}", moved(values, """FILTER ( ADDCOLUMNS ( SUMMARIZE ( 'Screener', 'Local authority'[LAD23CD], 'Home type'[property_type_key] ), "k", [Shortlist rank], "r", [Result], "s", [Shortlist result], "c", [Shortlist colour], "p", [Shortlist order] ), [k] >= 1 || NOT ISBLANK ( [p] ) )"""))
@@ -243,6 +248,9 @@ def main() -> int:
     check(g, "Names on the map", "Yield traps: " + ", ".join(falling), got["round 2"][0][0])
     both = got["round 2"][0][1:]
     check(g, "Headline, then its second line, exactly as approved", " / ".join(HEADLINE), " / ".join(both[:2]))
+    traps = {k: r for k, r in sql_screen(c, {}).items() if r.net_yield_pct is not None and r.net_yield_pct >= 6}
+    check(g, "The four areas of the subtitle, from SQL: 6% or more, all with falling real prices, all in the North East", [4, True, True],
+          [len({k[0] for k in traps}), all(r.real_growth_pct < 0 for r in traps.values()), {area[k[0]] for k in traps} == set(falling) and {r[1] for r in colours if r[0] in falling} == {"North East"}])
     check(g, "The range in the headline equals the two lower-quartile runs", f"{one('lower quartile, rent cut too')} to {one('lower quartile, average rent')} areas", re.search(r"\d+ to \d+ areas", both[1])[0])
     for name, whole, line in (("Naira", got["page 1"][0][4], 2), ("Screener", got["page 1"][0][5], 4)):
         check(g, f"{name} title: two lines equal the full sentence", whole, ". ".join(both[line:line + 2]))
@@ -281,6 +289,15 @@ def main() -> int:
     check(g, "The same figures in the measures of the Screener", ["Clears by 0.44pp", "1.56 pass", "£7,000"], [got["burnley"][0][3], got["burnley"][0][4], f"£{got['burnley'][0][5]:,.0f}"])
     check(g, "Deep dive without an area: the title is the message, and the panel starts with the settings", [True, "Open from the Screener: right-click an area, then Drill through"],
           [got["panel empty"][0][0].startswith("Settings: "), got["panel empty"][0][1]])
+    for key, values in (("pairs defaults", {}), ("pairs binding", BINDING)):
+        label = "defaults" if not values else "mortgage rate 6.75%, where cover asks for more than 6%"
+        s = sql_screen(c, values)
+        want_ = max(6.0, 125 * 0.75 * values.get(RATE, 5.5) / 100)
+        said = lambda r: [r[3] if r[3].startswith("Clears") else "Gap to pass: " + r[3], "Interest cover: " + r[4], f"Stamp duty, non-resident: £{int(r[5] + 0.5):,}"]  # noqa: E731
+        check(g, f"Deep dive panel that differs from the Screener, out of {len(got[key]):,} pairs: {label}", 0, sum(r[2].split("\n")[4:7] != said(r) for r in got[key]))
+        check(g, f"Interest cover shown that differs from SQL: {label}", 0, sum(abs(float(r[4].split()[0]) - float(s[r[0], r[1]].cover_ratio)) > 0.00501 for r in got[key]))
+        check(g, f"Net yield needed: {label}", f"{want_:.6f}%", f"{100 * got[key][0][6]:.6f}%")
+    check(g, "Areas passing at mortgage rate 6.75%, against SQL", len({k[0] for k, r in sql_screen(c, BINDING).items() if r.passes_all}), one("binding count"))
     g = "Small samples"
     sql, dax = sql_screen(c, {}), {(r[0], r[1]): r for r in got["rows 0"]}
     small = [k for k, r in sql.items() if r.sale_count < 100]

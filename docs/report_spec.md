@@ -100,7 +100,7 @@ Colours, type sizes and spacing are in the report theme (`theme_uk_naira.json`) 
 
 - **One accent**, `#1D4F91`. Orange is only for yield traps. Status colours always come with an icon and the word.
 - **Few shapes.** The header band, the left panel and the cards are the background and border of the visuals in them. The left panel of the deep dive is one text measure, `Area panel`, in the newer card visual, which keeps line breaks.
-- **Bars behind table numbers** (Naira lens and deep dive) use `#A9C1E0`, a light tint of the accent, so that the numbers stay readable. Provisional sales bars use the same tint.
+- **Bars behind table numbers** (deep dive only) use `#A9C1E0`, a light tint of the accent, so that the numbers stay readable. Provisional sales bars use the same tint.
 - **Nothing is smaller than 9pt.** The tables on Answer and Trust use 9pt, not 10pt, to fit without scrolling.
 
 ## 6. Tests
@@ -127,7 +127,7 @@ After changing `dashboard_settings.json`, run `python src/load_settings.py` firs
 - **Fixed text:** some titles hold figures that would need editing after new data: "0.12 to 0.71pp", "terraced homes", "₦306 to ₦1,822", "£180,000 in naira", the 318 and the map title.
 - **Scatter names:** they are placed to stay clear of each other at the defaults for terraced homes. At other settings, names of areas that lie close together can touch.
 - **Shortlist:** it shows the closest 14 within budget and with real growth, passing or not.
-- **Speed:** measured on 26 December 2026 with the laptop on battery and its processor slowed to 1.9 of 2.6 GHz. Both versions were timed the same way: three "Refresh visuals" runs a page, median of the slowest visual. **These runs are not a clean pass of the 1-second rule. Measure again on mains power, with other programs closed.**
+- **Speed:** measured on 26 December 2026 with the laptop on battery and its processor slowed to 1.9 of 2.6 GHz. Both versions were timed the same way: three "Refresh visuals" runs a page, median of the slowest visual. **Accepted in review:** DAX plus display is under 1 second on every page, even on this slowed laptop. The total also counts the time visuals wait for each other, and it is above 1 second on some pages.
 
   | Page | Visuals before | Visuals now | Slowest before | Slowest now |
   |---|---:|---:|---:|---:|
@@ -142,5 +142,5 @@ After changing `dashboard_settings.json`, run `python src/load_settings.py` firs
 - **Rows picked first:** the shortlist and the ranked bars use a "top N" filter (`Shortlist order`, `Nearest order`). Without it, Power BI works out every column for all 1,272 pairs of area and home type before it keeps the 14.
 - **Rents:** ONS rents average all current tenancies and lag new-let rents. The new-let rent uplift slider lets you test that gap. The sources are in the [README](../README.md#limits).
 - **No lender stress test.** A lender stress test (interest cover of 125% or 145% at a higher stressed rate) would only make the test stricter.
-- **"2 to 34 areas"** in the headline is fixed text. `check_expected.py` runs both cases and fails if the range changes.
+- **"2 to 34 areas"** and **"Four North East areas"** in the headline are fixed text. `check_expected.py` works out both and fails if they change.
 - **Long names** in "Nearest the winners box" are cut after 21 letters. The pop-up shows them in full.
