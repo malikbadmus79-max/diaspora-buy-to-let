@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
   "name": "tradeoffs_name",
   "position": {
-    "x": 16,
-    "y": 8,
-    "z": 2000,
-    "height": 30,
-    "width": 440,
-    "tabOrder": 2000
+    "x": 52,
+    "y": 11,
+    "z": 3000,
+    "height": 28,
+    "width": 360,
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "textbox",
@@ -21,7 +21,7 @@
                   {
                     "value": "Your Pounds, Measured in Naira",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Segoe UI Semibold",
                       "fontSize": "13pt",
                       "color": "#FFFFFF"
                     }

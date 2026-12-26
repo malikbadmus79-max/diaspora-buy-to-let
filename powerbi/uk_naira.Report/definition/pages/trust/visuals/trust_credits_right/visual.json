@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
-  "name": "trust_limits",
+  "name": "trust_credits_right",
   "position": {
-    "x": 260,
-    "y": 494,
-    "z": 11000,
-    "height": 178,
-    "width": 614,
-    "tabOrder": 11000
+    "x": 764,
+    "y": 520,
+    "z": 33000,
+    "height": 152,
+    "width": 492,
+    "tabOrder": 33000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Limits",
+                    "value": "Rents, CPIH and boundaries: Source: Office for National Statistics licensed under the Open Government Licence v.3.0. Contains OS data © Crown copyright and database right 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026.",
                     "textStyle": {
-                      "fontFamily": "Segoe UI Semibold",
+                      "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#1F2A44"
+                      "color": "#5F6B7A"
                     }
                   }
                 ]
@@ -31,11 +31,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "• Rents are ONS estimates for all current tenancies, usually below rent on a new let. Rents are averages and prices are medians.",
+                    "value": "Nigeria Property Centre monthly index, September to November 2026, CC BY 4.0 (creativecommons.org/licenses/by/4.0), averaged by this project. nigeriapropertycentre.com/market-trends/average-prices",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#1F2A44"
+                      "color": "#5F6B7A"
                     }
                   }
                 ]
@@ -43,11 +43,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "• 20% voids and management and £1,500 for flats are assumptions, the same in every area.",
+                    "value": "Exchange rates: Central Bank of Nigeria, monthly medians calculated by this project.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#1F2A44"
+                      "color": "#5F6B7A"
                     }
                   }
                 ]
@@ -55,35 +55,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "• Net yield is before ground rent, repairs, insurance, mortgage interest and tax. Interest cover uses the chosen rate, not a stressed one.",
+                    "value": "Non-commercial portfolio project by Malik Badmus.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#1F2A44"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "• Growth is not adjusted for a change in the mix of homes sold. City of London and Isles of Scilly have no ONS rent.",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "9pt",
-                      "color": "#1F2A44"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "• In most affordable flat markets, prices fell in real terms.",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "9pt",
-                      "color": "#1F2A44"
+                      "color": "#5F6B7A"
                     }
                   }
                 ]
@@ -113,25 +89,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#FFFFFF'"
-                    }
-                  }
-                }
-              }
-            },
-            "transparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
+                  "Value": "false"
                 }
               }
             }
@@ -144,32 +102,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#E3E7ED'"
-                    }
-                  }
-                }
-              }
-            },
-            "width": {
-              "expr": {
-                "Literal": {
-                  "Value": "1D"
-                }
-              }
-            },
-            "radius": {
-              "expr": {
-                "Literal": {
-                  "Value": "6D"
+                  "Value": "false"
                 }
               }
             }
@@ -195,28 +128,28 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "0D"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "0D"
                 }
               }
             },
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "0D"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "0D"
                 }
               }
             }
@@ -229,7 +162,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             }
@@ -242,7 +175,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Limits'"
+                  "Value": "'Credits and licences, second column'"
                 }
               }
             }

@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
   "name": "tradeoffs_q_avoid",
   "position": {
-    "x": 330,
-    "y": 591,
-    "z": 19000,
+    "x": 312,
+    "y": 588,
+    "z": 22000,
     "height": 32,
-    "width": 190,
-    "tabOrder": 19000
+    "width": 184,
+    "tabOrder": 22000
   },
   "visual": {
     "visualType": "card",
@@ -40,7 +40,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "14D"
+                  "Value": "12D"
                 }
               }
             },
@@ -56,7 +56,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#6B6B6B'"
+                      "Value": "'#3F4A5A'"
                     }
                   }
                 }
@@ -79,31 +79,6 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9D"
-                }
-              }
-            },
-            "fontFamily": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Segoe UI'"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#5A6270'"
-                    }
-                  }
                 }
               }
             }

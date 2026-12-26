@@ -67,6 +67,31 @@
       "type": "NoFilter"
     },
     {
+      "source": "trust_checks",
+      "target": "trust_vintage",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trust_checks",
+      "target": "trust_count_pass",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trust_checks",
+      "target": "trust_count_fail_explained",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trust_checks",
+      "target": "trust_count_fail_partly_explained",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trust_checks",
+      "target": "trust_count_fail_unexplained",
+      "type": "NoFilter"
+    },
+    {
       "source": "trust_vintage",
       "target": "trust_title",
       "type": "NoFilter"
@@ -74,6 +99,31 @@
     {
       "source": "trust_vintage",
       "target": "trust_footer",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trust_vintage",
+      "target": "trust_checks",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trust_vintage",
+      "target": "trust_count_pass",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trust_vintage",
+      "target": "trust_count_fail_explained",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trust_vintage",
+      "target": "trust_count_fail_partly_explained",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trust_vintage",
+      "target": "trust_count_fail_unexplained",
       "type": "NoFilter"
     }
   ]

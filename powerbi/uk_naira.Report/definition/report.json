@@ -40,6 +40,11 @@
           "name": "lad_may_2023_ew_buc.json",
           "path": "lad_may_2023_ew_buc.json",
           "type": "ShapeMap"
+        },
+        {
+          "name": "monogram.svg",
+          "path": "monogram.svg",
+          "type": "Image"
         }
       ]
     }

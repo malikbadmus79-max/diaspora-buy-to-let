@@ -3,11 +3,11 @@
   "name": "deepdive_panel_note",
   "position": {
     "x": 24,
-    "y": 480,
-    "z": 17000,
-    "height": 184,
-    "width": 216,
-    "tabOrder": 17000
+    "y": 468,
+    "z": 20000,
+    "height": 200,
+    "width": 208,
+    "tabOrder": 20000
   },
   "visual": {
     "visualType": "textbox",
@@ -23,7 +23,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#5A6270"
+                      "color": "#5F6B7A"
                     }
                   }
                 ]
@@ -35,7 +35,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#5A6270"
+                      "color": "#5F6B7A"
                     }
                   }
                 ]
@@ -47,7 +47,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#5A6270"
+                      "color": "#5F6B7A"
                     }
                   }
                 ]
@@ -59,7 +59,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#5A6270"
+                      "color": "#5F6B7A"
                     }
                   }
                 ]

@@ -11,7 +11,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 MODEL = ROOT / "powerbi/uk_naira.SemanticModel/definition"
 REPORT = ROOT / "powerbi/uk_naira.Report"
 PAGES = REPORT / "definition/pages"
-FRAME = {"shape", "textbox", "pageNavigator", "actionButton", "slicer"}  # header, title, panel, buttons, sliders, footer and badge
+FRAME = {"shape", "textbox", "pageNavigator", "actionButton", "slicer", "image"}  # header, monogram, title, panel, buttons, sliders, footer and badge
+SHOWN = ["answer", "screener", "tradeoffs", "naira", "deepdive", "trust"]  # the seventh page is only the pop-up
 
 
 def read(path: Path) -> str:
@@ -56,8 +57,8 @@ def test_sliders_match_the_settings_file():
 
 def test_pages_and_navigation():
     listed = json.loads(read(PAGES / "pages.json"))
-    assert listed["pageOrder"] == ["answer", "screener", "tradeoffs", "naira", "deepdive", "trust"] and listed["activePageName"] == "answer"
-    for name in listed["pageOrder"]:
+    assert listed["pageOrder"] == [*SHOWN, "tip"] and listed["activePageName"] == "answer"
+    for name in SHOWN:
         page, visuals = json.loads(read(PAGES / name / "page.json")), VISUALS[name]
         kinds = [v["visual"]["visualType"] for v in visuals]
         assert (page["width"], page["height"]) == (1280, 720) and page.get("visibility") == ("HiddenInViewMode" if name == "deepdive" else None)
@@ -66,23 +67,71 @@ def test_pages_and_navigation():
         assert '"Data as of"' in text and "(p) = provisional: " in text and "all of 2025 and January to June 2026" in text
 
 
-@pytest.mark.parametrize("name", ["answer", "screener", "tradeoffs", "naira", "deepdive", "trust"])
+@pytest.mark.parametrize("name", SHOWN)
 def test_each_page_fits_and_keeps_to_eight_visuals(name):
     visuals = VISUALS[name]
     assert sum(v["visual"]["visualType"] not in FRAME for v in visuals) <= 8
-    panel = next(v["position"] for v in visuals if v["name"].endswith("_panel"))
-    assert (panel["x"], panel["y"], panel["width"], panel["height"]) == (16, 104, 232, 568)
+    panel = [tuple(v["position"][k] for k in ("x", "y", "width", "height")) for v in visuals if v["name"].endswith("_panel")]
+    assert panel == ([] if name == "answer" else [(16, 104, 224, 572)])  # the Answer page has its big number and the defaults there
     for v in visuals:
         p = v["position"]
         assert p["x"] >= 0 and p["y"] >= 0 and p["x"] + p["width"] <= 1280 and p["y"] + p["height"] <= 720
         if v["visual"]["visualType"] == "slicer":
-            assert p["x"] >= 16 and p["x"] + p["width"] <= 248
+            assert p["x"] >= 16 and p["x"] + p["width"] <= 240
 
 
 def test_the_answer_page_has_no_sliders_and_uses_the_sql_defaults():
     assert not [v for v in VISUALS["answer"] if v["visual"]["visualType"] in ("slicer", "actionButton")]
     text = json.dumps(VISUALS["answer"])
     assert "Areas passing at the defaults" in text and "Near miss default" in text and "Break-even default" in text and '"Authorities passing"' not in text
+
+
+def test_the_pop_up_page():
+    page = json.loads(read(PAGES / "tip/page.json"))
+    assert (page["width"], page["height"], page["visibility"]) == (320, 200, "HiddenInViewMode")
+    for measure in ("Tip area", "Tip home type", "Tip price", "Tip net yield", "Tip real growth", "Tip result"):
+        assert f'"{measure}"' in json.dumps(VISUALS["tip"])
+    linked = {v["name"] for name in SHOWN for v in VISUALS[name] if "'tip'" in json.dumps(v["visual"].get("visualContainerObjects", {}).get("visualTooltip", []))}
+    assert {"answer_map", "tradeoffs_scatter"} <= linked
+
+
+def test_nothing_is_smaller_than_9_points():
+    sizes = [float(n) for n in re.findall(r'"(?:fontSize|textSize|titleFontSize)": (?:\{"expr": \{"Literal": \{"Value": )?"\'?(\d+(?:\.\d+)?)(?:pt|D|L)?\'?"', REPORT_TEXT)]
+    assert len(sizes) > 200 and min(sizes) >= 9
+    theme = json.loads(read(REPORT / "StaticResources/RegisteredResources/theme_uk_naira.json"))
+    assert min(c["fontSize"] for c in theme["textClasses"].values()) >= 9
+
+
+def contrast(a, b):
+    def light(c):
+        v = [int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        return sum(w * (x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4) for w, x in zip((0.2126, 0.7152, 0.0722), v))
+    hi, lo = sorted((light(a), light(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def test_text_colours_are_readable():
+    from pbip_model import STATUS
+    import pbip_report as r
+    for c in (r.TEXT, r.SECOND, r.MUTED):
+        assert contrast(c, r.WHITE) >= 4.5 and contrast(c, "#F3F5F8") >= 4.5
+    for c in (r.ACCENT, r.ORANGE, *(s[0] for s in STATUS.values())):
+        assert contrast(c, r.WHITE) >= 4.5
+    assert contrast(r.TEXT, r.TINT) >= 4.5  # numbers on the data bars
+
+
+def test_no_marketplace_visuals_or_web_images():
+    kinds = {v["visual"]["visualType"] for vs in VISUALS.values() for v in vs}
+    assert kinds <= FRAME | {"card", "tableEx", "shapeMap", "scatterChart", "lineChart", "clusteredBarChart", "clusteredColumnChart", "columnChart"}
+    assert "http" not in re.sub(r'"\$schema": "[^"]+"', "", REPORT_TEXT) and "publicCustomVisuals" not in read(REPORT / "definition/report.json")
+    svg = read(REPORT / "StaticResources/RegisteredResources/monogram.svg")
+    assert "<image" not in svg and "href" not in svg
+
+
+def test_a_click_does_not_filter_the_title_or_the_cards():
+    for name, targets in (("screener", ("title", "count", "gap", "fails", "needed")), ("tradeoffs", ("title", "q_winners", "q_yield_traps")), ("trust", ("title",))):
+        off = {i["target"] for i in json.loads(read(PAGES / name / "page.json"))["visualInteractions"] if i["type"] == "NoFilter"}
+        assert {f"{name}_{t}" for t in targets} <= off
 
 
 def test_every_field_in_the_report_exists():

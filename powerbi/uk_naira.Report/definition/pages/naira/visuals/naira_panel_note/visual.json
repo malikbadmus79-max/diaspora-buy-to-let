@@ -3,11 +3,11 @@
   "name": "naira_panel_note",
   "position": {
     "x": 24,
-    "y": 290,
-    "z": 11000,
-    "height": 370,
-    "width": 216,
-    "tabOrder": 11000
+    "y": 292,
+    "z": 14000,
+    "height": 372,
+    "width": 208,
+    "tabOrder": 14000
   },
   "visual": {
     "visualType": "textbox",
@@ -23,7 +23,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
                       "fontSize": "9pt",
-                      "color": "#5A6270"
+                      "color": "#3F4A5A"
                     }
                   }
                 ]
@@ -35,7 +35,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#5A6270"
+                      "color": "#5F6B7A"
                     }
                   }
                 ]
@@ -47,7 +47,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#5A6270"
+                      "color": "#5F6B7A"
                     }
                   }
                 ]
@@ -55,11 +55,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "CBN official rate, monthly median. Bought June 2015, valued June 2026.",
+                    "value": "CBN official rate, monthly median. Bought June 2015, valued June 2026 (p).",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#5A6270"
+                      "color": "#5F6B7A"
                     }
                   }
                 ]
@@ -67,11 +67,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "The filters move the title, the total, the price in pounds and the table. The figures are for the typical (middle) area of your selection.",
+                    "value": "The filters move the headline, the total, the price in pounds and the table. The figures are for the typical (middle) area of your selection.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#5A6270"
+                      "color": "#5F6B7A"
                     }
                   }
                 ]

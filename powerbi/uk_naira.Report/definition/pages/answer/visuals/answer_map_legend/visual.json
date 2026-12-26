@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
   "name": "answer_map_legend",
   "position": {
-    "x": 920,
-    "y": 568,
-    "z": 14000,
-    "height": 98,
-    "width": 334,
-    "tabOrder": 14000
+    "x": 776,
+    "y": 172,
+    "z": 17000,
+    "height": 96,
+    "width": 176,
+    "tabOrder": 17000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,19 +19,19 @@
               {
                 "textRuns": [
                   {
-                    "value": "■ ",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "9pt",
-                      "color": "#D55E00"
-                    }
-                  },
-                  {
-                    "value": "6% or above, but real prices fell: 4 areas",
+                    "value": "⬤ ",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#1F2A44"
+                      "color": "#1D4F91"
+                    }
+                  },
+                  {
+                    "value": "Within 0.5pp, or above",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "9pt",
+                      "color": "#3F4A5A"
                     }
                   }
                 ]
@@ -39,19 +39,19 @@
               {
                 "textRuns": [
                   {
-                    "value": "■ ",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "9pt",
-                      "color": "#0B3C5D"
-                    }
-                  },
-                  {
-                    "value": "6% or above, real prices grew: no area",
+                    "value": "⬤ ",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#1F2A44"
+                      "color": "#6E9FD3"
+                    }
+                  },
+                  {
+                    "value": "0.5 to 1pp short",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "9pt",
+                      "color": "#3F4A5A"
                     }
                   }
                 ]
@@ -59,19 +59,19 @@
               {
                 "textRuns": [
                   {
-                    "value": "■ ",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "9pt",
-                      "color": "#4A90C2"
-                    }
-                  },
-                  {
-                    "value": "5 to 5.9%",
+                    "value": "⬤ ",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#1F2A44"
+                      "color": "#D6E4F3"
+                    }
+                  },
+                  {
+                    "value": "More than 1pp short",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "9pt",
+                      "color": "#3F4A5A"
                     }
                   }
                 ]
@@ -79,19 +79,19 @@
               {
                 "textRuns": [
                   {
-                    "value": "■ ",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "9pt",
-                      "color": "#C6DDEE"
-                    }
-                  },
-                  {
-                    "value": "Under 5%",
+                    "value": "⬤ ",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#1F2A44"
+                      "color": "#C2410C"
+                    }
+                  },
+                  {
+                    "value": "Yield trap",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "9pt",
+                      "color": "#3F4A5A"
                     }
                   }
                 ]
@@ -99,19 +99,19 @@
               {
                 "textRuns": [
                   {
-                    "value": "■ ",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "9pt",
-                      "color": "#D9DDE3"
-                    }
-                  },
-                  {
-                    "value": "No ONS rent",
+                    "value": "⬤ ",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#1F2A44"
+                      "color": "#E5E7EB"
+                    }
+                  },
+                  {
+                    "value": "No figure",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "9pt",
+                      "color": "#3F4A5A"
                     }
                   }
                 ]

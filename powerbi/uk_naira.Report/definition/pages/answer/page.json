@@ -77,6 +77,21 @@
       "type": "NoFilter"
     },
     {
+      "source": "answer_map",
+      "target": "answer_title",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_map",
+      "target": "answer_footer",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_map",
+      "target": "answer_map_names",
+      "type": "NoFilter"
+    },
+    {
       "source": "answer_near_misses",
       "target": "answer_zero",
       "type": "NoFilter"
@@ -89,6 +104,21 @@
     {
       "source": "answer_near_misses",
       "target": "answer_defaults",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_near_misses",
+      "target": "answer_title",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_near_misses",
+      "target": "answer_footer",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_near_misses",
+      "target": "answer_map_names",
       "type": "NoFilter"
     },
     {
@@ -107,6 +137,21 @@
       "type": "NoFilter"
     },
     {
+      "source": "answer_break_even",
+      "target": "answer_title",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_break_even",
+      "target": "answer_footer",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_break_even",
+      "target": "answer_map_names",
+      "type": "NoFilter"
+    },
+    {
       "source": "answer_defaults",
       "target": "answer_zero",
       "type": "NoFilter"
@@ -119,6 +164,21 @@
     {
       "source": "answer_defaults",
       "target": "answer_near_misses",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_defaults",
+      "target": "answer_title",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_defaults",
+      "target": "answer_footer",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_defaults",
+      "target": "answer_map_names",
       "type": "NoFilter"
     }
   ]

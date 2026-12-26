@@ -3,11 +3,11 @@
   "name": "trust_panel_note",
   "position": {
     "x": 24,
-    "y": 110,
-    "z": 8000,
+    "y": 112,
+    "z": 11000,
     "height": 556,
-    "width": 216,
-    "tabOrder": 8000
+    "width": 208,
+    "tabOrder": 11000
   },
   "visual": {
     "visualType": "textbox",
@@ -23,7 +23,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
                       "fontSize": "9pt",
-                      "color": "#5A6270"
+                      "color": "#3F4A5A"
                     }
                   }
                 ]
@@ -35,7 +35,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#5A6270"
+                      "color": "#5F6B7A"
                     }
                   }
                 ]
@@ -43,11 +43,23 @@
               {
                 "textRuns": [
                   {
-                    "value": "How to read a status",
+                    "value": " ",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "9pt",
+                      "color": "#5F6B7A"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Limits",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
                       "fontSize": "9pt",
-                      "color": "#5A6270"
+                      "color": "#3F4A5A"
                     }
                   }
                 ]
@@ -55,11 +67,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Pass: every cell is within a limit set before the check was run. Only M1 passed as a blind test. The figures behind the other six passes had been seen before.",
+                    "value": "1. Rents are ONS averages for all current tenancies, usually below the rent on a new let.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#5A6270"
+                      "color": "#5F6B7A"
                     }
                   }
                 ]
@@ -67,11 +79,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Fail-explained: the cause is known.",
+                    "value": "2. Voids of 20% and the £1,500 flat charge are assumptions, the same in every area.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#5A6270"
+                      "color": "#5F6B7A"
                     }
                   }
                 ]
@@ -79,11 +91,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Fail-partly explained: part of the cause is known.",
+                    "value": "3. Net yield is before ground rent, repairs, insurance, mortgage interest and tax.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#5A6270"
+                      "color": "#5F6B7A"
                     }
                   }
                 ]
@@ -91,11 +103,47 @@
               {
                 "textRuns": [
                   {
-                    "value": "Fail-unexplained: to be checked again on the next data release.",
+                    "value": "4. Interest cover uses the chosen rate, not a stressed one.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
-                      "color": "#5A6270"
+                      "color": "#5F6B7A"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "5. Growth is not adjusted for the mix of homes sold.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "9pt",
+                      "color": "#5F6B7A"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "6. In most affordable flat markets, prices fell in real terms.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "9pt",
+                      "color": "#5F6B7A"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "7. City of London and Isles of Scilly have no ONS rent.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "9pt",
+                      "color": "#5F6B7A"
                     }
                   }
                 ]

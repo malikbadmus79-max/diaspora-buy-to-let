@@ -9,7 +9,7 @@ The Power BI report in [powerbi/](../powerbi). Metric rules are in [power_bi_not
 3. Press **Refresh now** in the yellow bar. The project files hold no data, so every page is empty until then.
 4. If asked for a sign-in, choose **Windows** and **Use my current credentials**. If asked about an encrypted connection, accept: the server is this computer.
 
-**Close other large programs before refreshing.** On this PC a refresh took from half a minute to a minute and a half, with under 1 GB of memory free.
+**Close other large programs before refreshing.** On this PC a refresh took from half a minute to more than two minutes, with under 1 GB of memory free. If a refresh stops with "insufficient system memory in resource pool", press **Refresh now** again.
 
 To use another server, change the parameters `Server` and `Database` under **Transform data**.
 
@@ -21,12 +21,13 @@ All pages are 1280 x 720. The header, page buttons, title, left panel, footer an
 
 | Page | Title | Visuals | Left panel |
 |---|---|---|---|
-| **1. Answer** | The headline sentence | Big 0, near misses, what has to give, map, defaults used (5) | Defaults used. **No sliders** |
+| **1. Answer** | The headline sentence | Big 0, near misses as bars, what has to give, map, defaults used (5) | Big 0 and defaults used. **No sliders** |
 | **2. Screener** | Areas passing at the chosen settings, and the closest | 4 cards, shortlist of 14 (5) | Home type, 7 sliders, reset |
-| **3. Trade-offs** | How many markets have both yield and growth | Scatter, its name layer, 4 corner labels with counts (6) | Home type, 4 sliders, reset |
-| **4. Naira lens** | 8.7×, of which 5.96× is the exchange rate | 4 cards, exchange-rate line, areas (6), and a grey Lagos note | Home type, region, authority |
+| **3. Trade-offs** | How many markets have both yield and growth | Scatter, its name layer, 4 corner labels with counts, nearest the winners box (7) | Home type, 4 sliders, reset |
+| **4. Naira lens** | 8.7×, of which 5.96× is the exchange rate | 4 cards, three of them as an equation, exchange-rate line, areas (6), and a grey Lagos note | Home type, region, authority |
 | **5. Area deep dive** | Real price change for the area | 4 cards, index lines, sales columns, table with flags (7) | Back, home type as text, yield needed, margin, cover, duty, settings in use |
-| **6. Trust & method** | How many checks pass and fail | 15 checks, data as of, limits, credits (4) | Defaults note, how to read a status |
+| **6. Trust & method** | How many checks pass and fail | 4 status tiles, 15 checks, data as of (6), credits | Defaults note, limits |
+| **7. Area tooltip** | Pop-up, 320 x 200 | Area, home type, price, net yield, real growth, status | None. Hidden page |
 
 - **Page 1 never moves.** It reads the default results straight from SQL (`headline_default`, `near_miss_default`, `break_even_default`). The map uses the measures, but no slider reaches this page.
 - **Near misses:** the page shows the closest 8 of 16.
@@ -34,20 +35,23 @@ All pages are 1280 x 720. The header, page buttons, title, left panel, footer an
 - **Winners, Yield traps, Growth plays and Avoid** are labels for the four corners of the chart. They sort areas by two screens and are not advice; the page says so.
 - **Trade-offs ignores budget and mortgage cover.** An area can be a Winner there and still fail the Screener.
 - **Opened without an area,** page 5 shows only "Open from the Screener: right-click an area, then Drill through". The page tab is hidden in the reading view and in a published report. Desktop still shows it, with a crossed-out eye, while you edit.
-- **Drilling from the map** passes the area but no home type, so the yield and cash cards say "One home type only". From the shortlist and the scatter both are passed.
+- **Drilling from the map** passes the area but no home type, so the yield and cash cards show "-" and say "needs one home type". From the shortlist and the scatter both are passed.
 - **Provisional periods** are marked (p), and the badge on every page says what that covers.
 - **Screener, when an area passes:** the second card changes from "Closest gap" to "Best margin", and the table says "Clears by". Both are measured against the net yield needed. That equals the threshold unless interest cover asks for more.
-- **Clicking a row or a dot** does not change the titles and counts on the Screener, Trade-offs and Trust pages.
+- **Clicking a row, a dot or a bar** does not change the titles, counts or other charts on the Screener, Trade-offs and Trust pages.
+- **Titles are in two lines.** The first sentence is large and the rest is small below it, because the full sentence does not fit at 16pt.
+- **Nearest the winners box** adds the points short on net yield to the points short on real growth. A shorter bar is nearer.
+- **Pop-up page:** the map, the scatter and the two bar charts show it when you point at an area. On the map it describes the home type with the best net yield.
 - **Naira lens filters** move the title, the total, the price in pounds and the table. The exchange-rate part and the £180,000 card are the same for every area.
 - **Names on the Trade-offs chart:** yield traps (the 10 highest), the 8 highest yields, and Westminster, Salford and Middlesbrough. All other dots are named when you point at them. Power BI cannot take scatter labels from a measure, so a second, label-only scatter sits behind the first.
-- **Line names on the deep dive** are moved apart when two lines end close together. Pop-up values are off on that chart, because they would list the label positions as if they were data.
+- **Line names on the deep dive** are at 2015 and the last point only. When lines end close together Power BI leaves a name out, so the chart also has a legend and its subtitle gives all three values.
 
 ## 3. Model
 
 - **Source:** 16 of the 27 `pbi` views, imported with Windows authentication. No other schema is read.
 - **Rows:** `la_yield` is the largest, with 19,080. No single sales are imported.
 - **Relationships:** 7, all one-to-many and single direction. Auto date/time is off.
-- **112 measures**, all in `_Measures`, in one folder per page.
+- **153 measures**, all in `_Measures`, in one folder per page.
 - **Sliders** are 7 `GENERATESERIES` tables linked to nothing. A measure reads each with `SELECTEDVALUE(..., default)`. Defaults, limits and steps come from [dashboard_settings.json](dashboard_settings.json).
 - **From SQL, fixed:** median price, rent, stamp duty, real growth, sample flags. **In DAX, moves with the sliders:** net yield, interest cover, cash needed, result, gap to pass.
 
@@ -76,19 +80,27 @@ All pages are 1280 x 720. The header, page buttons, title, left panel, footer an
 | Size | 0.1 MB |
 | Licence | Open Government Licence v3.0. Source: Office for National Statistics. Contains OS data © Crown copyright and database right 2026 |
 
-**Colour** is the best net yield of any single home type in the area, at the defaults:
+**Colour** is the gap between 6% and the best net yield of any single home type in the area, at the defaults:
 
-| Colour | Meaning | Areas now |
-|---|---|---|
-| Orange | 6% or above, but real prices fell | Middlesbrough, Newcastle upon Tyne, Sunderland, County Durham |
-| Dark blue | 6% or above, real prices grew | None |
-| Mid blue | 5 to 5.9% | |
-| Light blue | Under 5% | |
-| Grey | No ONS rent | City of London, Isles of Scilly |
+| Colour | Meaning |
+|---|---|
+| Dark blue `#1D4F91` | Within 0.5pp, or above 6% with real growth. None is above 6% now |
+| Mid blue `#6E9FD3` | 0.5 to 1pp short |
+| Light blue `#D6E4F3` | More than 1pp short |
+| Orange `#C2410C` | Yield trap: 6% or above, but real prices fell. Now County Durham, Middlesbrough, Newcastle upon Tyne and Sunderland |
+| Grey `#E5E7EB` | No ONS rent: City of London, Isles of Scilly |
 
 **Shape map** is still listed as a preview feature in this version of Desktop. The map draws without switching it on. The switch is only needed to add a new map by hand (File > Options > Preview features > Shape map visual).
 
-## 5. Tests
+## 5. Look
+
+Colours, type sizes and spacing are in the report theme (`theme_uk_naira.json`) and at the top of `tools/pbip_report.py`. The script writes both, and the £₦ monogram.
+
+- **One accent**, `#1D4F91`. Orange is only for yield traps. Status colours always come with an icon and the word.
+- **Bars behind table numbers** use `#A9C1E0`, a light tint of the accent, so that the numbers stay readable. Provisional sales bars use the same tint.
+- **Nothing is smaller than 9pt.** The tables on Answer and Trust use 9pt, not 10pt, to fit without scrolling.
+
+## 6. Tests
 
 | Check | Command |
 |---|---|
@@ -97,7 +109,7 @@ All pages are 1280 x 720. The header, page buttons, title, left panel, footer an
 
 `check_expected.py` loads the model into a temporary copy of the engine that comes with Power BI Desktop and runs the real measures. It does not need Desktop to be open. It writes [expected_values.md](expected_values.md), including the figures for screenshots at the defaults and in two stressed states.
 
-## 6. Change it
+## 7. Change it
 
 The files in `powerbi/` are written by a script. **Changes made in Desktop are lost the next time the script runs.**
 
@@ -107,8 +119,10 @@ The files in `powerbi/` are written by a script. **Changes made in Desktop are l
 
 After changing `dashboard_settings.json`, run `python src/load_settings.py` first.
 
-## 7. Known limits
+## 8. Known limits
 
-- **Fixed text:** some chart titles hold figures that would need editing after new data: "0.12 to 0.71pp", "₦306 to ₦1,822", "£180,000 in naira", the 318, the map title, and the "4 areas" and "no area" in its legend.
+- **Fixed text:** some titles hold figures that would need editing after new data: "0.12 to 0.71pp", "terraced homes", "₦306 to ₦1,822", "£180,000 in naira", the 318 and the map title.
 - **Scatter names:** they are placed to stay clear of each other at the defaults for terraced homes. At other settings, names of areas that lie close together can touch.
 - **Shortlist:** it shows the closest 14 within budget and with real growth, passing or not.
+- **Speed:** on this PC, with about 0.75 GB of memory free, most visuals draw in under 0.7 seconds. The Screener table takes 1.0 to 1.2 seconds, and the first draw of Trade-offs about 1.2. Of the table's time, about 0.15 seconds comes from the grey bars in Gap to pass.
+- **Long names** in "Nearest the winners box" are cut after 21 letters. The pop-up shows them in full.

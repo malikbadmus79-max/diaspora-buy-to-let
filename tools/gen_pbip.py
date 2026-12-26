@@ -79,7 +79,7 @@ def write_model() -> None:
     d = SM / "definition"
     wjson(SM / "definition.pbism", {"version": "4.2", "settings": {}})
     platform(SM, "SemanticModel")
-    write(d / "database.tmdl", "database\n\tcompatibilityLevel: 1600\n")
+    write(d / "database.tmdl", "database\n\tcompatibilityLevel: 1601\n")
     names = [*TABLES, *SLIDERS, "Quadrant", "_Measures"]
     write(d / "model.tmdl", "model Model\n\tculture: en-GB\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\tdiscourageImplicitMeasures\n\tsourceQueryCulture: en-GB\n"
           "\tmaxParallelismPerRefresh: 1\n\tdataAccessOptions\n\t\tlegacyRedirects\n\t\treturnErrorValuesAsNull\n\nannotation __PBI_TimeIntelligenceEnabled = 0\n\n"
@@ -118,8 +118,8 @@ def write_model() -> None:
     table_file("Quadrant", body + calculated("Quadrant", f'DATATABLE ( "order", INTEGER, "Quadrant", STRING, {{ {rows} }} )'), "The four quadrants of the Trade-offs chart. Not related to any table.")
     body = ""
     for name, folder, fmt, desc, dax, hidden in MEASURES:
-        body += f"\t/// {desc}\n\tmeasure {q(name)} =\n{tabs(dax, 4)}\n" + (f"\t\tformatString: {fmt_string(fmt)}\n" if fmt else "") + ("\t\tisHidden\n" if hidden else "")
-        body += f"\t\tdisplayFolder: {folder}\n\t\tlineageTag: {tag('_Measures', name)}\n\n"
+        body += f"\t/// {desc}\n\tmeasure {q(name)} =\n{tabs(dax, 4)}\n" + (f"\t\tformatString: {fmt_string(fmt)}\n" if isinstance(fmt, str) else "") + ("\t\tisHidden\n" if hidden else "")
+        body += f"\t\tdisplayFolder: {folder}\n\t\tlineageTag: {tag('_Measures', name)}\n\n" + (f"\t\tformatStringDefinition = {fmt[1]}\n\n" if isinstance(fmt, tuple) else "")
     body += column("_Measures", "Placeholder", "string", "Placeholder", {"hidden": 1}) + "\n"
     table_file("_Measures", body + "\tpartition _Measures = m\n\t\tmode: import\n\t\tsource =\n" + tabs("let\n    Source = #table(type table [Placeholder = text], {})\nin\n    Source", 4) + "\n",
                "Home of every measure. No data.")

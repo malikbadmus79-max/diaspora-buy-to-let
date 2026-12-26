@@ -5,7 +5,7 @@
     "x": 0,
     "y": 0,
     "z": 1000,
-    "height": 44,
+    "height": 48,
     "width": 1280,
     "tabOrder": 1000
   },
@@ -40,7 +40,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1F2A44'"
+                      "Value": "'#0F1E33'"
                     }
                   }
                 }

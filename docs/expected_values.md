@@ -2,7 +2,7 @@
 
 Written by `python tools/check_expected.py`. Do not edit by hand. The script runs the real measures of the Power BI model, outside Power BI Desktop, and compares them with the values below and with SQL.
 
-**Last run: 62 of 62 checks pass.**
+**Last run: 80 of 80 checks pass.**
 
 
 ## Defaults
@@ -62,17 +62,21 @@ Written by `python tools/check_expected.py`. Do not edit by hand. The script run
 |---|---|---|---|
 | Different rows out of 1,272: defaults | 0 | 0 | OK |
 | Areas passing: defaults | 0 | 0 | OK |
+| Faster shortlist result that differs from the full one, 93 rows: defaults | 0 | 0 | OK |
 | Different rows out of 1,272: voids and management 10, rent uplift 5, net yield threshold 5, mortgage rate 4.25, budget 250,000 | 0 | 0 | OK |
 | Areas passing: voids and management 10, rent uplift 5, net yield threshold 5, mortgage rate 4.25, budget 250,000 | 96 | 96 | OK |
+| Faster shortlist result that differs from the full one, 251 rows: voids and management 10, rent uplift 5, net yield threshold 5, mortgage rate 4.25, budget 250,000 | 0 | 0 | OK |
 | Different rows out of 1,272: voids and management 25, flat service charge 800, loan to value 60, mortgage rate 7 | 0 | 0 | OK |
 | Areas passing: voids and management 25, flat service charge 800, loan to value 60, mortgage rate 7 | 0 | 0 | OK |
+| Faster shortlist result that differs from the full one, 93 rows: voids and management 25, flat service charge 800, loan to value 60, mortgage rate 7 | 0 | 0 | OK |
 | Different rows out of 1,272: voids and management 0, rent uplift 10, net yield threshold 4, loan to value 80, mortgage rate 3, flat service charge 0, budget 1,000,000 | 0 | 0 | OK |
 | Areas passing: voids and management 0, rent uplift 10, net yield threshold 4, loan to value 80, mortgage rate 3, flat service charge 0, budget 1,000,000 | 240 | 240 | OK |
+| Faster shortlist result that differs from the full one, 635 rows: voids and management 0, rent uplift 10, net yield threshold 4, loan to value 80, mortgage rate 3, flat service charge 0, budget 1,000,000 | 0 | 0 | OK |
 | Near misses where the measure differs from the SQL view | 0 | 0 | OK |
 | Break-even shown: Voids and management | 18.41%, 12.01% | 18.41%, 12.01% | OK |
 | Break-even shown: Net yield threshold | 5.88%, 5.45% | 5.88%, 5.45% | OK |
 | Break-even shown: Rent uplift | 1.98%, 9.98% | 1.98%, 9.98% | OK |
-| Break-even shown: rate and budget | No value is enough | No value is enough | OK |
+| Break-even shown: rate and budget | No value | No value | OK |
 
 ## Round 1 changes
 
@@ -86,12 +90,31 @@ Written by `python tools/check_expected.py`. Do not edit by hand. The script run
 | Names on the Trade-offs chart, Terraced | Blackpool, Boston, Burnley, County Durham, Mansfield, Middlesbrough, Newcastle upon Tyne, Salford, Stoke-on-Trent, Westminster | Blackpool, Boston, Burnley, County Durham, Mansfield, Middlesbrough, Newcastle upon Tyne, Salford, Stoke-on-Trent, Westminster | OK |
 | Orange areas on the map | County Durham, Middlesbrough, Newcastle upon Tyne, Sunderland | County Durham, Middlesbrough, Newcastle upon Tyne, Sunderland | OK |
 | All of them in the North East | {'North East'} | {'North East'} | OK |
-| Areas at 6% or above that are not orange | 0 | 0 | OK |
 | Screener card with 1 passing | +0.02pp | +0.02pp | OK |
 | Naira multipliers with no filter equal SQL | [8.712375, 1.461538] | [8.712375, 1.461538] | OK |
 | Naira title follows the filters | In naira, a typical terraced home in Burnley bought in June 2015 is worth 10.8× | In naira, a typical terraced home in Burnley bought in June 2015 is worth 10.8× | OK |
 | Lagos note | Lagos asking prices range ₦94m to ₦1,658m. Not comparable with sold prices. | Lagos asking prices range ₦94m to ₦1,658m. Not comparable with sold prices. | OK |
 | Data and measure texts with an asterisk, semicolon or em dash | 0 | 0 | OK |
+
+## Round 2 changes
+
+| Check | Expected | Got | |
+|---|---|---|---|
+| Areas in each map colour, against SQL | {'falling': 4, 'clear': 9, 'near': 29, 'low': 274, 'none': 2} | {'low': 274, 'near': 29, 'clear': 9, 'falling': 4, 'none': 2} | OK |
+| Areas at 6% or above that are not orange, from SQL | 0 | 0 | OK |
+| Names on the map | Yield traps: County Durham, Middlesbrough, Newcastle upon Tyne, Sunderland | Yield traps: County Durham, Middlesbrough, Newcastle upon Tyne, Sunderland | OK |
+| Two-line headline uses the approved words | After costs (20% voids and management, £1,500 service charge for flats), no area in England & Wales reaches a 6% net yield with real price growth, at any budget or mortgage rate. Closest miss: Mansfield terraced, at 5.88%. | After costs (20% voids and management, £1,500 service charge for flats), no area in England & Wales reaches a 6% net yield with real price growth, at any budget or mortgage rate. Closest miss: Mansfield terraced, at 5.88%. | OK |
+| Naira title: two lines equal the full sentence | In naira, a typical home bought in June 2015 is worth 8.7× as much, of which 5.96× is the exchange rate alone. Exchange-rate effect, not a real return | In naira, a typical home bought in June 2015 is worth 8.7× as much, of which 5.96× is the exchange rate alone. Exchange-rate effect, not a real return | OK |
+| Screener title: two lines equal the full sentence | No local authority passes at these settings. Closest: Mansfield terraced, 0.12pp short of the net yield needed | No local authority passes at these settings. Closest: Mansfield terraced, 0.12pp short of the net yield needed | OK |
+| Long Naira title breaks before the exchange rate, and keeps St. Helens whole | True | True | OK |
+| The quick pick of the nearest eight gives the same areas as the full order | ['Mansfield', 'Burnley', 'Stoke-on-Trent', 'Preston', 'North East Lincolnshire', 'Leeds', 'Lincoln', 'Newcastle-under-Lyme'] | ['Mansfield', 'Burnley', 'Stoke-on-Trent', 'Preston', 'North East Lincolnshire', 'Leeds', 'Lincoln', 'Newcastle-under-Lyme'] | OK |
+| Nearest the winners box, Terraced, against SQL | Mansfield 0.12, Burnley 0.14, Stoke-on-Trent 0.31, Preston 0.51, North East Lincolnshire 0.54, Leeds 0.58, Lincoln 0.60, Newcastle-under-Lyme 0.67 | Mansfield 0.12, Burnley 0.14, Stoke-on-Trent 0.31, Preston 0.51, North East Lincolnshire 0.54, Leeds 0.58, Lincoln 0.60, Newcastle-under-Lyme 0.67 | OK |
+| Status tiles | [7, 6, 1, 1] | [7, 6, 1, 1] | OK |
+| Tooltip, Burnley terraced | ['Burnley', 'Terraced', '£100,000', '5.86%', '+29.8%', '✕ Fails: yield'] | ['Burnley', 'Terraced', '£100,000', '5.86%', '+29.8%', '✕ Fails: yield'] | OK |
+| Tooltip on the map uses the best home type, Middlesbrough | ['Middlesbrough', 'Terraced', '7.07%', '✕ Fails: growth'] | ['Middlesbrough', 'Terraced', '7.07%', '✕ Fails: growth'] | OK |
+| Tooltip without a rent, City of London | ['City of London', 'No figure'] | ['City of London', 'No figure'] | OK |
+| Line labels in Burnley: 2015, 2020 and the last point | [['100', None, None], [None, None, None], ['Price 182', 'Rent 142', 'CPIH 140']] | [['100', None, None], [None, None, None], ['Price 182', 'Rent 142', 'CPIH 140']] | OK |
+| Shorter gap gives a longer bar | True | True | OK |
 
 ## Small samples
 

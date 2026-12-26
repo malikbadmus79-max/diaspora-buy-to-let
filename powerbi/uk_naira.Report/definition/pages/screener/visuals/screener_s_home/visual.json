@@ -4,10 +4,10 @@
   "position": {
     "x": 24,
     "y": 108,
-    "z": 8000,
-    "height": 50,
-    "width": 216,
-    "tabOrder": 8000
+    "z": 11000,
+    "height": 48,
+    "width": 208,
+    "tabOrder": 11000
   },
   "visual": {
     "visualType": "slicer",
@@ -70,7 +70,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#5A6270'"
+                      "Value": "'#3F4A5A'"
                     }
                   }
                 }
@@ -79,14 +79,14 @@
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segoe UI'"
+                  "Value": "'Segoe UI Semibold'"
                 }
               }
             },
             "textSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "10D"
                 }
               }
             }
@@ -101,7 +101,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1F2A44'"
+                      "Value": "'#1A2433'"
                     }
                   }
                 }
