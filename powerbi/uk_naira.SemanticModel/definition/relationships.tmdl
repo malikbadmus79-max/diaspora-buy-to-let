@@ -1,0 +1,27 @@
+relationship c53c3774-b504-5204-beb3-d29c08b68195
+	fromColumn: Screener.geography_key
+	toColumn: 'Local authority'.geography_key
+
+relationship b0e8f775-8bbe-53f4-bf10-3a6e32a063a8
+	fromColumn: Screener.property_type_key
+	toColumn: 'Home type'.property_type_key
+
+relationship a5dba3e3-7e89-56b1-a635-61ee50ed842f
+	fromColumn: 'Area history'.geography_key
+	toColumn: 'Local authority'.geography_key
+
+relationship e9881636-bd85-5cd6-905f-3cf991e1b311
+	fromColumn: 'Area history'.period_key
+	toColumn: Period.period_key
+
+relationship fb4ee902-29cb-5ecc-98bb-02d4b37771f7
+	fromColumn: 'Naira lens'.geography_key
+	toColumn: 'Local authority'.geography_key
+
+relationship 759df0c2-32b6-5b97-95fe-e20bc0e0afc1
+	fromColumn: 'Near miss default'.geography_key
+	toColumn: 'Local authority'.geography_key
+
+relationship 0d8ceede-4a99-572f-becd-88d0436a7dde
+	fromColumn: 'Near miss default'.property_type_key
+	toColumn: 'Home type'.property_type_key

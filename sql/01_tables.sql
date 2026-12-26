@@ -167,6 +167,17 @@ CREATE TABLE agg.sale_summary (
     mean_price_gbp    decimal(14,2) NOT NULL,
     CONSTRAINT pk_sale_summary PRIMARY KEY (period_type, period_key, geography_key, property_type_key, build_type));
 
+-- One row per screener period, local authority and home type: the sales, median and 12-month rent behind every dashboard page.
+-- Stored so that Power BI can refresh when the PC is short of memory. Filled by etl.refresh_window. No setting is applied here
+CREATE TABLE agg.la_period_input (
+    period_key        int           NOT NULL,
+    geography_key     int           NOT NULL CONSTRAINT fk_la_input_geography REFERENCES dw.dim_geography,
+    property_type_key smallint      NOT NULL CONSTRAINT fk_la_input_type REFERENCES dw.dim_property_type,
+    sale_count        int           NOT NULL,
+    median_price_gbp  decimal(12,1) NULL,
+    annual_rent_gbp   decimal(12,2) NULL,   -- only when all 12 months have a rent
+    CONSTRAINT pk_la_period_input PRIMARY KEY (period_key, geography_key, property_type_key));
+
 -- One row: the last day any dashboard page covers. Loaded from docs/dashboard_settings.json by src/load_settings.py
 CREATE TABLE dw.report_window (
     only_row    tinyint NOT NULL CONSTRAINT pk_report_window PRIMARY KEY CONSTRAINT ck_report_window CHECK (only_row = 1),

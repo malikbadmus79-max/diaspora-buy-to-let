@@ -115,7 +115,7 @@ The snapshot versions (v1 and v2) from the earlier plan are withdrawn. The windo
 |---|---|---|
 | HM Land Registry Price Paid Data | OGL v3.0, with limits on address fields | Contains HM Land Registry data © Crown copyright and database right 2021. This data is licensed under the Open Government Licence v3.0. |
 | UK House Price Index | OGL v3.0 | Contains HM Land Registry data © Crown copyright and database right 2020. This data is licensed under the Open Government Licence v3.0. |
-| ONS (PIPR, earnings ratios, CPIH, postcode lookup) | OGL v3.0 | Source: Office for National Statistics licensed under the Open Government Licence v.3.0. Contains OS data © Crown copyright and database right 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026. |
+| ONS (PIPR, earnings ratios, CPIH, postcode lookup, boundaries) | OGL v3.0 | Source: Office for National Statistics licensed under the Open Government Licence v.3.0. Contains OS data © Crown copyright and database right 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026. |
 | English Housing Survey (Ministry of Housing, Communities and Local Government) | OGL v3.0 | Contains public sector information licensed under the Open Government Licence v3.0. |
 | Nigeria Property Centre | CC BY 4.0 | Series name, month, "Nigeria Property Centre", link to the page used, link to the [licence](https://creativecommons.org/licenses/by/4.0/), and a note that figures were converted or averaged |
 | Central Bank of Nigeria | No reuse terms found | "Exchange rates: Central Bank of Nigeria; monthly medians calculated by this project". The daily series is not republished |
@@ -134,7 +134,7 @@ The years 2020 and 2021 are those in HM Land Registry's own wording.
 
 ## 8. Out of scope
 
-- Investment, tax, legal or mortgage advice, and any "buy" or "avoid" label
+- Investment, tax, legal or mortgage advice, and any "buy" or "sell" label. "Avoid" on the Trade-offs page is the name of one corner of a chart (low yield, falling real prices), with a note that the labels are not advice
 - Scotland and Northern Ireland
 - Addresses, postcodes or single sales in any output
 - Yields after every cost (repairs, insurance, ground rent), income tax, capital gains tax, and price forecasts

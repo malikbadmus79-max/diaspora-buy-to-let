@@ -401,3 +401,14 @@ def test_headlines_in_the_report(db):
         no_growth = passing(db, "has_data * within_budget * meets_yield * meets_cover = 1", **change)
         row = next(line for line in text.splitlines() if line.startswith(f"| {label} |"))
         assert [int(x.strip(" *")) for x in row.split("|")[2:5]] == [every, duty, no_growth], label
+
+
+def test_stored_screener_inputs_are_up_to_date(db):
+    """agg.la_period_input must hold exactly what the sales summary and the rents give now. If this fails, run EXEC etl.refresh_window."""
+    now = """SELECT p.period_key, g.geography_key, t.k, ISNULL(s.sale_count, 0), s.median_price_gbp,
+            (SELECT IIF(COUNT(*) = 12, SUM(f.rent_per_month_gbp), NULL) FROM dw.fact_rent_pipr f WHERE f.geography_key = g.geography_key AND f.property_type_key = t.k AND f.bedrooms = 'all'
+             AND f.date_key / 100 BETWEEN YEAR(p.first_month) * 100 + MONTH(p.first_month) AND YEAR(p.last_month) * 100 + MONTH(p.last_month))
+        FROM agg.report_period p JOIN dw.dim_geography g ON g.geography_level = 'local authority' CROSS JOIN (VALUES (1), (2), (3), (4), (6)) t(k)
+        LEFT JOIN agg.sale_summary s ON s.period_type = p.period_type AND s.period_key = p.period_key AND s.geography_key = g.geography_key AND s.property_type_key = t.k AND s.build_type = 'A'"""
+    stored = rows(db, "SELECT period_key, geography_key, property_type_key, sale_count, median_price_gbp, annual_rent_gbp FROM agg.la_period_input")
+    assert len(stored) == 19080 and set(stored) == set(rows(db, now))

@@ -1,0 +1,23 @@
+/// What-if slider. Default 1500. Not related to any table.
+table 'Flat service charge (£ a year)'
+	lineageTag: aeed05c8-8123-5b31-9850-cad681fa7abb
+
+	column 'Flat service charge (£ a year)'
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 5c358fb6-38c9-5852-a5b9-1e500acf453b
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+
+	partition 'Flat service charge (£ a year)' = calculated
+		mode: import
+		source =
+				GENERATESERIES ( CURRENCY ( 0 ), CURRENCY ( 6000 ), CURRENCY ( 100 ) )

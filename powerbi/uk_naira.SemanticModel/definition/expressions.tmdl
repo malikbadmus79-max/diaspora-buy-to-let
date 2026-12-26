@@ -1,0 +1,12 @@
+/// SQL Server instance. Windows authentication only.
+expression Server = "localhost\SQLEXPRESS" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 2d995323-ff3e-5f89-a279-c414f53d8d84
+
+	annotation PBI_ResultType = Text
+
+/// Database name.
+expression Database = "uk_lagos" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 2ef43a75-944e-5a29-8355-52e599df543b
+
+	annotation PBI_ResultType = Text
+

@@ -1,0 +1,23 @@
+/// What-if slider. Default 5.5. Not related to any table.
+table 'Mortgage rate (%)'
+	lineageTag: 48aa8c39-5279-592e-83bd-81a5de138926
+
+	column 'Mortgage rate (%)'
+		dataType: decimal
+		formatString: 0.00
+		lineageTag: 8dac7f2b-de30-5364-be6e-246c0c07ede4
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+
+	partition 'Mortgage rate (%)' = calculated
+		mode: import
+		source =
+				GENERATESERIES ( CURRENCY ( 2 ), CURRENCY ( 12 ), CURRENCY ( 0.25 ) )

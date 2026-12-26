@@ -1,0 +1,28 @@
+/// The four quadrants of the Trade-offs chart. Not related to any table.
+table Quadrant
+	lineageTag: 8e8e3d4e-3672-5392-9aec-72e57d741175
+
+	column Quadrant
+		dataType: string
+		lineageTag: 2556be69-aa63-594a-85f6-baf9a3ca0a81
+		summarizeBy: none
+		sourceColumn: [Quadrant]
+		sortByColumn: order
+
+		annotation SummarizationSetBy = User
+
+
+	column order
+		dataType: int64
+		isHidden
+		lineageTag: 4397a42d-8a6d-5c37-a9a8-8ca486064dd6
+		summarizeBy: none
+		sourceColumn: [order]
+
+		annotation SummarizationSetBy = User
+
+
+	partition Quadrant = calculated
+		mode: import
+		source =
+				DATATABLE ( "order", INTEGER, "Quadrant", STRING, { { 1, "Winners" }, { 2, "Yield traps" }, { 3, "Growth plays" }, { 4, "Avoid" } } )

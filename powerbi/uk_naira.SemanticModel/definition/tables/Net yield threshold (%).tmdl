@@ -1,0 +1,23 @@
+/// What-if slider. Default 6. Not related to any table.
+table 'Net yield threshold (%)'
+	lineageTag: 4d91251f-fd5f-5221-a731-2eb39a1b191e
+
+	column 'Net yield threshold (%)'
+		dataType: decimal
+		formatString: 0.00
+		lineageTag: 1aaa37da-3f45-5250-8f77-20c87626ed99
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+
+	partition 'Net yield threshold (%)' = calculated
+		mode: import
+		source =
+				GENERATESERIES ( CURRENCY ( 2 ), CURRENCY ( 12 ), CURRENCY ( 0.01 ) )

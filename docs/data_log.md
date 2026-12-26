@@ -18,3 +18,6 @@ Decisions and events about how data is handled. Files, hashes and pull dates are
 | 25 Dec 2026 | Service charge for flats: £1,500 a year, the median in the English Housing Survey 2023-24 | One national assumption, which a reader can change. No reliable figure for landlords, Wales or single authorities was found |
 | 25 Dec 2026 | Naira figures are not adjusted for inflation in Nigeria | The CPI was rebased to 2024, and no official linked series for 2015 to 2026 was found |
 | 25 Dec 2026 | Default settings changed on review: 119 areas in `3628cac`, 0 in `3aee0ec` | How the defaults were set is explained in [phase5a_result.md](phase5a_result.md). Unchanged since |
+| 26 Dec 2026 | Local authority boundaries for the map: ONS, May 2023, ultra-generalised (BUC) | Open Government Licence v3.0. The 318 codes match ours exactly. Steps in [report_spec.md](report_spec.md#4-map) |
+| 26 Dec 2026 | A Power BI refresh stopped and waited while the PC was short of memory: some views asked SQL Server for more than it could give | The inputs of the screener are now stored in `agg.la_period_input`, rebuilt by `etl.refresh_window`. Every view returns the same rows as before |
+| 26 Dec 2026 | Finer slider steps: voids 0.05, net yield threshold and rent uplift 0.01 | So that a reader can reach the break-even values. Defaults and ranges are unchanged |

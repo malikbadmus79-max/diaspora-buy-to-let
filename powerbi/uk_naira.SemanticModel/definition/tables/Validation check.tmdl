@@ -1,0 +1,80 @@
+/// pbi.validation_check
+table 'Validation check'
+	lineageTag: bd0d2964-5cb3-5da9-bc0b-f28dbc2eb215
+
+	column Check
+		dataType: string
+		lineageTag: f9499ffe-1578-5f8d-8117-d4d1ec78712b
+		summarizeBy: none
+		sourceColumn: check_id
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+
+	column sort_order
+		dataType: int64
+		isHidden
+		lineageTag: 4c39a37c-e5aa-5c23-8352-5c9f4e6395ca
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+
+	column 'What is compared'
+		dataType: string
+		lineageTag: 03d5a6f8-74c3-5b2b-981f-5e6c527aeb12
+		summarizeBy: none
+		sourceColumn: title
+
+		annotation SummarizationSetBy = User
+
+
+	column Tolerance
+		dataType: string
+		lineageTag: 5d0e460b-7439-5a3b-916f-37e6a28f30f2
+		summarizeBy: none
+		sourceColumn: tolerance
+
+		annotation SummarizationSetBy = User
+
+
+	column Status
+		dataType: string
+		lineageTag: 9d97aca8-7272-5723-91c2-536e69716171
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+
+	column Cells
+		dataType: int64
+		formatString: #,0
+		lineageTag: e588197d-affc-529c-aa30-7f29bff883e0
+		summarizeBy: none
+		sourceColumn: cells
+
+		annotation SummarizationSetBy = User
+
+
+	column Outside
+		dataType: int64
+		formatString: #,0
+		lineageTag: b35649bf-23c4-5b33-81b1-2dd5c03d8631
+		summarizeBy: none
+		sourceColumn: cells_outside
+
+		annotation SummarizationSetBy = User
+
+
+	partition 'Validation check' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database, [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "pbi", Item = "validation_check"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"check_id", "sort_order", "title", "tolerance", "status", "cells", "cells_outside"})
+				in
+				    Columns

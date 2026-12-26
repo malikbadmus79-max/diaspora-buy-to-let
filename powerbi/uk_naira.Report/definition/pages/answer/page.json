@@ -1,0 +1,125 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "answer",
+  "displayName": "Answer",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F3F5F8'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F3F5F8'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "answer_map",
+      "target": "answer_zero",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_map",
+      "target": "answer_break_even",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_map",
+      "target": "answer_defaults",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_map",
+      "target": "answer_near_misses",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_near_misses",
+      "target": "answer_zero",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_near_misses",
+      "target": "answer_break_even",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_near_misses",
+      "target": "answer_defaults",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_break_even",
+      "target": "answer_zero",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_break_even",
+      "target": "answer_defaults",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_break_even",
+      "target": "answer_near_misses",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_defaults",
+      "target": "answer_zero",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_defaults",
+      "target": "answer_break_even",
+      "type": "NoFilter"
+    },
+    {
+      "source": "answer_defaults",
+      "target": "answer_near_misses",
+      "type": "NoFilter"
+    }
+  ]
+}

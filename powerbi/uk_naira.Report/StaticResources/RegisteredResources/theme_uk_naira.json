@@ -1,0 +1,45 @@
+{
+  "name": "UK naira",
+  "dataColors": [
+    "#0072B2",
+    "#D55E00",
+    "#009E73",
+    "#56B4E9",
+    "#E69F00",
+    "#8C8C8C"
+  ],
+  "foreground": "#1F2A44",
+  "foregroundNeutralSecondary": "#5A6270",
+  "background": "#FFFFFF",
+  "backgroundLight": "#F3F5F8",
+  "backgroundNeutral": "#E3E7ED",
+  "tableAccent": "#0072B2",
+  "good": "#009E73",
+  "neutral": "#8C8C8C",
+  "bad": "#D55E00",
+  "maximum": "#0072B2",
+  "center": "#FFFFFF",
+  "minimum": "#D55E00",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 26,
+      "color": "#1F2A44"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#1F2A44"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#1F2A44"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 9,
+      "color": "#5A6270"
+    }
+  }
+}

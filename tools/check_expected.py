@@ -1,0 +1,216 @@
+"""Check the Power BI measures: run the real DAX and compare it with the expected values and with SQL. Writes docs/expected_values.md.
+
+Usage: python tools/check_expected.py        (Power BI Desktop can stay closed; about a minute)
+The model in powerbi/ is loaded into a private, temporary copy of the engine that comes with Power BI Desktop. See dax_engine.ps1.
+The sliders move in fixed steps, so exact values such as 18.41 are tested in a second copy whose slider tables hold those values. The measures are the same.
+"""
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
+import lower_quartile  # noqa: E402
+from pbip_model import SETTINGS, SLIDERS, TABLES, literal, table_sql  # noqa: E402
+from warehouse import connect, duck  # noqa: E402
+
+VOIDS, UPLIFT, YIELD, CHARGE, BUDGET, RATE, LTV = SLIDERS
+STRESS = {"A": ("Voids and management 19%, rent uplift 1%", {VOIDS: 19, UPLIFT: 1}), "B": ("Voids and management 12%", {VOIDS: 12})}
+MIXED = [{VOIDS: 10, UPLIFT: 5, YIELD: 5, RATE: 4.25, BUDGET: 250000}, {VOIDS: 25, CHARGE: 800, LTV: 60, RATE: 7}, {VOIDS: 0, UPLIFT: 10, YIELD: 4, LTV: 80, RATE: 3, CHARGE: 0, BUDGET: 1000000}]
+HEADLINE = ("After costs (20% voids and management, £1,500 service charge for flats), no area in England & Wales reaches a 6% net yield with real price growth, "
+            "at any budget or mortgage rate. Closest miss: Mansfield terraced, at 5.88%.")
+ROWS = """FILTER ( ADDCOLUMNS ( SUMMARIZE ( 'Screener', 'Local authority'[LAD23CD], 'Home type'[property_type_key] ), "y", [Net yield], "c", [Interest cover], "k", [Cash needed],
+    "g", [Gap to pass], "r", [Result], "s", [Sample], "d", [Real growth] ), TRUE () )"""
+
+
+def moved(values: dict, dax: str) -> str:
+    """Move the sliders, as a reader does."""
+    return f"EVALUATE CALCULATETABLE ( {dax}" + "".join(f", TREATAS ( {{ CURRENCY ( {literal(v)} ) }}, '{k}'[{k}] )" for k, v in values.items()) + " )"
+
+
+def row(*measures: str) -> str:
+    return "ROW ( " + ", ".join(f'"{i}", [{m}]' for i, m in enumerate(measures)) + " )"
+
+
+def quartile_sql(full: bool) -> str:
+    """The Screener table with lower-quartile prices. full keeps the average rent; otherwise rent is cut by the same share as the price."""
+    con, c = duck(), connect()
+    middle, lower = lower_quartile.prices(con, 0.5), lower_quartile.prices(con, 0.25)
+    rows = [(k[0], k[1], p, n, 1 if full else p / middle[k][1], then) for k, (then, p, n) in lower.items()]
+    cpih = dict(tuple(r) for r in c.execute("SELECT period_key, CONVERT(float, cpih_average) FROM agg.period_cpih").fetchall())
+    inflation = cpih[max(cpih)] / cpih[20150101]
+    values = ",".join(f"('{a}',{t},{p},{n},{s!r},{int(bool(then) and p / then > inflation)},{'NULL' if not then else repr(100 * (p / then / inflation - 1))})" for a, t, p, n, s, then in rows)
+    return f"""SELECT y.geography_key, y.property_type_key, v.n AS sale_count, 'Shown' AS sample_status, CONVERT(float, v.p) AS median_price_gbp, CONVERT(float, y.annual_rent_gbp * v.s) AS annual_rent_gbp,
+        IIF(y.annual_rent_gbp IS NULL, 0, 1) AS has_data, v.g AS meets_growth, CONVERT(float, v.r) AS real_growth_pct, CONVERT(float, NULL) AS stamp_duty_non_resident_gbp
+        FROM (VALUES {values}) v (a, t, p, n, s, g, r) JOIN dw.dim_geography d ON d.geography_code = v.a
+        JOIN pbi.la_yield y ON y.geography_key = d.geography_key AND y.property_type_key = v.t AND y.period_key = 20260630"""
+
+
+def engine(models: list[dict]) -> dict:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as work:
+        job, out = Path(work) / "job.json", Path(work) / "out.json"
+        job.write_text(json.dumps({"work": work, "folder": str(ROOT / "powerbi/uk_naira.SemanticModel/definition"), "out": str(out), "models": models}), encoding="utf-8")
+        subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "tools/dax_engine.ps1"), str(job)], check=True, stdout=subprocess.DEVNULL)
+        got = json.loads(out.read_text(encoding="utf-8-sig"))
+    if "fatal" in got:
+        sys.exit(got["fatal"])
+    return got
+
+
+def sql_screen(c, values: dict) -> dict:
+    s = {key: values.get(name, SETTINGS[key]["default"]) for name, (key, _, _) in SLIDERS.items()}
+    rows = c.execute("""SELECT g.geography_code, x.* FROM agg.screen(?,?,?,?,?,?,?,?,2015) x JOIN dw.dim_geography g ON g.geography_key = x.geography_key WHERE x.property_type_key <> 6""",
+                     s["mortgage_rate_pct"], s["rent_uplift_pct"], s["voids_management_pct"], s["service_charge_flat_gbp"], s["ltv_pct"], SETTINGS["icr_required"]["default"], s["budget_gbp"],
+                     s["net_yield_threshold_pct"]).fetchall()
+    return {(r[0], r.property_type_key): r for r in rows}
+
+
+def differences(dax: list, sql: dict) -> int:
+    """Rows where the DAX and SQL results differ, for every figure shown on the Screener page."""
+    def near(a, b, limit):
+        return (a is None) == (b is None) and (a is None or abs(float(a) - float(b)) <= limit)
+    bad = 0 if len(dax) == len(sql) else abs(len(dax) - len(sql))
+    for code, kind, y, cover, cash, gap, result, sample, growth in dax:
+        r = sql[code, kind]
+        known = r.net_yield_pct is not None
+        ok = (near(None if y is None else 100 * y, r.net_yield_pct, 0.0001) and near(cover, r.cover_ratio, 0.0001) and near(cash, r.cash_needed_non_resident_gbp, 0.02)
+              and near(None if growth is None else 100 * growth, r.real_growth_pct, 0.0001) and (result == "Pass") == bool(r.passes_all) and (result == "No data") == (not known)
+              and (not known or (gap == 0) == bool(r.meets_yield and r.meets_cover))
+              and (sample == "Hidden (under 100)") == (r.sale_count < 100) and sample.endswith("small") == (100 <= r.sale_count < 200))
+        bad += not ok
+    return bad
+
+
+def main() -> int:
+    c, checks, queries, exact_queries = connect(), [], [], []
+
+    def ask(key, dax, to=queries):
+        to.append({"id": key, "dax": dax})
+
+    count = row("Authorities passing")
+    corners = row("Trade-offs title", "Winners count", "Yield traps count", "Growth plays count", "Avoid count")
+    terraced = ", 'Home type'[Home type] = \"Terraced\" )"
+    singles = {"defaults": {}, "voids 18.41%": {VOIDS: 18.41}, "voids 18.42%": {VOIDS: 18.42}, "voids 12.01%": {VOIDS: 12.01}, "voids 12.02%": {VOIDS: 12.02}, "yield 5.88%": {YIELD: 5.88},
+               "yield 5.89%": {YIELD: 5.89}, "yield 5.45%": {YIELD: 5.45}, "yield 5.46%": {YIELD: 5.46}, "uplift 1.98%": {UPLIFT: 1.98}, "uplift 1.97%": {UPLIFT: 1.97}, "uplift 9.98%": {UPLIFT: 9.98},
+               "uplift 9.97%": {UPLIFT: 9.97}, "charge 182.40": {CHARGE: 182.4}, "charge 183": {CHARGE: 183}, "rate 0.01%": {RATE: 0.01}, "budget 100m": {BUDGET: 100000000},
+               "rate 0.01%, budget 100m": {RATE: 0.01, BUDGET: 100000000}}
+    for key, values in singles.items():
+        ask(key, moved(values, count), exact_queries)
+    for key, (_, values) in STRESS.items():
+        ask("stress " + key, moved(values, row("Authorities passing", "Closest gap", "Authorities failing only on yield or cover", "Net yield needed", "Screener title")))
+        ask("trade " + key, moved(values, corners).removesuffix(" )") + terraced)
+        ask("top " + key, moved(values, """TOPN ( 6, FILTER ( ADDCOLUMNS ( SUMMARIZE ( 'Screener', 'Local authority'[Local authority], 'Home type'[Home type] ),
+            "y", [Net yield], "k", [Shortlist rank], "r", [Result] ), [k] >= 1 ), [k], ASC )""") + " ORDER BY [k]")
+    ask("lowest rate", moved({RATE: 2}, count))
+    ask("highest budget", moved({BUDGET: 1000000}, count))
+    ask("default sliders", moved({k: SETTINGS[v[0]]["default"] for k, v in SLIDERS.items()}, count))
+    ask("page 1", 'EVALUATE ROW ( "n", [Areas passing at the defaults], "h", [Headline], "a", [Local authorities], "t", [Trust title], "z", [Naira title], "s", [Screener title], "x", [Data as of] )')
+    ask("near", """EVALUATE SELECTCOLUMNS ( 'Near miss default', "k", [Rank], "a", RELATED ( 'Local authority'[Local authority] ), "t", RELATED ( 'Home type'[Home type] ), "y", [Net yield], "g", [Gap to pass],
+        "d", CALCULATE ( [Net yield], TREATAS ( { ( 'Near miss default'[geography_key], 'Near miss default'[property_type_key] ) }, 'Screener'[geography_key], 'Screener'[property_type_key] ), ALL ( 'Near miss default' ) ) ) ORDER BY [k]""")
+    ask("break", 'EVALUATE ADDCOLUMNS ( VALUES ( \'Break-even default\'[Setting] ), "d", [Default], "f", [First area passes at], "w", [Which area], "e", [Five areas pass at] )')
+    ask("trade default", f"EVALUATE CALCULATETABLE ( {corners}{terraced}")
+    ask("map", "EVALUATE FILTER ( ADDCOLUMNS ( VALUES ( 'Local authority'[LAD23CD] ), \"g\", [Gap to net yield threshold] ), NOT ISBLANK ( [g] ) )")
+    for i, values in enumerate([{}, *MIXED]):
+        ask(f"rows {i}", moved(values, ROWS), exact_queries)
+        ask(f"count {i}", moved(values, count), exact_queries)
+
+    blank = {t: f"SELECT TOP 0 * FROM ({table_sql(t)}) x" for t in TABLES}
+    base = {t: table_sql(t) for t in TABLES}
+    empty = {"_Measures": "SELECT TOP 0 '' AS Placeholder"}
+    part = {t: base[t] for t in ("Local authority", "Home type")}
+    used = [*singles.values(), *MIXED]
+    exact = {k: "{ " + ", ".join(f"CURRENCY ( {literal(v)} )" for v in sorted({u[k] for u in used if k in u} | {SETTINGS[key]["default"]})) + " }" for k, (key, _, _) in SLIDERS.items()}
+    models = [{"name": "main", "sql": {**base, **empty}, "queries": queries},
+              {"name": "exact values", "sql": {**blank, **part, **empty, "Screener": base["Screener"]}, "sliders": exact, "queries": exact_queries}]
+    for name, full in (("lower quartile, rent cut too", False), ("lower quartile, average rent", True)):
+        models.append({"name": name.replace(",", ""), "sql": {**blank, **part, **empty, "Screener": quartile_sql(full)}, "queries": [{"id": name, "dax": "EVALUATE " + count}]})
+    out = engine(models)
+    got, failed = {}, []
+    for r in out["results"]:
+        if "error" in r:
+            failed.append(f"{r['id']}: {r['error']}")
+        rows = r.get("rows") or []
+        got[r["id"]] = rows if not rows or isinstance(rows[0], list) else [rows]
+    if failed:
+        sys.exit("DAX errors:\n" + "\n".join(failed))
+
+    def check(group, name, want, have):
+        checks.append((group, name, want, have, want == have))
+
+    one = lambda key: got[key][0][0]  # noqa: E731
+    g = "Defaults"
+    check(g, "Measures without an error", len(out["models"]["main"]["errors"]), 0)
+    check(g, "Local authorities in the model", 318, got["page 1"][0][2])
+    check(g, "Areas passing: Answer page (from SQL)", 0, got["page 1"][0][0])
+    check(g, "Areas passing: Screener measure", 0, one("defaults"))
+    check(g, "Areas passing with every slider placed on its default", 0, one("default sliders"))
+    check(g, "Closest miss", "Mansfield, Terraced, 5.88%", "{}, {}, {:.2f}%".format(*got["near"][0][1:3], got["near"][0][3]))
+    check(g, "Headline sentence is exactly as approved", True, got["page 1"][0][1] == HEADLINE)
+    check(g, "Screener title", "No local authority passes at these settings. Closest: Mansfield terraced, 0.12pp short of the net yield needed", got["page 1"][0][5])
+    check(g, "Areas with a colour on the map (two have no ONS rent)", 316, len(got["map"]))
+    g = "One setting at a time: areas passing"
+    for name, want in (("voids 18.41%", 1), ("voids 18.42%", 0), ("voids 12.01%", 5), ("voids 12.02%", 4), ("yield 5.88%", 1), ("yield 5.89%", 0), ("yield 5.45%", 5), ("yield 5.46%", 4), ("uplift 1.98%", 1),
+                       ("uplift 1.97%", 0), ("uplift 9.98%", 5), ("uplift 9.97%", 4), ("charge 182.40", 1), ("charge 183", 0)):
+        check(g, name, want, one(name))
+    g = "Rate and budget never help alone: areas passing"
+    for name, key in (("Mortgage rate slider at its lowest, 2%", "lowest rate"), ("Budget slider at its highest, £1,000,000", "highest budget"), ("Mortgage rate 0.01%", "rate 0.01%"), ("Budget £100 million", "budget 100m"),
+                      ("Both at once", "rate 0.01%, budget 100m")):
+        check(g, name, 0, one(key))
+    g = "Two settings, and cheaper homes: areas passing"
+    check(g, "Voids 19% and rent uplift 1% (sliders)", 1, one("stress A"))
+    check(g, "Lower-quartile prices, rent cut by the same share", 2, one("lower quartile, rent cut too"))
+    check(g, "Lower-quartile prices, average rent kept", 34, one("lower quartile, average rent"))
+    g = "DAX equals SQL"
+    for i, values in enumerate([{}, *MIXED]):
+        sql, label = sql_screen(c, values), ", ".join(f"{k.split(' (')[0].split(',')[0].lower()} {v:,}" for k, v in values.items()) or "defaults"
+        check(g, f"Different rows out of {len(sql):,}: {label}", 0, differences(got[f"rows {i}"], sql))
+        check(g, f"Areas passing: {label}", len({k[0] for k, r in sql.items() if r.passes_all}), one(f"count {i}"))
+    check(g, "Near misses where the measure differs from the SQL view", 0, sum(abs(r[3] - 100 * r[5]) > 0.0001 for r in got["near"]))
+    words = {r[0]: r[1:] for r in got["break"]}
+    for (name, key), text in zip((("Voids and management", "voids_management_pct"), ("Net yield threshold", "net_yield_threshold_pct"), ("Rent uplift", "rent_uplift_pct")), ("%",) * 3):
+        r = c.execute("SELECT first_area_value, fifth_area_value FROM pbi.break_even_default WHERE parameter_name = ?", key).fetchone()
+        check(g, f"Break-even shown: {name}", f"{float(r[0]):g}{text}, {float(r[1]):g}{text}", f"{words[name][1]}, {words[name][3]}")
+    check(g, "Break-even shown: rate and budget", "No value is enough", " / ".join({words["Mortgage rate"][1], words["Budget (price)"][1]}))
+    g = "Small samples"
+    sql, dax = sql_screen(c, {}), {(r[0], r[1]): r for r in got["rows 0"]}
+    small = [k for k, r in sql.items() if r.sale_count < 100]
+    check(g, f"Home types under 100 sales ({len(small)}) that still show a yield", 0, sum(dax[k][2] is not None for k in small))
+    check(g, "Home types with 100 to 199 sales that carry the flag", sum(100 <= r.sale_count < 200 for r in sql.values()), sum(r[7].endswith("small") for r in dax.values()))
+    g = "Other pages"
+    check(g, "Naira title", "In naira, a typical home bought in June 2015 is worth 8.7× as much, of which 5.96× is the exchange rate alone. Exchange-rate effect, not a real return", got["page 1"][0][4])
+    check(g, "Trust title", "7 of 15 checks against official figures pass, 6 fail for a known reason, 1 is partly explained and 1 is not explained", got["page 1"][0][3])
+
+    ok = sum(x[4] for x in checks)
+    lines = ["# Expected values", "", "Written by `python tools/check_expected.py`. Do not edit by hand. The script runs the real measures of the Power BI model, outside Power BI Desktop, and compares them with "
+             "the values below and with SQL.", "", f"**Last run: {ok} of {len(checks)} checks pass.**", ""]
+    last = None
+    for group, name, want, have, good in checks:
+        if group != last:
+            lines += ["", f"## {group}", "", "| Check | Expected | Got | |", "|---|---|---|---|"]
+            last = group
+        lines.append(f"| {name} | {want} | {have} | {'OK' if good else '**FAIL**'} |")
+    lines += ["", "## For the screenshots", "", "Compare each screenshot with these figures. Press **Reset to defaults** between states.", ""]
+    for key, label, screen in (("default", "Defaults", None), ("A", "Stress A: " + STRESS["A"][0], "stress A"), ("B", "Stress B: " + STRESS["B"][0], "stress B")):
+        t = got["trade " + key][0]
+        lines += [f"### {label}", ""]
+        if screen:
+            n, gap, near, need, title = got[screen][0]
+            lines += [f"- **Screener title:** {title}", f"- **Screener cards:** {n} passing, closest gap {gap:.2f}pp, {near} failing only on yield or cover, net yield needed {100 * need:.2f}%",
+                      "- **Top of the shortlist:** " + "; ".join(f"{a} {b.lower()} {100 * y:.2f}% ({r})" for a, b, y, _, r in got["top " + key])]
+        else:
+            top = got["near"][:6]
+            lines += [f"- **Screener title:** {got['page 1'][0][5]}", "- **Top of the shortlist:** " + "; ".join(f"{r[1]} {r[2].lower()} {r[3]:.2f}%" for r in top)]
+        lines += [f"- **Trade-offs title, Terraced:** {t[0]}", f"- **Trade-offs corners, Terraced:** {', '.join(t[1:])}", ""]
+    lines += ["The Answer page must look the same in every state: it always shows the defaults.", ""]
+    (ROOT / "docs/expected_values.md").write_text("\n".join(lines), encoding="utf-8")
+    for x in checks:
+        if not x[4]:
+            print("FAIL", *x[:4], sep=" | ")
+    print(f"{ok} of {len(checks)} checks pass")
+    return 0 if ok == len(checks) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

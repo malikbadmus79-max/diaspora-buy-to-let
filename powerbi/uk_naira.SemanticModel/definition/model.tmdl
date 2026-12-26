@@ -1,0 +1,39 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-GB
+	maxParallelismPerRefresh: 1
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'Local authority'
+ref table 'Home type'
+ref table Period
+ref table Screener
+ref table 'Area history'
+ref table CPIH
+ref table 'Exchange rate'
+ref table 'Naira lens'
+ref table 'Naira headline'
+ref table 'Lagos card'
+ref table 'Headline default'
+ref table 'Near miss default'
+ref table 'Break-even default'
+ref table 'Default setting'
+ref table 'Validation check'
+ref table 'Data as of'
+ref table 'Voids and management (%)'
+ref table 'Rent uplift (%)'
+ref table 'Net yield threshold (%)'
+ref table 'Flat service charge (£ a year)'
+ref table 'Budget, purchase price (£)'
+ref table 'Mortgage rate (%)'
+ref table 'Loan to value (%)'
+ref table Quadrant
+ref table _Measures

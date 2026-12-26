@@ -1,0 +1,53 @@
+/// pbi.lagos_card
+table 'Lagos card'
+	lineageTag: 1763d8fb-c874-5aff-9a87-1ce1c73ab328
+
+	column label
+		dataType: string
+		isHidden
+		lineageTag: 29160d65-35e2-5573-8424-9d2dcc0134f1
+		summarizeBy: none
+		sourceColumn: label
+
+		annotation SummarizationSetBy = User
+
+
+	column lowest_area_ngn
+		dataType: double
+		isHidden
+		lineageTag: ca064653-6a2b-5726-b5e5-980eed090546
+		summarizeBy: none
+		sourceColumn: lowest_area_ngn
+
+		annotation SummarizationSetBy = User
+
+
+	column middle_area_ngn
+		dataType: double
+		isHidden
+		lineageTag: cae6161f-4c8c-5855-8eec-de459834a99e
+		summarizeBy: none
+		sourceColumn: middle_area_ngn
+
+		annotation SummarizationSetBy = User
+
+
+	column highest_area_ngn
+		dataType: double
+		isHidden
+		lineageTag: 9f74b49a-d26c-57f7-8bd2-9818faec1ba6
+		summarizeBy: none
+		sourceColumn: highest_area_ngn
+
+		annotation SummarizationSetBy = User
+
+
+	partition 'Lagos card' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database, [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "pbi", Item = "lagos_card"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"label", "lowest_area_ngn", "middle_area_ngn", "highest_area_ngn"})
+				in
+				    Columns

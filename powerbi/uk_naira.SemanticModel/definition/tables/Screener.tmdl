@@ -1,0 +1,114 @@
+/// pbi.screener_default
+table Screener
+	lineageTag: 92b6ed12-82e3-5f71-9333-7c036619282f
+
+	column geography_key
+		dataType: int64
+		isHidden
+		lineageTag: 8fa44e4b-af88-5f28-8147-b829bca460d2
+		summarizeBy: none
+		sourceColumn: geography_key
+
+		annotation SummarizationSetBy = User
+
+
+	column property_type_key
+		dataType: int64
+		isHidden
+		lineageTag: 8b25afde-3d0e-5d13-9092-e775d3c3219a
+		summarizeBy: none
+		sourceColumn: property_type_key
+
+		annotation SummarizationSetBy = User
+
+
+	column sale_count
+		dataType: int64
+		isHidden
+		lineageTag: 2d387229-fcbb-516c-8d43-65054c11f197
+		summarizeBy: none
+		sourceColumn: sale_count
+
+		annotation SummarizationSetBy = User
+
+
+	column sample_status
+		dataType: string
+		isHidden
+		lineageTag: 20d37f61-d233-5e44-b222-ae3206e4d190
+		summarizeBy: none
+		sourceColumn: sample_status
+
+		annotation SummarizationSetBy = User
+
+
+	column median_price_gbp
+		dataType: double
+		isHidden
+		lineageTag: aecdcae3-1812-53ce-a5c4-f8f6d2c5e861
+		summarizeBy: none
+		sourceColumn: median_price_gbp
+
+		annotation SummarizationSetBy = User
+
+
+	column annual_rent_gbp
+		dataType: double
+		isHidden
+		lineageTag: fd7faac1-96a2-59da-9df1-4513cc3e93d0
+		summarizeBy: none
+		sourceColumn: annual_rent_gbp
+
+		annotation SummarizationSetBy = User
+
+
+	column has_data
+		dataType: int64
+		isHidden
+		lineageTag: 5cca6b8d-4b28-57c0-b5c2-c71847e2ee19
+		summarizeBy: none
+		sourceColumn: has_data
+
+		annotation SummarizationSetBy = User
+
+
+	column meets_growth
+		dataType: int64
+		isHidden
+		lineageTag: 580aba1c-1a10-5685-b970-af418d54df80
+		summarizeBy: none
+		sourceColumn: meets_growth
+
+		annotation SummarizationSetBy = User
+
+
+	column real_growth_pct
+		dataType: double
+		isHidden
+		lineageTag: 5c2c04f0-7cba-5d8d-a00e-79bcb1cad54c
+		summarizeBy: none
+		sourceColumn: real_growth_pct
+
+		annotation SummarizationSetBy = User
+
+
+	column stamp_duty_non_resident_gbp
+		dataType: double
+		isHidden
+		lineageTag: 53e62892-13ee-5c54-935f-3dc4d3347923
+		summarizeBy: none
+		sourceColumn: stamp_duty_non_resident_gbp
+
+		annotation SummarizationSetBy = User
+
+
+	partition Screener = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database, [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "pbi", Item = "screener_default"]}[Data],
+				    Kept = Table.SelectRows(Data, each [property_type_key] <= 4),
+				    Columns = Table.SelectColumns(Kept, {"geography_key", "property_type_key", "sale_count", "sample_status", "median_price_gbp", "annual_rent_gbp", "has_data", "meets_growth", "real_growth_pct", "stamp_duty_non_resident_gbp"})
+				in
+				    Columns

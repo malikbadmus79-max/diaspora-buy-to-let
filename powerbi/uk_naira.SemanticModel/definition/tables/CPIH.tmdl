@@ -1,0 +1,45 @@
+/// pbi.cpih_month
+table CPIH
+	lineageTag: 0499cf61-1379-52f5-8d11-6c32ea5e9b95
+
+	column Month
+		dataType: dateTime
+		formatString: mmm yyyy
+		isHidden
+		lineageTag: b2510537-e936-5fc3-9f02-71cd3f84a44f
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = User
+
+
+	column cpih_index_2015_100
+		dataType: double
+		isHidden
+		lineageTag: e8314812-c50a-5e09-97e4-5db38e1fb2e6
+		summarizeBy: none
+		sourceColumn: cpih_index_2015_100
+
+		annotation SummarizationSetBy = User
+
+
+	column year_average
+		dataType: double
+		isHidden
+		lineageTag: 61a2f548-ffbd-5f16-b03d-e3ce7cfa9fc8
+		summarizeBy: none
+		sourceColumn: year_average
+
+		annotation SummarizationSetBy = User
+
+
+	partition CPIH = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database, [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "pbi", Item = "cpih_month"]}[Data],
+				    Added0 = Table.AddColumn(Data, "Month", each #date(Number.IntegerDivide([month_key], 10000), Number.Mod(Number.IntegerDivide([month_key], 100), 100), 1), type date),
+				    Columns = Table.SelectColumns(Added0, {"Month", "cpih_index_2015_100", "year_average"})
+				in
+				    Columns

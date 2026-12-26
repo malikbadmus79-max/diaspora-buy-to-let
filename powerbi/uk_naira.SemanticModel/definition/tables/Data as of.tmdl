@@ -1,0 +1,62 @@
+/// pbi.data_as_of
+table 'Data as of'
+	lineageTag: 087b80f4-72ef-55ca-9ac7-9d3f00500077
+
+	column Dataset
+		dataType: string
+		lineageTag: ebb404a9-997b-5a2c-87f0-f316621fb17a
+		summarizeBy: none
+		sourceColumn: dataset
+
+		annotation SummarizationSetBy = User
+
+
+	column Released
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 58ba80b3-2910-5dca-9973-505165243f09
+		summarizeBy: none
+		sourceColumn: release_date
+
+		annotation SummarizationSetBy = User
+
+
+	column Downloaded
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 6068ed90-bb1c-5f02-b7be-b886bfc46d49
+		summarizeBy: none
+		sourceColumn: pull_date
+
+		annotation SummarizationSetBy = User
+
+
+	column 'Shown to'
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 03ecb5b2-41c7-5640-bcd3-7542798493e6
+		summarizeBy: none
+		sourceColumn: latest_date_shown
+
+		annotation SummarizationSetBy = User
+
+
+	column 'Used for'
+		dataType: string
+		lineageTag: 2af9149c-f136-5deb-b52c-838c2abae6f4
+		summarizeBy: none
+		sourceColumn: used_for
+
+		annotation SummarizationSetBy = User
+
+
+	partition 'Data as of' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database, [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "pbi", Item = "data_as_of"]}[Data],
+				    Kept = Table.SelectRows(Data, each [used_for] <> "Validation only" and [used_for] <> "Tooltip only"),
+				    Columns = Table.SelectColumns(Kept, {"dataset", "release_date", "pull_date", "latest_date_shown", "used_for"})
+				in
+				    Columns

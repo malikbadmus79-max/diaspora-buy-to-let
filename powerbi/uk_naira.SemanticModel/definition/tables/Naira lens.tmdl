@@ -1,0 +1,104 @@
+/// pbi.naira_lens
+table 'Naira lens'
+	lineageTag: 18c57711-6019-5381-8d1a-9b1bb94eeaec
+
+	column geography_key
+		dataType: int64
+		isHidden
+		lineageTag: f69f2b53-ee2a-5bb6-ae41-f0a50b484141
+		summarizeBy: none
+		sourceColumn: geography_key
+
+		annotation SummarizationSetBy = User
+
+
+	column 'Naira home type'
+		dataType: string
+		lineageTag: 166a35ae-ed3b-5022-b21e-d5c85c7ee249
+		summarizeBy: none
+		sourceColumn: Naira home type
+		sortByColumn: property_type_key
+
+		annotation SummarizationSetBy = User
+
+
+	column property_type_key
+		dataType: int64
+		isHidden
+		lineageTag: 90d43071-a4ce-5c8b-bef2-440366e74a2b
+		summarizeBy: none
+		sourceColumn: property_type_key
+
+		annotation SummarizationSetBy = User
+
+
+	column price_then_gbp
+		dataType: double
+		isHidden
+		lineageTag: bda871db-9a6a-5198-8602-12ecd0d94645
+		summarizeBy: none
+		sourceColumn: price_then_gbp
+
+		annotation SummarizationSetBy = User
+
+
+	column price_now_gbp
+		dataType: double
+		isHidden
+		lineageTag: d1c58471-c25f-5dc1-a570-b0f96863fb7c
+		summarizeBy: none
+		sourceColumn: price_now_gbp
+
+		annotation SummarizationSetBy = User
+
+
+	column price_now_ngn
+		dataType: double
+		isHidden
+		lineageTag: 91b81a3e-b1b8-5e87-a106-209aaa823fa8
+		summarizeBy: none
+		sourceColumn: price_now_ngn
+
+		annotation SummarizationSetBy = User
+
+
+	column price_multiple
+		dataType: double
+		isHidden
+		lineageTag: 0bc85cd2-369e-5b81-b171-f6811125bfb4
+		summarizeBy: none
+		sourceColumn: price_multiple
+
+		annotation SummarizationSetBy = User
+
+
+	column fx_multiple
+		dataType: double
+		isHidden
+		lineageTag: 03476b2c-9060-5c79-b7f0-9347e2adeebd
+		summarizeBy: none
+		sourceColumn: fx_multiple
+
+		annotation SummarizationSetBy = User
+
+
+	column naira_multiple
+		dataType: double
+		isHidden
+		lineageTag: de504e46-dfc4-510c-9ea8-33397368f75f
+		summarizeBy: none
+		sourceColumn: naira_multiple
+
+		annotation SummarizationSetBy = User
+
+
+	partition 'Naira lens' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database, [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "pbi", Item = "naira_lens"]}[Data],
+				    Added1 = Table.AddColumn(Data, "Naira home type", each if [property_type_key] = 1 then "Detached" else if [property_type_key] = 2 then "Semi-detached" else if [property_type_key] = 3 then "Terraced" else if [property_type_key] = 4 then "Flat or maisonette" else if [property_type_key] = 6 then "All types" else null, type text),
+				    Columns = Table.SelectColumns(Added1, {"geography_key", "Naira home type", "property_type_key", "price_then_gbp", "price_now_gbp", "price_now_ngn", "price_multiple", "fx_multiple", "naira_multiple"})
+				in
+				    Columns

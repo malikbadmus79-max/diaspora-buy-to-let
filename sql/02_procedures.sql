@@ -143,8 +143,21 @@ BEGIN
 END
 GO
 
+-- The periods the screener uses: each full year, and the 12 months to the cut-off
+CREATE OR ALTER VIEW agg.report_period AS
+SELECT 'year' AS period_type, y.value * 10000 + 101 AS period_key, CONVERT(varchar(30), y.value) AS period_label, y.value AS sort_order,
+       DATEFROMPARTS(y.value, 1, 1) AS first_month, DATEFROMPARTS(y.value, 12, 1) AS last_month,
+       CONVERT(bit, 0) AS is_latest_12_months, y.value + 0.5 AS mid_point_year
+FROM dw.report_window w CROSS APPLY GENERATE_SERIES(CONVERT(int, w.first_year), YEAR(DATEADD(day, 1, w.cutoff_date)) - 1) y
+UNION ALL
+SELECT 'ye_jun', CONVERT(int, CONVERT(char(8), cutoff_date, 112)), CONCAT('12 months to ', FORMAT(cutoff_date, 'MMM yyyy', 'en-US')), 9999,
+       DATEADD(day, 1, EOMONTH(cutoff_date, -12)), DATEFROMPARTS(YEAR(cutoff_date), MONTH(cutoff_date), 1), CONVERT(bit, 1),
+       YEAR(cutoff_date) + MONTH(cutoff_date) / 12.0 - 0.5
+FROM dw.report_window;
+GO
 /* Counts, medians and means for the 12 months to the report cut-off (dw.report_window), one row for each area and type.
-   Each price is counted once and the counts are added up, as above. */
+   Each price is counted once and the counts are added up, as above.
+   Then the inputs of the dashboard pages are stored again: see agg.la_period_input. */
 CREATE OR ALTER PROCEDURE etl.refresh_window
 AS
 BEGIN
@@ -181,6 +194,21 @@ BEGIN
             + CONVERT(decimal(12,1), MAX(IIF(upto - n < (total + 2) / 2 AND upto >= (total + 2) / 2, price_gbp, 0)))) / 2,
            CONVERT(decimal(18,2), MAX(value_gbp)) / MAX(total)
     FROM running GROUP BY area, type_key;
+
+    DELETE agg.la_period_input;
+    INSERT agg.la_period_input
+    SELECT p.period_key, g.geography_key, t.property_type_key, ISNULL(s.sale_count, 0), s.median_price_gbp, r.annual_rent_gbp
+    FROM dw.dim_geography g
+    CROSS JOIN agg.report_period p
+    CROSS JOIN (SELECT property_type_key FROM dw.dim_property_type WHERE property_type_key IN (1, 2, 3, 4, 6)) t
+    LEFT JOIN agg.sale_summary s ON s.period_type = p.period_type AND s.period_key = p.period_key AND s.geography_key = g.geography_key
+         AND s.property_type_key = t.property_type_key AND s.build_type = 'A'
+    LEFT JOIN (SELECT q.period_key, f.geography_key, f.property_type_key, SUM(f.rent_per_month_gbp) AS annual_rent_gbp
+               FROM dw.fact_rent_pipr f JOIN agg.report_period q ON f.date_key BETWEEN CONVERT(int, CONVERT(char(8), q.first_month, 112))
+                    AND CONVERT(int, CONVERT(char(8), q.last_month, 112))
+               WHERE f.bedrooms = 'all' GROUP BY q.period_key, f.geography_key, f.property_type_key HAVING COUNT(*) = 12) r   -- 12 full months or nothing
+         ON r.period_key = p.period_key AND r.geography_key = g.geography_key AND r.property_type_key = t.property_type_key
+    WHERE g.geography_level = 'local authority';
     COMMIT;
 END
 GO

@@ -1,0 +1,60 @@
+/// pbi.dim_geography
+table 'Local authority'
+	lineageTag: b666c943-5227-5520-97d0-7eb821c1a3ae
+
+	column geography_key
+		dataType: int64
+		isHidden
+		lineageTag: 9f4b1026-7fd8-5169-b2d0-61f86aaf69f5
+		summarizeBy: none
+		sourceColumn: geography_key
+
+		annotation SummarizationSetBy = User
+
+
+	column LAD23CD
+		dataType: string
+		lineageTag: a757e91d-27da-5118-adc0-462047a10bb0
+		summarizeBy: none
+		sourceColumn: geography_code
+
+		annotation SummarizationSetBy = User
+
+
+	column 'Local authority'
+		dataType: string
+		lineageTag: 0b0d30cd-c473-572a-8cc7-1ce3997abe7c
+		summarizeBy: none
+		sourceColumn: geography_name
+
+		annotation SummarizationSetBy = User
+
+
+	column Region
+		dataType: string
+		lineageTag: 43716390-0129-596f-83ab-df18d44e6d38
+		summarizeBy: none
+		sourceColumn: region_name
+
+		annotation SummarizationSetBy = User
+
+
+	column Country
+		dataType: string
+		lineageTag: 1696cb09-3370-5e89-9d40-0d9f902f9e4b
+		summarizeBy: none
+		sourceColumn: country_name
+
+		annotation SummarizationSetBy = User
+
+
+	partition 'Local authority' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database, [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "pbi", Item = "dim_geography"]}[Data],
+				    Kept = Table.SelectRows(Data, each [geography_level] = "local authority"),
+				    Columns = Table.SelectColumns(Kept, {"geography_key", "geography_code", "geography_name", "region_name", "country_name"})
+				in
+				    Columns

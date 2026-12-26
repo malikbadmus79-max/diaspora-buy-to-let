@@ -21,6 +21,7 @@
 | `dw.dim_tenure_newbuild` | 6 | Tenure, and new or existing |
 | `dw.dim_source_version` | 25 | Source file: dataset, release date, vintage, provisional flag |
 | `agg.sale_summary` | 257,770 | Pre-calculated count, median and mean |
+| `agg.la_period_input` | 19,080 | Added in Phase 5b: sales, median and yearly rent for each screener period, area and home type |
 
 - **Unknown geography:** 2,042 sales use key -1, of which 1,916 are from 2015-2025. They count towards the England and Wales total but not towards any region, so **region totals do not add up to the national total**. This is recorded in the [Power BI notes](power_bi_notes.md).
 - **No address data:** no address or postcode column exists in any table or view. The loader uses the postcode outside SQL Server to find the authority, then drops it.

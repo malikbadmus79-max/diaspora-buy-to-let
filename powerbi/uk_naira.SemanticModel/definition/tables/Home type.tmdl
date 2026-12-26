@@ -1,0 +1,34 @@
+/// pbi.dim_property_type
+table 'Home type'
+	lineageTag: f7d3f14d-1cc3-5846-b8fc-b616bfc40213
+
+	column property_type_key
+		dataType: int64
+		isHidden
+		lineageTag: 6112a3e6-48ab-50e5-85a2-761fb76783ae
+		summarizeBy: none
+		sourceColumn: property_type_key
+
+		annotation SummarizationSetBy = User
+
+
+	column 'Home type'
+		dataType: string
+		lineageTag: 9bbff064-d4f6-5e21-a380-3fa35218a910
+		summarizeBy: none
+		sourceColumn: property_type_name
+		sortByColumn: property_type_key
+
+		annotation SummarizationSetBy = User
+
+
+	partition 'Home type' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database, [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "pbi", Item = "dim_property_type"]}[Data],
+				    Kept = Table.SelectRows(Data, each [property_type_key] <= 4),
+				    Columns = Table.SelectColumns(Kept, {"property_type_key", "property_type_name"})
+				in
+				    Columns

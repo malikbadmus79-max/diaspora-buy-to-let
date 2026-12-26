@@ -1,0 +1,23 @@
+/// What-if slider. Default 0. Not related to any table.
+table 'Rent uplift (%)'
+	lineageTag: 2b5ca9a0-e1cb-5110-924f-e26b4906bb0c
+
+	column 'Rent uplift (%)'
+		dataType: decimal
+		formatString: 0.00
+		lineageTag: 2c5a5f93-b939-5908-9cf2-8a4022171d9b
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+
+	partition 'Rent uplift (%)' = calculated
+		mode: import
+		source =
+				GENERATESERIES ( CURRENCY ( 0 ), CURRENCY ( 10 ), CURRENCY ( 0.01 ) )

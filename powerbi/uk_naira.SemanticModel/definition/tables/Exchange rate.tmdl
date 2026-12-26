@@ -1,0 +1,35 @@
+/// pbi.fx_month
+table 'Exchange rate'
+	lineageTag: c24d2357-e877-5696-9ff8-24e969936e75
+
+	column Month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 5a56d523-01a9-5e9d-8e46-94869f6d71f3
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = User
+
+
+	column ngn_per_unit
+		dataType: double
+		isHidden
+		lineageTag: b0284b06-daf5-537c-9c8c-2047b9830eaf
+		summarizeBy: none
+		sourceColumn: ngn_per_unit
+
+		annotation SummarizationSetBy = User
+
+
+	partition 'Exchange rate' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database, [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "pbi", Item = "fx_month"]}[Data],
+				    Kept = Table.SelectRows(Data, each [currency_code] = "GBP" and [month_key] >= 20150101),
+				    Added0 = Table.AddColumn(Kept, "Month", each #date(Number.IntegerDivide([month_key], 10000), Number.Mod(Number.IntegerDivide([month_key], 100), 100), 1), type date),
+				    Columns = Table.SelectColumns(Added0, {"Month", "ngn_per_unit"})
+				in
+				    Columns

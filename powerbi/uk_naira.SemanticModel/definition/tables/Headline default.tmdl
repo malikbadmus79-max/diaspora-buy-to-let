@@ -1,0 +1,33 @@
+/// pbi.headline_default
+table 'Headline default'
+	lineageTag: 523e15f7-8cee-5e1c-a660-aa17843b54d6
+
+	column local_authorities
+		dataType: int64
+		isHidden
+		lineageTag: d9ff3209-0521-5ad2-8b31-be60e23395be
+		summarizeBy: none
+		sourceColumn: local_authorities
+
+		annotation SummarizationSetBy = User
+
+
+	column passing
+		dataType: int64
+		isHidden
+		lineageTag: 1abca89e-8c06-5d73-8a41-193b5537281d
+		summarizeBy: none
+		sourceColumn: passing
+
+		annotation SummarizationSetBy = User
+
+
+	partition 'Headline default' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database, [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "pbi", Item = "headline_default"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"local_authorities", "passing"})
+				in
+				    Columns

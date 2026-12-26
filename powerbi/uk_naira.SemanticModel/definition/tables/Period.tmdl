@@ -1,0 +1,86 @@
+/// pbi.dim_period
+table Period
+	lineageTag: 83dc7ebe-7196-5e12-b669-dcbaaa7d11ff
+
+	column period_key
+		dataType: int64
+		isHidden
+		lineageTag: 36308efd-9882-5b21-88a1-d57dafc7ba92
+		summarizeBy: none
+		sourceColumn: period_key
+
+		annotation SummarizationSetBy = User
+
+
+	column Period
+		dataType: string
+		lineageTag: 5745613d-5b26-50a4-a28a-e9ad119018d7
+		summarizeBy: none
+		sourceColumn: period_label
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+
+	column 'Short label'
+		dataType: string
+		lineageTag: a74463b8-f21b-5c6d-a5b3-0e1f77c54b1f
+		summarizeBy: none
+		sourceColumn: Short label
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+
+	column sort_order
+		dataType: int64
+		isHidden
+		lineageTag: 50ac0381-dc61-593c-a7a1-d11b21880b51
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+
+	column is_latest_12_months
+		dataType: boolean
+		isHidden
+		lineageTag: 9c245386-94ca-59a5-b528-7bb88220cb9f
+		summarizeBy: none
+		sourceColumn: is_latest_12_months
+
+		annotation SummarizationSetBy = User
+
+
+	column first_month
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		isHidden
+		lineageTag: 9a6b7b93-9a9b-5340-b719-f0b8c23c3f85
+		summarizeBy: none
+		sourceColumn: first_month
+
+		annotation SummarizationSetBy = User
+
+
+	column last_day
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		isHidden
+		lineageTag: 42f9d4f3-13a9-5202-8ef4-9882596568cd
+		summarizeBy: none
+		sourceColumn: last_day
+
+		annotation SummarizationSetBy = User
+
+
+	partition Period = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database, [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "pbi", Item = "dim_period"]}[Data],
+				    Added2 = Table.AddColumn(Data, "Short label", each if [is_latest_12_months] then "Jun 26*" else [period_label] & (if [period_key] >= 20250101 then "*" else ""), type text),
+				    Columns = Table.SelectColumns(Added2, {"period_key", "period_label", "Short label", "sort_order", "is_latest_12_months", "first_month", "last_day"})
+				in
+				    Columns

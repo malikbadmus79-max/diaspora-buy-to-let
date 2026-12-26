@@ -1,0 +1,23 @@
+/// What-if slider. Default 180000. Not related to any table.
+table 'Budget, purchase price (£)'
+	lineageTag: 432b6ade-7a22-5ae7-98a8-c71ade3dbaa9
+
+	column 'Budget, purchase price (£)'
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 6a9185a9-5570-54a2-b05c-07f357be3644
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+
+	partition 'Budget, purchase price (£)' = calculated
+		mode: import
+		source =
+				GENERATESERIES ( CURRENCY ( 50000 ), CURRENCY ( 1000000 ), CURRENCY ( 5000 ) )

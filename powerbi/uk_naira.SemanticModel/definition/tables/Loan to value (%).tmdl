@@ -1,0 +1,23 @@
+/// What-if slider. Default 75. Not related to any table.
+table 'Loan to value (%)'
+	lineageTag: b0609e2f-311b-510f-a42c-6f675c554045
+
+	column 'Loan to value (%)'
+		dataType: decimal
+		formatString: 0
+		lineageTag: d7d8d808-9228-5751-9bb9-772c60bd055f
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+
+	partition 'Loan to value (%)' = calculated
+		mode: import
+		source =
+				GENERATESERIES ( CURRENCY ( 40 ), CURRENCY ( 80 ), CURRENCY ( 5 ) )

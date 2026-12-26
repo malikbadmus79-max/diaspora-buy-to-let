@@ -1,0 +1,82 @@
+/// pbi.near_miss_default
+table 'Near miss default'
+	lineageTag: d3ba806a-3d47-5836-88ee-76bb9021dacc
+
+	column Rank
+		dataType: int64
+		lineageTag: 227801f0-9f76-584d-9c94-d719486785a1
+		summarizeBy: none
+		sourceColumn: miss_rank
+
+		annotation SummarizationSetBy = User
+
+
+	column geography_key
+		dataType: int64
+		isHidden
+		lineageTag: 0faa2984-c74d-5924-8141-549821b2429b
+		summarizeBy: none
+		sourceColumn: geography_key
+
+		annotation SummarizationSetBy = User
+
+
+	column property_type_key
+		dataType: int64
+		isHidden
+		lineageTag: 34681bf9-b3a1-560e-9eb9-652f781a36de
+		summarizeBy: none
+		sourceColumn: property_type_key
+
+		annotation SummarizationSetBy = User
+
+
+	column 'Median price'
+		dataType: double
+		formatString: "£"#,0
+		lineageTag: f5103f24-2ea3-5bb7-a8fe-dfaf48686a1f
+		summarizeBy: none
+		sourceColumn: median_price_gbp
+
+		annotation SummarizationSetBy = User
+
+
+	column 'Net yield'
+		dataType: double
+		formatString: 0.00"%"
+		lineageTag: 317daefa-5d1e-5c17-b0f7-e018741457ae
+		summarizeBy: none
+		sourceColumn: net_yield_pct
+
+		annotation SummarizationSetBy = User
+
+
+	column 'Gap to pass'
+		dataType: double
+		formatString: 0.00"pp"
+		lineageTag: 8aa6496c-c9f7-5008-966b-e6ca987d73fc
+		summarizeBy: none
+		sourceColumn: gap_to_pass_pp
+
+		annotation SummarizationSetBy = User
+
+
+	column 'Real growth'
+		dataType: double
+		formatString: +0.0"%";-0.0"%"
+		lineageTag: dd1024e1-7fc8-5788-b948-89c2757c22d6
+		summarizeBy: none
+		sourceColumn: real_growth_pct
+
+		annotation SummarizationSetBy = User
+
+
+	partition 'Near miss default' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database, [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "pbi", Item = "near_miss_default"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"miss_rank", "geography_key", "property_type_key", "median_price_gbp", "net_yield_pct", "gap_to_pass_pp", "real_growth_pct"})
+				in
+				    Columns

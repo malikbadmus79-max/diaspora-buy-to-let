@@ -1,0 +1,93 @@
+/// pbi.naira_headline
+table 'Naira headline'
+	lineageTag: e090b64f-647d-5b8b-b796-964a19efcba1
+
+	column ngn_per_gbp
+		dataType: double
+		isHidden
+		lineageTag: 86b31036-44ed-591b-b4b6-e72a1a010107
+		summarizeBy: none
+		sourceColumn: ngn_per_gbp
+
+		annotation SummarizationSetBy = User
+
+
+	column budget_gbp
+		dataType: double
+		isHidden
+		lineageTag: 52ea92b7-7878-5fd8-85fa-05b9516144d9
+		summarizeBy: none
+		sourceColumn: budget_gbp
+
+		annotation SummarizationSetBy = User
+
+
+	column budget_ngn
+		dataType: double
+		isHidden
+		lineageTag: c9e05bda-2837-59db-bf3a-9c6c7a09664d
+		summarizeBy: none
+		sourceColumn: budget_ngn
+
+		annotation SummarizationSetBy = User
+
+
+	column typical_naira_multiple
+		dataType: double
+		isHidden
+		lineageTag: b4bc18d1-9603-5057-b2da-44d585e4d17d
+		summarizeBy: none
+		sourceColumn: typical_naira_multiple
+
+		annotation SummarizationSetBy = User
+
+
+	column typical_price_multiple
+		dataType: double
+		isHidden
+		lineageTag: 74afa570-8bda-533c-9b62-d77910503be3
+		summarizeBy: none
+		sourceColumn: typical_price_multiple
+
+		annotation SummarizationSetBy = User
+
+
+	column fx_multiple
+		dataType: double
+		isHidden
+		lineageTag: 9943b8e6-805e-5261-bade-6a4f717261c2
+		summarizeBy: none
+		sourceColumn: fx_multiple
+
+		annotation SummarizationSetBy = User
+
+
+	column label
+		dataType: string
+		isHidden
+		lineageTag: 016245cb-558e-59aa-ae24-668f8f37957a
+		summarizeBy: none
+		sourceColumn: label
+
+		annotation SummarizationSetBy = User
+
+
+	column note
+		dataType: string
+		isHidden
+		lineageTag: 24f2ee58-8639-5b6b-afd0-f0741910972a
+		summarizeBy: none
+		sourceColumn: note
+
+		annotation SummarizationSetBy = User
+
+
+	partition 'Naira headline' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database, [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "pbi", Item = "naira_headline"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"ngn_per_gbp", "budget_gbp", "budget_ngn", "typical_naira_multiple", "typical_price_multiple", "fx_multiple", "label", "note"})
+				in
+				    Columns

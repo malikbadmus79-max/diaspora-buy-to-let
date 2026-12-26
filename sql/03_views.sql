@@ -124,18 +124,7 @@ FROM dw.fact_cpih c JOIN dw.dim_date d ON d.date_key = c.date_key CROSS JOIN dw.
 GO
 /* ---------- Phase 5a: the screener ---------- */
 
--- The periods the screener uses: each full year, and the 12 months to the cut-off
-CREATE OR ALTER VIEW agg.report_period AS
-SELECT 'year' AS period_type, y.value * 10000 + 101 AS period_key, CONVERT(varchar(30), y.value) AS period_label, y.value AS sort_order,
-       DATEFROMPARTS(y.value, 1, 1) AS first_month, DATEFROMPARTS(y.value, 12, 1) AS last_month,
-       CONVERT(bit, 0) AS is_latest_12_months, y.value + 0.5 AS mid_point_year
-FROM dw.report_window w CROSS APPLY GENERATE_SERIES(CONVERT(int, w.first_year), YEAR(DATEADD(day, 1, w.cutoff_date)) - 1) y
-UNION ALL
-SELECT 'ye_jun', CONVERT(int, CONVERT(char(8), cutoff_date, 112)), CONCAT('12 months to ', FORMAT(cutoff_date, 'MMM yyyy', 'en-US')), 9999,
-       DATEADD(day, 1, EOMONTH(cutoff_date, -12)), DATEFROMPARTS(YEAR(cutoff_date), MONTH(cutoff_date), 1), CONVERT(bit, 1),
-       YEAR(cutoff_date) + MONTH(cutoff_date) / 12.0 - 0.5
-FROM dw.report_window;
-GO
+-- agg.report_period, the list of periods, is in 02_procedures.sql because etl.refresh_window needs it
 CREATE OR ALTER VIEW pbi.dim_period AS
 SELECT period_key, period_label, sort_order, is_latest_12_months, first_month, EOMONTH(last_month) AS last_day, mid_point_year FROM agg.report_period;
 GO
@@ -165,22 +154,16 @@ GO
    yield is conservative. Below the minimum sample, the price and everything worked out from it are blank. */
 CREATE OR ALTER VIEW agg.la_period AS
 SELECT g.geography_key, g.country_name, p.period_type, p.period_key, p.period_label, p.is_latest_12_months, p.mid_point_year, t.property_type_key,
-       ISNULL(s.sale_count, 0) AS sale_count, x.sample_status, IIF(x.shown = 1, s.median_price_gbp, NULL) AS median_price_gbp,
-       r.annual_rent_gbp, CONVERT(decimal(9,4), IIF(x.shown = 1, 100.0 * r.annual_rent_gbp / s.median_price_gbp, NULL)) AS gross_yield_pct,
+       s.sale_count, x.sample_status, IIF(x.shown = 1, s.median_price_gbp, NULL) AS median_price_gbp,
+       s.annual_rent_gbp, CONVERT(decimal(9,4), IIF(x.shown = 1, 100.0 * s.annual_rent_gbp / s.median_price_gbp, NULL)) AS gross_yield_pct,
        IIF(p.is_latest_12_months = 1 OR p.period_key >= 20250101, 'Provisional', 'Settled') AS data_status
 FROM dw.dim_geography g
 CROSS JOIN agg.report_period p
 CROSS JOIN (SELECT property_type_key FROM dw.dim_property_type WHERE property_type_key IN (1, 2, 3, 4, 6)) t
 CROSS JOIN agg.default_setting d
-LEFT JOIN agg.sale_summary s ON s.period_type = p.period_type AND s.period_key = p.period_key AND s.geography_key = g.geography_key
-     AND s.property_type_key = t.property_type_key AND s.build_type = 'A'
-LEFT JOIN (SELECT q.period_key, f.geography_key, f.property_type_key, SUM(f.rent_per_month_gbp) AS annual_rent_gbp
-           FROM dw.fact_rent_pipr f JOIN agg.report_period q ON f.date_key BETWEEN CONVERT(int, CONVERT(char(8), q.first_month, 112))
-                AND CONVERT(int, CONVERT(char(8), q.last_month, 112))
-           WHERE f.bedrooms = 'all' GROUP BY q.period_key, f.geography_key, f.property_type_key HAVING COUNT(*) = 12) r   -- 12 full months or nothing
-     ON r.period_key = p.period_key AND r.geography_key = g.geography_key AND r.property_type_key = t.property_type_key
-CROSS APPLY (SELECT IIF(ISNULL(s.sale_count, 0) >= d.min_sales_shown, 1, 0) AS shown,
-                    CASE WHEN ISNULL(s.sale_count, 0) < d.min_sales_shown THEN 'Hidden: too few sales'
+JOIN agg.la_period_input s ON s.period_key = p.period_key AND s.geography_key = g.geography_key AND s.property_type_key = t.property_type_key
+CROSS APPLY (SELECT IIF(s.sale_count >= d.min_sales_shown, 1, 0) AS shown,
+                    CASE WHEN s.sale_count < d.min_sales_shown THEN 'Hidden: too few sales'
                          WHEN s.sale_count < d.min_sales_unflagged THEN 'Shown with care: small sample' ELSE 'Shown' END AS sample_status) x
 WHERE g.geography_level = 'local authority';
 GO
@@ -311,10 +294,13 @@ ranked AS (
     SELECT parameter_name, geography_key, property_type_key, ROW_NUMBER() OVER (PARTITION BY parameter_name ORDER BY IIF(goes_up = 1, break_even, -break_even)) AS area_rank,
            CONVERT(decimal(12,2), IIF(goes_up = 1, CEILING(ROUND(break_even * 100, 6)), FLOOR(ROUND(break_even * 100, 6))) / 100) AS break_even
     FROM best WHERE home_type_rank = 1)
-SELECT p.parameter_name, p.default_value, p.unit, a.break_even AS first_area_value, a.geography_key AS first_geography_key, a.property_type_key AS first_property_type_key,
-       e.break_even AS fifth_area_value, IIF(a.break_even IS NULL, 'No value of this setting alone is enough', '') AS note
-FROM dw.parameter p LEFT JOIN ranked a ON a.parameter_name = p.parameter_name AND a.area_rank = 1
-LEFT JOIN ranked e ON e.parameter_name = p.parameter_name AND e.area_rank = 5
+-- One pass over "ranked": joining it twice worked the whole screener out twice, and needed more memory than this PC can always give
+SELECT p.parameter_name, p.default_value, p.unit, r.first_area_value, r.first_geography_key, r.first_property_type_key, r.fifth_area_value,
+       IIF(r.first_area_value IS NULL, 'No value of this setting alone is enough', '') AS note
+FROM dw.parameter p
+LEFT JOIN (SELECT parameter_name, MAX(IIF(area_rank = 1, break_even, NULL)) AS first_area_value, MAX(IIF(area_rank = 1, geography_key, NULL)) AS first_geography_key,
+                  MAX(IIF(area_rank = 1, property_type_key, NULL)) AS first_property_type_key, MAX(IIF(area_rank = 5, break_even, NULL)) AS fifth_area_value
+           FROM ranked WHERE area_rank IN (1, 5) GROUP BY parameter_name) r ON r.parameter_name = p.parameter_name
 WHERE p.parameter_name IN ('voids_management_pct', 'net_yield_threshold_pct', 'rent_uplift_pct', 'mortgage_rate_pct', 'budget_gbp', 'service_charge_flat_gbp');
 GO
 

@@ -1,0 +1,93 @@
+/// pbi.la_yield
+table 'Area history'
+	lineageTag: 7726a741-235c-57df-839f-ad0406fa66b4
+
+	column geography_key
+		dataType: int64
+		isHidden
+		lineageTag: 69a85605-d9fd-51d5-a474-fb180fe45f6e
+		summarizeBy: none
+		sourceColumn: geography_key
+
+		annotation SummarizationSetBy = User
+
+
+	column period_key
+		dataType: int64
+		isHidden
+		lineageTag: a9f866b5-10c7-5930-82ff-def7f6792c06
+		summarizeBy: none
+		sourceColumn: period_key
+
+		annotation SummarizationSetBy = User
+
+
+	column property_type_key
+		dataType: int64
+		isHidden
+		lineageTag: 83dddb81-e6d5-5884-a98f-0d723e49b895
+		summarizeBy: none
+		sourceColumn: property_type_key
+
+		annotation SummarizationSetBy = User
+
+
+	column sale_count
+		dataType: int64
+		isHidden
+		lineageTag: 4aa47703-75f9-51f0-94bd-379b21fab77b
+		summarizeBy: none
+		sourceColumn: sale_count
+
+		annotation SummarizationSetBy = User
+
+
+	column sample_status
+		dataType: string
+		isHidden
+		lineageTag: 87786935-6774-5a9d-971c-134b31a081f0
+		summarizeBy: none
+		sourceColumn: sample_status
+
+		annotation SummarizationSetBy = User
+
+
+	column median_price_gbp
+		dataType: double
+		isHidden
+		lineageTag: 2746e38d-a20f-5dd3-8bfa-6d69224e29f7
+		summarizeBy: none
+		sourceColumn: median_price_gbp
+
+		annotation SummarizationSetBy = User
+
+
+	column annual_rent_gbp
+		dataType: double
+		isHidden
+		lineageTag: 23b13979-1128-5166-9484-e3bcc6145f68
+		summarizeBy: none
+		sourceColumn: annual_rent_gbp
+
+		annotation SummarizationSetBy = User
+
+
+	column data_status
+		dataType: string
+		isHidden
+		lineageTag: 4a737a00-bfb9-5ffa-a764-983f345c5585
+		summarizeBy: none
+		sourceColumn: data_status
+
+		annotation SummarizationSetBy = User
+
+
+	partition 'Area history' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database, [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "pbi", Item = "la_yield"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"geography_key", "period_key", "property_type_key", "sale_count", "sample_status", "median_price_gbp", "annual_rent_gbp", "data_status"})
+				in
+				    Columns

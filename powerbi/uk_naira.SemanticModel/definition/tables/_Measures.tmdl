@@ -1,0 +1,794 @@
+/// Home of every measure. No data.
+table _Measures
+	lineageTag: e9d871cb-a559-5bf7-adb2-34693a41faf5
+
+	/// Value of the slider, or the default (20) when nothing is chosen.
+	measure 'Set voids and management' =
+				SELECTEDVALUE ( 'Voids and management (%)'[Voids and management (%)], 20 )
+		formatString: 0.00
+		displayFolder: 1 Settings
+		lineageTag: 97672079-625c-5d1a-a3d7-434f7864dfce
+
+	/// Value of the slider, or the default (0) when nothing is chosen.
+	measure 'Set rent uplift' =
+				SELECTEDVALUE ( 'Rent uplift (%)'[Rent uplift (%)], 0 )
+		formatString: 0.00
+		displayFolder: 1 Settings
+		lineageTag: 36a12f5f-af03-5dff-84e9-b6e6df155b3b
+
+	/// Value of the slider, or the default (6) when nothing is chosen.
+	measure 'Set net yield threshold' =
+				SELECTEDVALUE ( 'Net yield threshold (%)'[Net yield threshold (%)], 6 )
+		formatString: 0.00
+		displayFolder: 1 Settings
+		lineageTag: f79de93b-9dbe-512f-a7e5-3ec7d2f0f69c
+
+	/// Value of the slider, or the default (1500) when nothing is chosen.
+	measure 'Set flat service charge' =
+				SELECTEDVALUE ( 'Flat service charge (£ a year)'[Flat service charge (£ a year)], 1500 )
+		formatString: #,0
+		displayFolder: 1 Settings
+		lineageTag: 13d986d3-22ab-5b9a-be6e-3ac243533150
+
+	/// Value of the slider, or the default (180000) when nothing is chosen.
+	measure 'Set budget' =
+				SELECTEDVALUE ( 'Budget, purchase price (£)'[Budget, purchase price (£)], 180000 )
+		formatString: #,0
+		displayFolder: 1 Settings
+		lineageTag: 8050ba3b-88cc-5bca-9df1-b02660165f3e
+
+	/// Value of the slider, or the default (5.5) when nothing is chosen.
+	measure 'Set mortgage rate' =
+				SELECTEDVALUE ( 'Mortgage rate (%)'[Mortgage rate (%)], 5.5 )
+		formatString: 0.00
+		displayFolder: 1 Settings
+		lineageTag: 6a7cb73f-b45b-57d5-9d94-a155247d52e4
+
+	/// Value of the slider, or the default (75) when nothing is chosen.
+	measure 'Set loan to value' =
+				SELECTEDVALUE ( 'Loan to value (%)'[Loan to value (%)], 75 )
+		formatString: 0
+		displayFolder: 1 Settings
+		lineageTag: d94b1659-ec27-5eb3-b7e0-43a195a1d8e5
+
+	/// Net rent must be this many times the interest. Fixed; not a slider.
+	measure 'Required cover' =
+				1.25
+		formatString: 0.00
+		displayFolder: 1 Settings
+		lineageTag: f1e28720-d4ca-50d3-be17-86dc0f51fac1
+
+	/// The net yield that meets both the yield and the interest cover screen.
+	measure 'Net yield needed' =
+				MAX ( [Set net yield threshold] / 100, [Required cover] * [Set loan to value] / 100 * [Set mortgage rate] / 100 )
+		formatString: 0.00%
+		displayFolder: 1 Settings
+		lineageTag: 8d2495d9-e492-5d09-a56d-77fe1e4d0d0c
+
+	/// The yield settings now in force.
+	measure 'Settings used, costs' =
+				"Settings: voids and management " & [Set voids and management] & "%, net yield " & [Set net yield threshold]
+				    & "%, rent uplift " & [Set rent uplift] & "%, flat service charge £" & FORMAT ( [Set flat service charge], "#,0" )
+		displayFolder: 1 Settings
+		lineageTag: adaf2067-4ab2-5dd2-bb1c-dec802734296
+
+	/// The budget and loan settings now in force.
+	measure 'Settings used, loan' =
+				"Budget £" & FORMAT ( [Set budget], "#,0" ) & ", mortgage rate " & [Set mortgage rate] & "%, LTV " & FORMAT ( [Set loan to value], "0" ) & "%"
+		displayFolder: 1 Settings
+		lineageTag: eb6203b7-53c9-5be6-92b1-5b5dc6859c63
+
+	/// Local authorities in England & Wales.
+	measure 'Local authorities' =
+				COUNTROWS ( ALL ( 'Local authority' ) )
+		formatString: #,0
+		displayFolder: 2 Screens
+		lineageTag: 92b25140-bc59-575f-89ee-e1250b0090d4
+
+	/// Local authorities where at least one single home type passes every screen at the chosen settings.
+	measure 'Authorities passing' =
+				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				RETURN
+				    COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( FILTER ( 'Screener', 'Screener'[has_data] = 1 && 'Screener'[median_price_gbp] <= _budget && 'Screener'[meets_growth] = 1 && ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ) - _need * 'Screener'[median_price_gbp] >= -0.000001 ), "@area", 'Screener'[geography_key] ) ) ) + 0
+		formatString: #,0
+		displayFolder: 2 Screens
+		lineageTag: 6cf80f45-b666-5688-82e5-352623165cc4
+
+	/// Authorities within budget and with real growth that do not pass.
+	measure 'Authorities failing only on yield or cover' =
+				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				RETURN
+				    COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( FILTER ( 'Screener', 'Screener'[has_data] = 1 && 'Screener'[median_price_gbp] <= _budget && 'Screener'[meets_growth] = 1 ), "@area", 'Screener'[geography_key] ) ) ) + 0 - [Authorities passing]
+		formatString: #,0
+		displayFolder: 2 Screens
+		lineageTag: e3222477-139a-5a85-99d5-7d8837b5d0de
+
+	/// Median sold price, 12 months to June 2026. One home type at a time.
+	measure 'Median price' =
+				IF ( COUNTROWS ( 'Screener' ) = 1, MAX ( 'Screener'[median_price_gbp] ) )
+		formatString: "£"#,0
+		displayFolder: 2 Screens
+		lineageTag: feb68feb-cfa2-5c60-a669-f740e71e0b6c
+
+	/// ONS average rent for all current tenancies, 12 months to June 2026.
+	measure 'Yearly rent' =
+				IF ( COUNTROWS ( 'Screener' ) = 1 && MAX ( 'Screener'[has_data] ) = 1, MAX ( 'Screener'[annual_rent_gbp] ) )
+		formatString: "£"#,0
+		displayFolder: 2 Screens
+		lineageTag: ea3d3b1f-3323-5c4c-8e1d-f8a962302e07
+
+	/// Rent after uplift, voids, management and the flat service charge.
+	measure 'Net rent' =
+				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				RETURN
+				    IF ( COUNTROWS ( 'Screener' ) = 1 && MAX ( 'Screener'[has_data] ) = 1, SUMX ( 'Screener', ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ) ) )
+		formatString: "£"#,0
+		displayFolder: 2 Screens
+		lineageTag: 5ec62956-5867-5712-af79-10e6b8459e6d
+
+	/// Net rent over median price, at the chosen settings.
+	measure 'Net yield' =
+				DIVIDE ( [Net rent], [Median price] )
+		formatString: 0.00%
+		displayFolder: 2 Screens
+		lineageTag: 6249c7f9-11e0-540a-855b-696aeb2f3041
+
+	/// Net rent over yearly interest at the chosen mortgage rate, not a stressed rate.
+	measure 'Interest cover' =
+				DIVIDE ( [Net rent], [Median price] * [Set loan to value] / 100 * [Set mortgage rate] / 100 )
+		formatString: 0.00
+		displayFolder: 2 Screens
+		lineageTag: e32d714c-e4f8-579e-9c1e-48cbea6b0435
+
+	/// Cover with pass or fail against the required cover.
+	measure 'Interest cover result' =
+				VAR _c = [Interest cover]
+				RETURN
+				    IF ( NOT ISBLANK ( _c ), FORMAT ( _c, "0.00" ) & IF ( _c >= [Required cover] - 0.0000001, " pass", " fail" ) )
+		displayFolder: 2 Screens
+		lineageTag: 6c81d30a-6bc6-565a-bd09-51521fd5c4a6
+
+	/// For a non-resident who already owns a home. Fixed, from SQL.
+	measure 'Stamp duty' =
+				IF ( COUNTROWS ( 'Screener' ) = 1, MAX ( 'Screener'[stamp_duty_non_resident_gbp] ) )
+		formatString: "£"#,0
+		displayFolder: 2 Screens
+		lineageTag: 53f80e7c-aa0b-5bd3-bf0f-79de30cb30d1
+
+	/// Deposit at the chosen LTV plus non-resident stamp duty.
+	measure 'Cash needed' =
+				VAR _p = [Median price]
+				RETURN
+				    IF ( NOT ISBLANK ( _p ), _p * ( 1 - [Set loan to value] / 100 ) + [Stamp duty] )
+		formatString: "£"#,0
+		displayFolder: 2 Screens
+		lineageTag: d345b50d-2da2-56e1-b7da-f5153618508d
+
+	/// Price growth after CPIH, 2015 to the 12 months to June 2026. Fixed, from SQL.
+	measure 'Real growth' =
+				IF ( COUNTROWS ( 'Screener' ) = 1, DIVIDE ( MAX ( 'Screener'[real_growth_pct] ), 100 ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2 Screens
+		lineageTag: eae76f34-82ce-5ed3-a4a2-ca2ac1a49721
+
+	/// Sales in the period, with a warning at 100 to 199. Under 100 is hidden.
+	measure Sample =
+				VAR _n = MAX ( 'Screener'[sale_count] )
+				RETURN
+				    IF (
+				        COUNTROWS ( 'Screener' ) = 1,
+				        SWITCH ( MAX ( 'Screener'[sample_status] ), "Shown", FORMAT ( _n, "#,0" ), "Hidden: too few sales", "Hidden (under 100)", FORMAT ( _n, "#,0" ) & " small" )
+				    )
+		displayFolder: 2 Screens
+		lineageTag: a9c2f117-7cd8-528d-a793-4ecfaa9c49af
+
+	/// Extra net yield needed to meet the yield and cover screens, in percentage points. 0 means both are met.
+	measure 'Gap to pass' =
+				VAR _y = [Net yield]
+				RETURN
+				    IF ( NOT ISBLANK ( _y ), MAX ( 0, ROUND ( 100 * ( [Net yield needed] - _y ), 6 ) ) )
+		formatString: 0.00"pp"
+		displayFolder: 2 Screens
+		lineageTag: 897f04e8-222b-5633-8c21-1c2d25446084
+
+	/// Pass, or the screens that fail.
+	measure Result =
+				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				VAR _y = [Net yield]
+				VAR _fails =
+				    IF ( MAX ( 'Screener'[median_price_gbp] ) > _budget, ", price" ) & IF ( _y < _yield - 0.0000000001, ", yield" ) & IF ( [Interest cover] < [Required cover] - 0.0000001, ", cover" )
+				        & IF ( MAX ( 'Screener'[meets_growth] ) = 0, ", growth" )
+				RETURN
+				    SWITCH ( TRUE (), COUNTROWS ( 'Screener' ) <> 1, BLANK (), ISBLANK ( _y ), "No data", _fails = "", "Pass", "Fails: " & MID ( _fails, 3, 60 ) )
+		displayFolder: 2 Screens
+		lineageTag: 4351dbb2-314d-56e3-a67e-ac65bb71e5a6
+
+	/// Order by net yield among home types within budget and with real growth. 1 is closest to passing, or best.
+	measure 'Shortlist rank' =
+				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				VAR _mine = [Net yield]
+				VAR _in = MAX ( 'Screener'[meets_growth] ) = 1 && [Median price] <= _budget
+				VAR _rows = FILTER ( ALLSELECTED ( 'Screener' ), 'Screener'[has_data] = 1 && 'Screener'[median_price_gbp] <= _budget && 'Screener'[meets_growth] = 1 )
+				RETURN
+				    IF ( COUNTROWS ( 'Screener' ) = 1 && MAX ( 'Screener'[has_data] ) = 1 && _in, COUNTROWS ( FILTER ( _rows, DIVIDE ( ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ), 'Screener'[median_price_gbp] ) > _mine + 0.0000000001 ) ) + 1 )
+		formatString: 0
+		displayFolder: 2 Screens
+		lineageTag: ef11af3d-5450-5344-896f-9cf20fb515dd
+
+	/// Highest net yield of any single home type in the area, whatever its price or growth.
+	measure 'Best net yield' =
+				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				RETURN
+				    MAXX ( FILTER ( 'Screener', 'Screener'[has_data] = 1 ), DIVIDE ( ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ), 'Screener'[median_price_gbp] ) )
+		formatString: 0.00%
+		displayFolder: 2 Screens
+		lineageTag: 9399b1f0-ca70-5b70-8302-b43748eb8724
+
+	/// Threshold minus the best net yield in the area. Used to colour the map.
+	measure 'Gap to net yield threshold' =
+				VAR _y = [Best net yield]
+				RETURN
+				    IF ( NOT ISBLANK ( _y ), [Set net yield threshold] - 100 * _y )
+		formatString: 0.00"pp";"met by "0.00"pp"
+		displayFolder: 2 Screens
+		lineageTag: 6260dd3d-2e9f-510f-aa00-bfb9dce4ac6f
+
+	/// Home type with the highest net yield in the area, and the result of its screens.
+	measure 'Best home type' =
+				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				VAR _best = TOPN ( 1, FILTER ( 'Screener', 'Screener'[has_data] = 1 ), DIVIDE ( ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ), 'Screener'[median_price_gbp] ), DESC, 'Screener'[property_type_key], ASC )
+				VAR _t = MAXX ( _best, 'Screener'[property_type_key] )
+				RETURN
+				    IF ( NOT ISBLANK ( _t ), LOOKUPVALUE ( 'Home type'[Home type], 'Home type'[property_type_key], _t ) & ". " & CALCULATE ( [Result], 'Home type'[property_type_key] = _t ) )
+		displayFolder: 2 Screens
+		lineageTag: 374ba5a8-3bf4-5b13-b041-0456efc28298
+
+	/// Gap to pass of the closest home type that meets every other screen.
+	measure 'Closest gap' =
+				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				VAR _rows =
+				    ADDCOLUMNS ( FILTER ( 'Screener', 'Screener'[has_data] = 1 && 'Screener'[median_price_gbp] <= _budget && 'Screener'[meets_growth] = 1 ), "@yield", DIVIDE ( ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ), 'Screener'[median_price_gbp] ) )
+				VAR _best = TOPN ( 1, _rows, [@yield], DESC, 'Screener'[geography_key], ASC, 'Screener'[property_type_key], ASC )
+				VAR _area = LOOKUPVALUE ( 'Local authority'[Local authority], 'Local authority'[geography_key], MAXX ( _best, 'Screener'[geography_key] ) )
+				VAR _type = LOWER ( LOOKUPVALUE ( 'Home type'[Home type], 'Home type'[property_type_key], MAXX ( _best, 'Screener'[property_type_key] ) ) )
+				VAR _short = _need - MAXX ( _best, [@yield] )
+				RETURN
+				    IF ( NOT ISEMPTY ( _best ), MAX ( 0, ROUND ( 100 * _short, 6 ) ) )
+		formatString: 0.00"pp"
+		displayFolder: 2 Screens
+		lineageTag: 58c8cf54-9483-5268-8b69-e72978bd9e5c
+
+	/// Finding for the Screener page.
+	measure 'Screener title' =
+				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				VAR _rows =
+				    ADDCOLUMNS ( FILTER ( 'Screener', 'Screener'[has_data] = 1 && 'Screener'[median_price_gbp] <= _budget && 'Screener'[meets_growth] = 1 ), "@yield", DIVIDE ( ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ), 'Screener'[median_price_gbp] ) )
+				VAR _best = TOPN ( 1, _rows, [@yield], DESC, 'Screener'[geography_key], ASC, 'Screener'[property_type_key], ASC )
+				VAR _area = LOOKUPVALUE ( 'Local authority'[Local authority], 'Local authority'[geography_key], MAXX ( _best, 'Screener'[geography_key] ) )
+				VAR _type = LOWER ( LOOKUPVALUE ( 'Home type'[Home type], 'Home type'[property_type_key], MAXX ( _best, 'Screener'[property_type_key] ) ) )
+				VAR _short = _need - MAXX ( _best, [@yield] )
+				VAR _n = [Authorities passing]
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        ISEMPTY ( _best ), "No home type at these settings is both within budget and growing faster than inflation",
+				        _n = 0, "No local authority passes at these settings. Closest: " & _area & " " & _type & ", " & FORMAT ( 100 * _short, "0.00" ) & "pp short of the net yield needed",
+				        _n & " of " & [Local authorities] & IF ( _n = 1, " local authorities passes", " local authorities pass" ) & " at these settings, led by " & _area & " " & _type
+				    )
+		displayFolder: 2 Screens
+		lineageTag: e839e0b3-0c02-5adc-aba0-5654e3458a1e
+
+	/// Net yield, only for areas in the quadrant shown.
+	measure 'Net yield, plotted' =
+				VAR _t = [Set net yield threshold] / 100 - 0.0000000001
+				VAR _y = [Net yield]
+				VAR _g = [Real growth]
+				RETURN
+				    IF ( SWITCH ( TRUE (), ISBLANK ( _y ) || ISBLANK ( _g ), 0, _y >= _t && _g > 0, 1, _y >= _t, 2, _g > 0, 3, 4 ) = SELECTEDVALUE ( 'Quadrant'[order] ), [Net yield] )
+		formatString: 0.00%
+		displayFolder: 3 Trade-offs
+		lineageTag: 9eab5002-3168-571e-a796-a441cd500d3c
+
+	/// Real growth, only for areas in the quadrant shown.
+	measure 'Real growth, plotted' =
+				VAR _t = [Set net yield threshold] / 100 - 0.0000000001
+				VAR _y = [Net yield]
+				VAR _g = [Real growth]
+				RETURN
+				    IF ( SWITCH ( TRUE (), ISBLANK ( _y ) || ISBLANK ( _g ), 0, _y >= _t && _g > 0, 1, _y >= _t, 2, _g > 0, 3, 4 ) = SELECTEDVALUE ( 'Quadrant'[order] ), [Real growth] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3 Trade-offs
+		lineageTag: 13d60088-f9cb-5a69-98bf-610222d4c3ba
+
+	/// Position of the vertical line.
+	measure 'Threshold line' =
+				[Set net yield threshold] / 100
+		formatString: 0.00%
+		displayFolder: 3 Trade-offs
+		lineageTag: 9e165d2c-2e77-5f5b-a277-37120fa6b001
+
+	/// Label and number of areas in the Winners quadrant.
+	measure 'Winners count' =
+				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				VAR _rows = FILTER ( 'Screener', 'Screener'[has_data] = 1 && NOT ISBLANK ( 'Screener'[real_growth_pct] ) )
+				VAR _met = FILTER ( _rows, ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ) - _yield * 'Screener'[median_price_gbp] >= -0.000001 )
+				RETURN
+				    "Winners: " & ( COUNTROWS ( FILTER ( _met, 'Screener'[meets_growth] = 1 ) ) + 0 )
+		displayFolder: 3 Trade-offs
+		lineageTag: 983771d9-f04c-5ffc-a330-6d29f603fe36
+
+	/// Label and number of areas in the Yield traps quadrant.
+	measure 'Yield traps count' =
+				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				VAR _rows = FILTER ( 'Screener', 'Screener'[has_data] = 1 && NOT ISBLANK ( 'Screener'[real_growth_pct] ) )
+				VAR _met = FILTER ( _rows, ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ) - _yield * 'Screener'[median_price_gbp] >= -0.000001 )
+				RETURN
+				    "Yield traps: " & ( COUNTROWS ( FILTER ( _met, 'Screener'[meets_growth] = 0 ) ) + 0 )
+		displayFolder: 3 Trade-offs
+		lineageTag: 78a0a08e-df82-5b04-a958-b3d4a46cecd2
+
+	/// Label and number of areas in the Growth plays quadrant.
+	measure 'Growth plays count' =
+				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				VAR _rows = FILTER ( 'Screener', 'Screener'[has_data] = 1 && NOT ISBLANK ( 'Screener'[real_growth_pct] ) )
+				VAR _met = FILTER ( _rows, ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ) - _yield * 'Screener'[median_price_gbp] >= -0.000001 )
+				RETURN
+				    "Growth plays: " & ( COUNTROWS ( FILTER ( EXCEPT ( _rows, _met ), 'Screener'[meets_growth] = 1 ) ) + 0 )
+		displayFolder: 3 Trade-offs
+		lineageTag: 02ffba57-d781-5ee7-a219-4ae2a460b195
+
+	/// Label and number of areas in the Avoid quadrant.
+	measure 'Avoid count' =
+				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				VAR _rows = FILTER ( 'Screener', 'Screener'[has_data] = 1 && NOT ISBLANK ( 'Screener'[real_growth_pct] ) )
+				VAR _met = FILTER ( _rows, ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ) - _yield * 'Screener'[median_price_gbp] >= -0.000001 )
+				RETURN
+				    "Avoid: " & ( COUNTROWS ( FILTER ( EXCEPT ( _rows, _met ), 'Screener'[meets_growth] = 0 ) ) + 0 )
+		displayFolder: 3 Trade-offs
+		lineageTag: d87e5602-0f69-5d6b-bd88-7ffd1a869284
+
+	/// Finding for the Trade-offs page.
+	measure 'Trade-offs title' =
+				VAR _kept = ( 1 + [Set rent uplift] / 100 ) * ( 1 - [Set voids and management] / 100 )
+				VAR _charge = [Set flat service charge]
+				VAR _yield = [Set net yield threshold] / 100
+				VAR _need = [Net yield needed]
+				VAR _budget = [Set budget]
+				VAR _rows = FILTER ( 'Screener', 'Screener'[has_data] = 1 && NOT ISBLANK ( 'Screener'[real_growth_pct] ) )
+				VAR _met = FILTER ( _rows, ( 'Screener'[annual_rent_gbp] * _kept - IF ( 'Screener'[property_type_key] = 4, _charge, 0 ) ) - _yield * 'Screener'[median_price_gbp] >= -0.000001 )
+				VAR _win = COUNTROWS ( FILTER ( _met, 'Screener'[meets_growth] = 1 ) ) + 0
+				VAR _trap = COUNTROWS ( FILTER ( _met, 'Screener'[meets_growth] = 0 ) ) + 0
+				VAR _grow = COUNTROWS ( FILTER ( EXCEPT ( _rows, _met ), 'Screener'[meets_growth] = 1 ) ) + 0
+				VAR _type = LOWER ( SELECTEDVALUE ( 'Home type'[Home type], "home type" ) )
+				RETURN
+				    IF ( _win = 0, "No " & _type & " market combines", _win & " " & _type & IF ( _win = 1, " market combines", " markets combine" ) )
+				        & " a " & [Set net yield threshold] & "% net yield with real price growth. " & _grow & IF ( _grow = 1, " grows", " grow" ) & " without the yield, and "
+				        & _trap & IF ( _trap = 1, " has", " have" ) & " the yield but falling real prices"
+		displayFolder: 3 Trade-offs
+		lineageTag: de5f7565-f001-5e26-848a-814cda563c39
+
+	/// From SQL (pbi.headline_default). Does not move with the sliders.
+	measure 'Areas passing at the defaults' =
+				MAX ( 'Headline default'[passing] )
+		formatString: 0
+		displayFolder: 4 Answer
+		lineageTag: 532e6344-3996-546b-9317-449486e9c3ba
+
+	/// The headline sentence, built from the default settings and the SQL near-miss list.
+	measure Headline =
+				VAR _voids = LOOKUPVALUE ( 'Default setting'[default_value], 'Default setting'[parameter_name], "voids_management_pct" )
+				VAR _charge = LOOKUPVALUE ( 'Default setting'[default_value], 'Default setting'[parameter_name], "service_charge_flat_gbp" )
+				VAR _yield = LOOKUPVALUE ( 'Default setting'[default_value], 'Default setting'[parameter_name], "net_yield_threshold_pct" )
+				VAR _first = CALCULATETABLE ( 'Near miss default', ALL ( 'Near miss default' ), 'Near miss default'[Rank] = 1 )
+				VAR _area = LOOKUPVALUE ( 'Local authority'[Local authority], 'Local authority'[geography_key], MAXX ( _first, 'Near miss default'[geography_key] ) )
+				VAR _type = LOWER ( LOOKUPVALUE ( 'Home type'[Home type], 'Home type'[property_type_key], MAXX ( _first, 'Near miss default'[property_type_key] ) ) )
+				VAR _costs = "After costs (" & _voids & "% voids and management, £" & FORMAT ( _charge, "#,0" ) & " service charge for flats), "
+				RETURN
+				    IF (
+				        [Areas passing at the defaults] = 0,
+				        _costs & "no area in England & Wales reaches a " & _yield & "% net yield with real price growth, at any budget or mortgage rate. Closest miss: " & _area & " " & _type
+				            & ", at " & FORMAT ( MAXX ( _first, 'Near miss default'[Net yield] ), "0.00" ) & "%.",
+				        _costs & [Areas passing at the defaults] & " areas in England & Wales pass every screen."
+				    )
+		displayFolder: 4 Answer
+		lineageTag: 5c72564a-48ef-55a1-b44e-32deab9078b9
+
+	/// Default setting as text.
+	measure 'Default value' =
+				VAR _p = SELECTEDVALUE ( 'Default setting'[parameter_name] )
+				VAR _v = SELECTEDVALUE ( 'Default setting'[default_value] )
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        ISBLANK ( _v ), "No value is enough",
+				        _p IN { "budget_gbp", "service_charge_flat_gbp" }, "£" & FORMAT ( ROUNDDOWN ( _v, 0 ), "#,0" ),
+				        _p = "icr_required", FORMAT ( _v, "0.00" ) & " times",
+				        _p IN { "min_sales_shown", "min_sales_unflagged" }, FORMAT ( _v, "0" ),
+				        _v & "%"
+				    )
+		displayFolder: 4 Answer
+		lineageTag: c4589ff8-b1f7-5905-8b6f-d86e1d3499b3
+
+	/// Break-even value from SQL (pbi.break_even_default), as text.
+	measure Default =
+				VAR _p = SELECTEDVALUE ( 'Break-even default'[parameter_name] )
+				VAR _v = SELECTEDVALUE ( 'Break-even default'[default_value] )
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        ISBLANK ( _v ), "No value is enough",
+				        _p IN { "budget_gbp", "service_charge_flat_gbp" }, "£" & FORMAT ( ROUNDDOWN ( _v, 0 ), "#,0" ),
+				        _p = "icr_required", FORMAT ( _v, "0.00" ) & " times",
+				        _p IN { "min_sales_shown", "min_sales_unflagged" }, FORMAT ( _v, "0" ),
+				        _v & "%"
+				    )
+		displayFolder: 4 Answer
+		lineageTag: d1a3519a-6e64-59c0-a03c-bebbef7bbe10
+
+	/// Break-even value from SQL (pbi.break_even_default), as text.
+	measure 'First area passes at' =
+				VAR _p = SELECTEDVALUE ( 'Break-even default'[parameter_name] )
+				VAR _v = SELECTEDVALUE ( 'Break-even default'[first_area_value] )
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        ISBLANK ( _v ), "No value is enough",
+				        _p IN { "budget_gbp", "service_charge_flat_gbp" }, "£" & FORMAT ( ROUNDDOWN ( _v, 0 ), "#,0" ),
+				        _p = "icr_required", FORMAT ( _v, "0.00" ) & " times",
+				        _p IN { "min_sales_shown", "min_sales_unflagged" }, FORMAT ( _v, "0" ),
+				        _v & "%"
+				    )
+		displayFolder: 4 Answer
+		lineageTag: 812e1ea7-70e1-54ea-97b8-85eb287cad1d
+
+	/// Break-even value from SQL (pbi.break_even_default), as text.
+	measure 'Five areas pass at' =
+				VAR _p = SELECTEDVALUE ( 'Break-even default'[parameter_name] )
+				VAR _v = SELECTEDVALUE ( 'Break-even default'[fifth_area_value] )
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        ISBLANK ( _v ), "-",
+				        _p IN { "budget_gbp", "service_charge_flat_gbp" }, "£" & FORMAT ( ROUNDDOWN ( _v, 0 ), "#,0" ),
+				        _p = "icr_required", FORMAT ( _v, "0.00" ) & " times",
+				        _p IN { "min_sales_shown", "min_sales_unflagged" }, FORMAT ( _v, "0" ),
+				        _v & "%"
+				    )
+		displayFolder: 4 Answer
+		lineageTag: a6737bcf-02f8-542d-9ceb-39000f6fbcea
+
+	/// The first area to pass.
+	measure 'Which area' =
+				VAR _a = SELECTEDVALUE ( 'Break-even default'[first_geography_key] )
+				VAR _t = SELECTEDVALUE ( 'Break-even default'[first_property_type_key] )
+				RETURN
+				    IF (
+				        ISBLANK ( _a ), "-",
+				        LOOKUPVALUE ( 'Local authority'[Local authority], 'Local authority'[geography_key], _a ) & ", " & LOWER ( LOOKUPVALUE ( 'Home type'[Home type], 'Home type'[property_type_key], _t ) )
+				    )
+		displayFolder: 4 Answer
+		lineageTag: f6d1a302-ff88-5241-b066-9ed0045b167a
+
+	/// Typical (middle) area, all home types, bought June 2015, valued June 2026. From SQL.
+	measure 'Typical naira multiple' =
+				MAX ( 'Naira headline'[typical_naira_multiple] )
+		formatString: 0.0"×"
+		displayFolder: 5 Naira
+		lineageTag: 508ef00d-095a-539b-b738-f9928f69e07b
+
+	/// Naira per pound, June 2026 over June 2015.
+	measure 'Exchange-rate multiple' =
+				MAX ( 'Naira headline'[fx_multiple] )
+		formatString: 0.00"×"
+		displayFolder: 5 Naira
+		lineageTag: f346f11d-9f9a-561d-93be-127bfab52dde
+
+	/// Typical area, median price in pounds.
+	measure 'Typical price multiple in pounds' =
+				MAX ( 'Naira headline'[typical_price_multiple] )
+		formatString: 0.00"×"
+		displayFolder: 5 Naira
+		lineageTag: a1a369c8-d701-528a-86c1-9422351ed120
+
+	/// Default budget at the June 2026 CBN monthly median rate.
+	measure 'Budget in naira' =
+				"₦" & FORMAT ( DIVIDE ( MAX ( 'Naira headline'[budget_ngn] ), 1000000 ), "#,0" ) & "m"
+		displayFolder: 5 Naira
+		lineageTag: d38c4b66-ee11-5b2d-a596-7b7097cb7daa
+
+	/// Finding for the Naira page.
+	measure 'Naira title' =
+				"In naira, a typical home bought in June 2015 is worth " & FORMAT ( [Typical naira multiple], "0.0" ) & "× as much, of which " & FORMAT ( [Exchange-rate multiple], "0.00" ) & "× is the exchange rate alone. " & MAX ( 'Naira headline'[label] )
+		displayFolder: 5 Naira
+		lineageTag: 22864a05-3f8d-57c9-9ea2-61fdca8e02e5
+
+	/// CBN official rate, monthly median.
+	measure 'Naira per pound' =
+				AVERAGE ( 'Exchange rate'[ngn_per_unit] )
+		formatString: #,0
+		displayFolder: 5 Naira
+		lineageTag: 422b396f-901f-54c7-8c1a-eac06968c121
+
+	/// One area and home type. From SQL.
+	measure 'Price in 2015' =
+				IF ( COUNTROWS ( 'Naira lens' ) = 1 && NOT ISBLANK ( MAX ( 'Naira lens'[naira_multiple] ) ), MAX ( 'Naira lens'[price_then_gbp] ) )
+		formatString: "£"#,0
+		displayFolder: 5 Naira
+		lineageTag: fd37b52b-f32c-5943-b3ba-a171c41ced24
+
+	/// One area and home type. From SQL.
+	measure 'Price in Jun 2026' =
+				IF ( COUNTROWS ( 'Naira lens' ) = 1 && NOT ISBLANK ( MAX ( 'Naira lens'[naira_multiple] ) ), MAX ( 'Naira lens'[price_now_gbp] ) )
+		formatString: "£"#,0
+		displayFolder: 5 Naira
+		lineageTag: fcfc2035-d403-5689-ac67-a23b9d7b643f
+
+	/// One area and home type. From SQL.
+	measure 'Price multiple' =
+				IF ( COUNTROWS ( 'Naira lens' ) = 1 && NOT ISBLANK ( MAX ( 'Naira lens'[naira_multiple] ) ), MAX ( 'Naira lens'[price_multiple] ) )
+		formatString: 0.00"×"
+		displayFolder: 5 Naira
+		lineageTag: 094356c2-6dd3-5fab-8e52-f6307b400e6c
+
+	/// One area and home type. From SQL.
+	measure 'Exchange multiple' =
+				IF ( COUNTROWS ( 'Naira lens' ) = 1 && NOT ISBLANK ( MAX ( 'Naira lens'[naira_multiple] ) ), MAX ( 'Naira lens'[fx_multiple] ) )
+		formatString: 0.00"×"
+		displayFolder: 5 Naira
+		lineageTag: cb7540b3-de7d-59b4-8bd9-54dea8d73666
+
+	/// One area and home type. From SQL.
+	measure 'Naira multiple' =
+				IF ( COUNTROWS ( 'Naira lens' ) = 1 && NOT ISBLANK ( MAX ( 'Naira lens'[naira_multiple] ) ), MAX ( 'Naira lens'[naira_multiple] ) )
+		formatString: 0.00"×"
+		displayFolder: 5 Naira
+		lineageTag: db0b548b-0844-5ef3-a6b6-b8ee8b81f9dd
+
+	/// June 2026 value in millions of naira.
+	measure 'Value now (₦m)' =
+				IF ( COUNTROWS ( 'Naira lens' ) = 1 && NOT ISBLANK ( MAX ( 'Naira lens'[naira_multiple] ) ), DIVIDE ( MAX ( 'Naira lens'[price_now_ngn] ), 1000000 ) )
+		formatString: """₦""#,0""m"""
+		displayFolder: 5 Naira
+		lineageTag: 2a743648-3dce-5e94-9068-2feeea389112
+
+	/// Order by naira multiple within the current selection.
+	measure 'Naira rank' =
+				VAR _mine = [Naira multiple]
+				RETURN
+				    IF ( NOT ISBLANK ( _mine ), COUNTROWS ( FILTER ( ALLSELECTED ( 'Naira lens' ), 'Naira lens'[naira_multiple] > _mine ) ) + 1 )
+		formatString: 0
+		displayFolder: 5 Naira
+		lineageTag: 0300a708-dab0-5c38-b3c7-a3d47e8bb3c7
+
+	/// Middle of 12 areas, with the lowest and highest. Not comparable with sold prices.
+	measure 'Lagos asking price' =
+				VAR _f = "#,0"
+				RETURN
+				    "₦" & FORMAT ( MAX ( 'Lagos card'[middle_area_ngn] ) / 1000000, _f ) & "m"
+		displayFolder: 5 Naira
+		lineageTag: 7c99a4b2-36fb-59bc-be47-188fe6ada5bd
+
+	/// Label and range.
+	measure 'Lagos card title' =
+				"Lagos: " & LOWER ( MAX ( 'Lagos card'[label] ) ) & ". Middle area; range ₦" & FORMAT ( MAX ( 'Lagos card'[lowest_area_ngn] ) / 1000000, "#,0" ) & "m to ₦" & FORMAT ( MAX ( 'Lagos card'[highest_area_ngn] ) / 1000000, "#,0" ) & "m"
+		displayFolder: 5 Naira
+		lineageTag: 0419dd9d-06ac-5179-808b-d41e84190e5a
+
+	/// Finding for the drillthrough page.
+	measure 'Deep dive title' =
+				VAR _kind = IF ( HASONEVALUE ( 'Home type'[property_type_key] ), MAX ( 'Home type'[property_type_key] ), 6 )
+				VAR _area = SELECTEDVALUE ( 'Local authority'[Local authority] )
+				VAR _type = IF ( _kind = 6, "all home types", LOWER ( SELECTEDVALUE ( 'Home type'[Home type] ) ) )
+				VAR _g = DIVIDE ( [Area price index, latest], [Area CPIH index, latest] ) - 1
+				RETURN
+				    IF (
+				        ISBLANK ( _area ), "Right-click an area on another page and choose Drill through",
+				        _area & ", " & _type & ": "
+				            & IF ( ISBLANK ( _g ), "too few sales to compare 2015 with today", "real prices are " & IF ( _g >= 0, "up ", "down " ) & FORMAT ( ABS ( _g ), "0.0%" ) & " since 2015" )
+				            & IF ( _kind <> 6, " (" & [Result] & ")" )
+				    )
+		displayFolder: 6 Deep dive
+		lineageTag: c48c9f1d-2839-5dd8-8e43-8e2ec86f6b73
+
+	/// Median sold price for the period.
+	measure 'Area price' =
+				VAR _kind = IF ( HASONEVALUE ( 'Home type'[property_type_key] ), MAX ( 'Home type'[property_type_key] ), 6 )
+				RETURN
+				    IF ( HASONEVALUE ( 'Local authority'[geography_key] ), CALCULATE ( MAX ( 'Area history'[median_price_gbp] ), 'Area history'[property_type_key] = _kind ) )
+		formatString: "£"#,0
+		displayFolder: 6 Deep dive
+		lineageTag: 75bccdc7-4201-57c0-abb4-294962bde7f1
+
+	/// Yearly rent for the period.
+	measure 'Area rent' =
+				VAR _kind = IF ( HASONEVALUE ( 'Home type'[property_type_key] ), MAX ( 'Home type'[property_type_key] ), 6 )
+				RETURN
+				    IF ( HASONEVALUE ( 'Local authority'[geography_key] ), CALCULATE ( MAX ( 'Area history'[annual_rent_gbp] ), 'Area history'[property_type_key] = _kind ) )
+		formatString: "£"#,0
+		displayFolder: 6 Deep dive
+		lineageTag: c7b291ff-1bd6-53a9-b212-e8a1850328b1
+
+	/// Registered category A sales in the period.
+	measure 'Area sales' =
+				VAR _kind = IF ( HASONEVALUE ( 'Home type'[property_type_key] ), MAX ( 'Home type'[property_type_key] ), 6 )
+				RETURN
+				    IF ( HASONEVALUE ( 'Local authority'[geography_key] ), CALCULATE ( MAX ( 'Area history'[sale_count] ), 'Area history'[property_type_key] = _kind ) )
+		formatString: #,0
+		displayFolder: 6 Deep dive
+		lineageTag: f32fb1e4-c5f5-5157-9842-57baf1f871be
+
+	/// Settled or Provisional, with the sample flag.
+	measure 'Area status' =
+				VAR _kind = IF ( HASONEVALUE ( 'Home type'[property_type_key] ), MAX ( 'Home type'[property_type_key] ), 6 )
+				VAR _s = CALCULATE ( MAX ( 'Area history'[sample_status] ), 'Area history'[property_type_key] = _kind )
+				RETURN
+				    IF ( HASONEVALUE ( 'Local authority'[geography_key] ), CALCULATE ( MAX ( 'Area history'[data_status] ), 'Area history'[property_type_key] = _kind ) & SWITCH ( _s, "Shown", "", "Hidden: too few sales", ", hidden", ", small sample" ) )
+		displayFolder: 6 Deep dive
+		lineageTag: f782a2db-a286-5ad0-a3aa-0a3ddd4b55ac
+
+	/// Median sold price, 12 months to June 2026.
+	measure 'Area price, latest' =
+				VAR _kind = IF ( HASONEVALUE ( 'Home type'[property_type_key] ), MAX ( 'Home type'[property_type_key] ), 6 )
+				RETURN
+				    IF ( HASONEVALUE ( 'Local authority'[geography_key] ), CALCULATE ( MAX ( 'Area history'[median_price_gbp] ), 'Area history'[property_type_key] = _kind, REMOVEFILTERS ( 'Period' ), 'Period'[is_latest_12_months] = TRUE () ) )
+		formatString: "£"#,0
+		displayFolder: 6 Deep dive
+		lineageTag: ea2b98aa-8ce8-5afa-9bb5-a3c5e6d51cca
+
+	/// Yearly rent, 12 months to June 2026.
+	measure 'Area rent, latest' =
+				VAR _kind = IF ( HASONEVALUE ( 'Home type'[property_type_key] ), MAX ( 'Home type'[property_type_key] ), 6 )
+				RETURN
+				    IF ( HASONEVALUE ( 'Local authority'[geography_key] ), CALCULATE ( MAX ( 'Area history'[annual_rent_gbp] ), 'Area history'[property_type_key] = _kind, REMOVEFILTERS ( 'Period' ), 'Period'[is_latest_12_months] = TRUE () ) )
+		formatString: "£"#,0
+		displayFolder: 6 Deep dive
+		lineageTag: 0e745a2e-e73d-59af-a963-c40533f527c1
+
+	/// Median price, 2015 = 100.
+	measure 'Price index' =
+				VAR _kind = IF ( HASONEVALUE ( 'Home type'[property_type_key] ), MAX ( 'Home type'[property_type_key] ), 6 )
+				RETURN
+				    100 * DIVIDE ( [Area price], IF ( HASONEVALUE ( 'Local authority'[geography_key] ), CALCULATE ( MAX ( 'Area history'[median_price_gbp] ), 'Area history'[property_type_key] = _kind, REMOVEFILTERS ( 'Period' ), 'Period'[period_key] = 20150101 ) ) )
+		formatString: 0
+		displayFolder: 6 Deep dive
+		lineageTag: 7703d9dd-a02b-5e25-a9c0-2ab7cf77e932
+
+	/// Yearly rent, 2015 = 100.
+	measure 'Rent index' =
+				VAR _kind = IF ( HASONEVALUE ( 'Home type'[property_type_key] ), MAX ( 'Home type'[property_type_key] ), 6 )
+				RETURN
+				    100 * DIVIDE ( [Area rent], IF ( HASONEVALUE ( 'Local authority'[geography_key] ), CALCULATE ( MAX ( 'Area history'[annual_rent_gbp] ), 'Area history'[property_type_key] = _kind, REMOVEFILTERS ( 'Period' ), 'Period'[period_key] = 20150101 ) ) )
+		formatString: 0
+		displayFolder: 6 Deep dive
+		lineageTag: 1179b867-560f-5bfd-a248-3b73936ad7fc
+
+	/// Average CPIH: ONS yearly average, or the mean of the latest 12 months. 2015 = 100.
+	measure 'CPIH index' =
+				VAR _from = MIN ( 'Period'[first_month] )
+				VAR _to = MAX ( 'Period'[last_day] )
+				RETURN
+				    IF (
+				        HASONEVALUE ( 'Period'[period_key] ),
+				        CALCULATE (
+				            IF ( SELECTEDVALUE ( 'Period'[is_latest_12_months] ), AVERAGE ( 'CPIH'[cpih_index_2015_100] ), MAX ( 'CPIH'[year_average] ) ),
+				            'CPIH'[Month] >= _from, 'CPIH'[Month] <= _to
+				        )
+				    )
+		formatString: 0
+		displayFolder: 6 Deep dive
+		lineageTag: de3c9c7e-7088-5b2a-ba97-a295feba4fb0
+
+	/// Price index, 12 months to June 2026.
+	measure 'Area price index, latest' =
+				CALCULATE ( [Price index], REMOVEFILTERS ( 'Period' ), 'Period'[is_latest_12_months] = TRUE () )
+		formatString: 0.0
+		isHidden
+		displayFolder: 6 Deep dive
+		lineageTag: d7be06a1-5127-592c-b4aa-4f28572b6796
+
+	/// CPIH index, 12 months to June 2026.
+	measure 'Area CPIH index, latest' =
+				CALCULATE ( [CPIH index], REMOVEFILTERS ( 'Period' ), 'Period'[is_latest_12_months] = TRUE () )
+		formatString: 0.0
+		isHidden
+		displayFolder: 6 Deep dive
+		lineageTag: dcda537a-c378-5cab-b510-559c7715b253
+
+	/// Net yield at the chosen settings. Needs one home type.
+	measure 'Area net yield' =
+				IF ( HASONEVALUE ( 'Home type'[property_type_key] ), IF ( ISBLANK ( [Net yield] ), "No data", FORMAT ( [Net yield], "0.00%" ) ), "Pick a home type" )
+		displayFolder: 6 Deep dive
+		lineageTag: 55f3115b-77f0-57b0-aaab-9039d210f6b2
+
+	/// Deposit plus stamp duty. Needs one home type.
+	measure 'Area cash needed' =
+				IF ( HASONEVALUE ( 'Home type'[property_type_key] ), IF ( ISBLANK ( [Cash needed] ), "No data", "£" & FORMAT ( [Cash needed], "#,0" ) ), "Pick a home type" )
+		displayFolder: 6 Deep dive
+		lineageTag: e678caec-ebbf-59ae-9e1a-ae3fe750559b
+
+	/// Finding for the Trust page.
+	measure 'Trust title' =
+				VAR _all = COUNTROWS ( 'Validation check' )
+				VAR _pass = COUNTROWS ( FILTER ( 'Validation check', 'Validation check'[Status] = "Pass" ) ) + 0
+				VAR _open = COUNTROWS ( FILTER ( 'Validation check', 'Validation check'[Status] = "Fail-unexplained" ) ) + 0
+				VAR _part = COUNTROWS ( FILTER ( 'Validation check', 'Validation check'[Status] = "Fail-partly explained" ) ) + 0
+				RETURN
+				    _pass & " of " & _all & " checks against official figures pass, " & ( _all - _pass - _open - _part ) & " fail for a known reason, " & _part & " is partly explained and " & _open & " is not explained"
+		displayFolder: 7 Trust
+		lineageTag: dc5e6fd9-f715-5b7d-a44f-0caa924cacdf
+
+	/// Footer text.
+	measure 'Data as of' =
+				"Data as of " & FORMAT ( MAXX ( ALL ( 'Period' ), 'Period'[last_day] ), "d mmm yyyy" ) & "  ·  Median sold prices: HM Land Registry  ·  Average rents of all current tenancies: ONS  ·  Not investment, tax or mortgage advice"
+		displayFolder: 7 Trust
+		lineageTag: 7c995f1b-cde1-5fdf-bda1-27b9c117ed96
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: fc81d4f7-7c9d-59e7-9170-f9135301aa44
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = User
+
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source
