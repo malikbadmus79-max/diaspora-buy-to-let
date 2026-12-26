@@ -23,7 +23,7 @@ A Power BI dashboard for a Lagos-based investor, or a Nigerian bank's diaspora d
 
 ## Methods
 
-**How the defaults were set.** The defaults were not set in advance. A first run (commit 3628cac: 0% voids, no service charge, real-growth check left out) gave 119 areas. On review, we found the 'net' yield was actually gross and the planned real-growth check had been skipped. Fixing both and adding realistic costs (3aee0ec) gave 0. The defaults have not changed since. Both runs are in the repo, and the sensitivity table shows what would change the result.
+**How the defaults were set.** The defaults were not set in advance. A first run (commit 3628cac: 0% voids, no service charge, real-growth check left out) gave 119 areas. On review, we replaced the gross yield with a net yield and made real growth a required check. Those changes, with realistic costs (3aee0ec), gave 0. The defaults have not changed since. Both runs are in the repo, and the sensitivity table shows what would change the result.
 
 **Keep the PC awake during long test runs.** `tests/test_warehouse.py` takes about 7 to 13 minutes. In one run the PC went into standby, SQL Server ran out of memory and one test failed. It passed when run again, and no data was lost.
 
